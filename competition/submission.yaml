@@ -31,10 +31,10 @@ track: "ft-hf"
 partner_tracks: []
 
 # One line naming what you did, for example "Fused MoE router removes two host syncs per layer".
-title: "Post-training Qwen3.5-9B for local, deterministic defensive AppSec (OpenVEX reachability, test-verified patching, and injection-resilient review)"
+title: "Multi-turn RL for defensive cloud sign-in alert triage with Qwen3.5-9B (read-only telemetry tools, evidence citation verification, and workload-controlled recall)"
 
 # What you changed, where, and why it is better. Anyone can read it once you push this file to your public fork.
-description: "Two-stage Halo post-training (LoRA SFT + preference/verifier alignment) of Qwen/Qwen3.5-9B to make high-precision defensive cybersecurity cheap and locally runnable. Evaluated deterministically across 3 seeds on strictly disjoint held-out tasks covering OpenVEX CVE reachability (with negative controls), unit-test-verified minimal security patching, and prompt-injection-resistant code review."
+description: "Post-trains Qwen/Qwen3.5-9B with Halo (Stage-1 LoRA SFT on verified multi-turn investigations followed by fixed-history I2C-GRPO and multi-turn AlertTriageEnvironment GRPO) to investigate suspicious cloud sign-in alerts with five read-only telemetry tools, cite retrieved evidence IDs, handle missing telemetry via analyst review, and catch more real incidents at controlled analyst workload across unseen scenario families."
 
 # The commit of whitecircle/halo's competition branch that your work starts from: 40 lowercase hex
 # characters. It has to be a Halo commit, not one of your own. setup.sh fills it in. Everything between it
@@ -104,13 +104,13 @@ optimization:
 finetune:
   checkpoint: ""        # HuggingFace repo with your checkpoint or adapter. Private while you work;
                         # make it public for your final submission.
-  recipe: "projects/defsec_qwen35/configs/sft-qwen3.5-9b-defsec-lora.yaml"
-  command: "python3 scripts/training/sft.py projects/defsec_qwen35/configs/sft-qwen3.5-9b-defsec-lora.yaml --seed=42 --report_to=none"
-  dataset: ""           # where your FULL training dataset is, on HuggingFace
-  dataset_code: "projects/defsec_qwen35/build_dataset.py"
+  recipe: "projects/triage_rl_qwen35/configs/i2c-offline-grpo-qwen3.5-9b-triage.yaml"
+  command: "python3 scripts/training/grpo/offline.py projects/triage_rl_qwen35/configs/i2c-offline-grpo-qwen3.5-9b-triage.yaml --seed=42 --report_to=none"
+  dataset: ""           # where your FULL training dataset is, on HuggingFace (publish before final_review)
+  dataset_code: "projects/triage_rl_qwen35/build_triage_data.py"
   generated_with: []    # models that generated the data, each as "<service>: <model>"
-  eval_command: "python3 projects/defsec_qwen35/eval_defsec.py --eval-data projects/defsec_qwen35/benchmarks/eval.jsonl --seeds 42,43,44 --batch-size 8"
-  eval_data: "projects/defsec_qwen35/benchmarks/eval.jsonl"
+  eval_command: "python3 projects/triage_rl_qwen35/eval_triage.py --eval-data data/triage_rl_qwen35/env_eval.jsonl --seeds 42,43,44 --batch-size 8"
+  eval_data: ""         # HuggingFace eval dataset ID (publish before final_review)
   post: ""              # FOR YOUR FINAL SUBMISSION: address of your post on X (https://x.com/<you>/status/<number>)
                         # about what you fine-tuned with Halo, with a link to your writeup
 
