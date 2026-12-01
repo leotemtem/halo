@@ -21,6 +21,7 @@ Run:
 
 from __future__ import annotations
 
+import json
 import os
 import subprocess
 from pathlib import Path
@@ -72,7 +73,7 @@ def _build_data() -> None:
             "/mnt/halo/data/defsec_qwen35",
             "--eval-copy",
             "/mnt/halo/data/defsec_qwen35/eval.jsonl",
-            "--verify-gold",
+            "--verify",
         ],
         cwd="/workspace",
         check=True,
@@ -87,8 +88,6 @@ def _build_data() -> None:
     timeout=2 * 3600,
 )
 def eval_model(model: str = "Qwen/Qwen3.5-9B", tag: str = "base", batch_size: int = 8) -> dict:
-    import json
-
     _prep_dirs()
     out_path = f"/mnt/halo/reports/eval_{tag}.json"
     subprocess.run(
@@ -121,8 +120,6 @@ def eval_model(model: str = "Qwen/Qwen3.5-9B", tag: str = "base", batch_size: in
     timeout=6 * 3600,
 )
 def train_pipeline(hub_model_id: str = "", run_dpo: bool = True) -> dict:
-    import json
-
     _prep_dirs()
     _build_data()
 

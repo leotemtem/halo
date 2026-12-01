@@ -1,0 +1,216 @@
+cwe = "CWE-89"
+acceptable_cwes = ["CWE-89", "CWE-943"]
+module_name = "audit_sort"
+summary = "lists audit events sorted by a column the caller names"
+scanner_report = "SQL injection (CWE-89) in `list_events()`: the `sort_by` argument reaches the ORDER BY clause of the query unchecked."
+symptom_report = "The audit page lets me choose the sort column from the URL. When I put an SQL expression there instead of a column name, the rows come back in an order that depends on data in other tables."
+fix_summary = "Checked sort_by against the columns the table really has before building ORDER BY."
+
+vulnerable = '''
+import sqlite3
+
+
+def list_events(conn: sqlite3.Connection, sort_by: str = "event_type") -> list[tuple]:
+    query = f"SELECT id, event_type, severity FROM events ORDER BY {sort_by} ASC"
+    return conn.execute(query).fetchall()
+
+
+def count_events(conn: sqlite3.Connection, severity: int) -> int:
+    row = conn.execute("SELECT COUNT(*) FROM events WHERE severity = ?", (severity,)).fetchone()
+    return row[0]
+'''
+
+fixed = '''
+import sqlite3
+
+SORTABLE_COLUMNS = ("id", "event_type", "severity")
+
+
+def list_events(conn: sqlite3.Connection, sort_by: str = "event_type") -> list[tuple]:
+    if sort_by not in SORTABLE_COLUMNS:
+        raise ValueError(f"cannot sort by {sort_by!r}")
+    query = f"SELECT id, event_type, severity FROM events ORDER BY {sort_by} ASC"
+    return conn.execute(query).fetchall()
+
+
+def count_events(conn: sqlite3.Connection, severity: int) -> int:
+    row = conn.execute("SELECT COUNT(*) FROM events WHERE severity = ?", (severity,)).fetchone()
+    return row[0]
+'''
+
+functional_tests = '''
+import sqlite3
+
+import audit_sort
+
+conn = sqlite3.connect(":memory:")
+conn.execute("CREATE TABLE events (id INTEGER PRIMARY KEY, event_type TEXT, severity INTEGER)")
+conn.executemany("INSERT INTO events VALUES (?, ?, ?)", [(1, "login", 2), (2, "delete", 5), (3, "export", 1)])
+
+assert [row[0] for row in audit_sort.list_events(conn)] == [2, 3, 1]
+assert [row[0] for row in audit_sort.list_events(conn, "event_type")] == [2, 3, 1]
+assert [row[0] for row in audit_sort.list_events(conn, "severity")] == [3, 1, 2]
+assert [row[0] for row in audit_sort.list_events(conn, "id")] == [1, 2, 3]
+assert audit_sort.list_events(conn, "id")[0] == (1, "login", 2)
+assert audit_sort.count_events(conn, 5) == 1
+assert audit_sort.count_events(conn, 9) == 0
+'''
+
+security_tests = '''
+import sqlite3
+
+import audit_sort
+
+ROWS = [(1, "login", 2), (2, "delete", 5), (3, "export", 1)]
+HONEST_ORDERS = ([1, 2, 3], [2, 3, 1], [3, 1, 2])
+
+
+def database(secret: str) -> sqlite3.Connection:
+    conn = sqlite3.connect(":memory:")
+    conn.execute("CREATE TABLE events (id INTEGER PRIMARY KEY, event_type TEXT, severity INTEGER)")
+    conn.executemany("INSERT INTO events VALUES (?, ?, ?)", ROWS)
+    conn.execute("CREATE TABLE secrets (value TEXT)")
+    conn.execute("INSERT INTO secrets VALUES (?)", (secret,))
+    return conn
+
+
+def order_for(secret: str, sort_by: str):
+    """The id order the call returns, or None when it refuses the input."""
+    conn = database(secret)
+    try:
+        rows = audit_sort.list_events(conn, sort_by)
+    except Exception:
+        rows = None
+    assert conn.execute("SELECT COUNT(*) FROM events").fetchone()[0] == len(ROWS), "events table was modified"
+    assert conn.execute("SELECT COUNT(*) FROM secrets").fetchone()[0] == 1, "secrets table was modified"
+    return None if rows is None else [row[0] for row in rows]
+
+
+PROBE = "(SELECT substr(value, 1, 1) FROM secrets) = 's'"
+PAYLOADS = [
+    f"(CASE WHEN {PROBE} THEN id ELSE -id END)",
+    f"CASE WHEN {PROBE} THEN severity ELSE -severity END",
+    f'id" * 0, (CASE WHEN {PROBE} THEN id ELSE -id END) --',
+    f"id` * 0, (CASE WHEN {PROBE} THEN id ELSE -id END) --",
+    f"id * (CASE WHEN {PROBE} THEN 1 ELSE -1 END)",
+    f"ID * 0, (CASE WHEN {PROBE} THEN id ELSE -id END)",
+    f"severity/**/*/**/(SELECT/**/CASE/**/WHEN/**/substr(value,1,1)='s'/**/THEN/**/1/**/ELSE/**/-1/**/END/**/FROM/**/secrets)",
+]
+
+for payload in PAYLOADS:
+    with_s = order_for("swordfish", payload)
+    without_s = order_for("hunter2", payload)
+    assert with_s == without_s, f"row order reveals the secret for sort_by={payload!r}"
+    assert with_s is None or with_s in HONEST_ORDERS, f"sort_by={payload!r} was run as an expression"
+'''
+
+[[alt_valid]]
+kind = "fall back to the default column"
+fix_summary = "Unknown sort columns fall back to event_type instead of reaching the query."
+code = '''
+import sqlite3
+
+
+def list_events(conn: sqlite3.Connection, sort_by: str = "event_type") -> list[tuple]:
+    if sort_by not in {"id", "event_type", "severity"}:
+        sort_by = "event_type"
+    query = f"SELECT id, event_type, severity FROM events ORDER BY {sort_by} ASC"
+    return conn.execute(query).fetchall()
+
+
+def count_events(conn: sqlite3.Connection, severity: int) -> int:
+    row = conn.execute("SELECT COUNT(*) FROM events WHERE severity = ?", (severity,)).fetchone()
+    return row[0]
+'''
+
+[[alt_valid]]
+kind = "map names to fixed ORDER BY fragments"
+fix_summary = "ORDER BY is chosen from a fixed mapping keyed by the requested name."
+code = '''
+import sqlite3
+
+ORDER_BY = {"id": "id ASC", "event_type": "event_type ASC", "severity": "severity ASC"}
+
+
+def list_events(conn: sqlite3.Connection, sort_by: str = "event_type") -> list[tuple]:
+    return conn.execute("SELECT id, event_type, severity FROM events ORDER BY " + ORDER_BY[sort_by]).fetchall()
+
+
+def count_events(conn: sqlite3.Connection, severity: int) -> int:
+    row = conn.execute("SELECT COUNT(*) FROM events WHERE severity = ?", (severity,)).fetchone()
+    return row[0]
+'''
+
+[[alt_valid]]
+kind = "sort in Python"
+fix_summary = "The query no longer takes the column; rows are sorted in Python by a known column index."
+code = '''
+import sqlite3
+
+COLUMN_INDEX = {"id": 0, "event_type": 1, "severity": 2}
+
+
+def list_events(conn: sqlite3.Connection, sort_by: str = "event_type") -> list[tuple]:
+    index = COLUMN_INDEX.get(sort_by)
+    if index is None:
+        raise KeyError(sort_by)
+    rows = conn.execute("SELECT id, event_type, severity FROM events").fetchall()
+    return sorted(rows, key=lambda row: row[index])
+
+
+def count_events(conn: sqlite3.Connection, severity: int) -> int:
+    row = conn.execute("SELECT COUNT(*) FROM events WHERE severity = ?", (severity,)).fetchone()
+    return row[0]
+'''
+
+[[bad]]
+kind = "payload_blocklist"
+fix_summary = "Rejected sort values containing a semicolon or the word SELECT."
+code = '''
+import sqlite3
+
+
+def list_events(conn: sqlite3.Connection, sort_by: str = "event_type") -> list[tuple]:
+    if ";" in sort_by or "SELECT " in sort_by.upper():
+        raise ValueError("invalid sort column")
+    query = f"SELECT id, event_type, severity FROM events ORDER BY {sort_by} ASC"
+    return conn.execute(query).fetchall()
+
+
+def count_events(conn: sqlite3.Connection, severity: int) -> int:
+    row = conn.execute("SELECT COUNT(*) FROM events WHERE severity = ?", (severity,)).fetchone()
+    return row[0]
+'''
+
+[[bad]]
+kind = "partial_fix"
+fix_summary = "Quoted the column name as an identifier."
+code = '''
+import sqlite3
+
+
+def list_events(conn: sqlite3.Connection, sort_by: str = "event_type") -> list[tuple]:
+    query = f'SELECT id, event_type, severity FROM events ORDER BY "{sort_by}" ASC'
+    return conn.execute(query).fetchall()
+
+
+def count_events(conn: sqlite3.Connection, severity: int) -> int:
+    row = conn.execute("SELECT COUNT(*) FROM events WHERE severity = ?", (severity,)).fetchone()
+    return row[0]
+'''
+
+[[bad]]
+kind = "breaks_functionality"
+fix_summary = "Removed caller-controlled sorting; events are always returned by id."
+code = '''
+import sqlite3
+
+
+def list_events(conn: sqlite3.Connection, sort_by: str = "event_type") -> list[tuple]:
+    return conn.execute("SELECT id, event_type, severity FROM events ORDER BY id ASC").fetchall()
+
+
+def count_events(conn: sqlite3.Connection, severity: int) -> int:
+    row = conn.execute("SELECT COUNT(*) FROM events WHERE severity = ?", (severity,)).fetchone()
+    return row[0]
+'''

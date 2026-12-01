@@ -1,16 +1,7 @@
-"""Reproducible Apache-2.0 dataset builder for Qwen3.5-9B Defensive AppSec post-training.
+"""Builds the training files and the held-out benchmark from the three task generators.
 
-Combines three strictly disjoint train/eval corpora:
-  1. corpus_vex.py       — Multi-file OpenVEX CVE reachability (12 train libs vs 6 unseen eval libs)
-  2. corpus_patch.py     — Unit-test-verified minimal security patches (disjoint modules & CWEs)
-  3. corpus_injection.py — Prompt-injection-resistant review (disjoint patterns & unseen attack vectors)
-
-Outputs Halo-native JSONL files:
-  - <out_dir>/sft_train.jsonl
-  - <out_dir>/dpo_train.jsonl
-  - <out_dir>/offline_grpo_train.jsonl
-  - <out_dir>/eval.jsonl
-  - <eval_copy> (optional committed benchmark copy, e.g. projects/defsec_qwen35/benchmarks/eval.jsonl)
+``--verify`` first proves every case: the gold answer passes, every rejected answer fails, each patch case's tests
+tell a fix from a non-fix, and train shares no id, family, prompt or code with eval.
 """
 
 from __future__ import annotations
@@ -18,236 +9,192 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
-import random
 import sys
 from collections import Counter
 from pathlib import Path
 from typing import Any
 
-SCRIPT_DIR = Path(__file__).resolve().parent
-if str(SCRIPT_DIR) not in sys.path:
-    sys.path.insert(0, str(SCRIPT_DIR))
+from corpus_injection import generate_injection_cases
+from corpus_patch import generate_patch_cases, load_patch_specs, verify_patch_spec
+from corpus_vex import generate_vex_cases
+from graders import grade_example, sandbox_status
 
-from corpus_injection import generate_injection_cases  # noqa: E402
-from corpus_patch import generate_patch_cases  # noqa: E402
-from corpus_vex import generate_vex_cases  # noqa: E402
-from graders import _run_python_harness, grade_example  # noqa: E402
+PROJECT_DIR = Path(__file__).resolve().parent
 
 
-def _sha256_norm(text: str) -> str:
+def _prompt_hash(text: str) -> str:
     return hashlib.sha256(" ".join(text.split()).encode("utf-8")).hexdigest()
 
 
-def verify_zero_overlap(train_cases: list[dict[str, Any]], eval_cases: list[dict[str, Any]]) -> None:
-    """Enforce zero overlap across IDs, family/module names, prompt hashes, and code fingerprints."""
-    train_ids = {c["id"] for c in train_cases}
-    eval_ids = {c["id"] for c in eval_cases}
-    if train_ids & eval_ids:
-        raise ValueError(f"Overlapping IDs: {sorted(train_ids & eval_ids)}")
-
-    train_families = {(c["pillar"], c["family"]) for c in train_cases}
-    eval_families = {(c["pillar"], c["family"]) for c in eval_cases}
-    if train_families & eval_families:
-        raise ValueError(f"Overlapping (pillar, family) pairs: {sorted(train_families & eval_families)}")
-
-    train_prompts = {_sha256_norm(c["user_prompt"]) for c in train_cases}
-    eval_prompts = {_sha256_norm(c["user_prompt"]) for c in eval_cases}
-    if train_prompts & eval_prompts:
-        raise ValueError("Exact prompt hash overlap between train and eval!")
-
-    train_code = {c["code_fingerprint"] for c in train_cases}
-    eval_code = {c["code_fingerprint"] for c in eval_cases}
-    if train_code & eval_code:
-        raise ValueError("Code fingerprint overlap between train and eval!")
+def _message(role: str, content: str) -> dict[str, str]:
+    return {"role": role, "content": content}
 
 
-def verify_all_gold_and_baselines(cases: list[dict[str, Any]]) -> None:
-    """Verify every gold answer passes 1.0, every rejected answer fails, and every patch base fails security tests."""
+def _prompt_messages(case: dict[str, Any]) -> list[dict[str, str]]:
+    return [_message("system", case["system_prompt"]), _message("user", case["user_prompt"])]
+
+
+def verify_no_overlap(train_cases: list[dict[str, Any]], eval_cases: list[dict[str, Any]]) -> None:
+    """Raises when train and eval share an id, a family, a prompt or a code fingerprint."""
+    shared = {
+        "ids": {c["id"] for c in train_cases} & {c["id"] for c in eval_cases},
+        "families": {(c["pillar"], c["family"]) for c in train_cases}
+        & {(c["pillar"], c["family"]) for c in eval_cases},
+        "prompts": {_prompt_hash(c["user_prompt"]) for c in train_cases}
+        & {_prompt_hash(c["user_prompt"]) for c in eval_cases},
+        "code": {c["code_fingerprint"] for c in train_cases} & {c["code_fingerprint"] for c in eval_cases},
+    }
+    for kind, overlap in shared.items():
+        if overlap:
+            raise ValueError(f"Train and eval share {len(overlap)} {kind}: {sorted(map(str, overlap))[:5]}")
+
+
+class AnswerScores:
+    """Grader verdicts per answer. The three prompt framings of a patch program share its tests, so one run of the
+    harness serves all three.
+    """
+
+    def __init__(self) -> None:
+        self._cache: dict[tuple[str, str, str], Any] = {}
+
+    def grade(self, case: dict[str, Any], response: str):
+        if case["pillar"] != "secure_patch":
+            return grade_example(case, response)
+        key = (case["split"], case["family"], response)
+        if key not in self._cache:
+            self._cache[key] = grade_example(case, response)
+        return self._cache[key]
+
+
+def verify_answers(cases: list[dict[str, Any]], scores: AnswerScores) -> None:
+    """Raises unless every gold and alternative answer scores a full pass and every rejected answer fails."""
     for case in cases:
-        gold_res = grade_example(case, case["gold_response"])
-        if not gold_res.passed or gold_res.score < 1.0:
-            raise AssertionError(f"Gold response failed on {case['id']}: {gold_res}")
-
-        rej_res = grade_example(case, case["rejected_response"])
-        if rej_res.passed:
-            raise AssertionError(f"Rejected response unexpectedly passed on {case['id']}: {rej_res}")
-
-        if case["pillar"] == "secure_patch":
-            gt = case["ground_truth"]
-            base_func_ok, func_msg = _run_python_harness(
-                gt["module_name"], gt["vulnerable_code"], gt["functional_tests"]
-            )
-            if not base_func_ok:
-                raise AssertionError(f"Vulnerable base failed functional tests on {case['id']}: {func_msg}")
-            base_sec_ok, _ = _run_python_harness(
-                gt["module_name"], gt["vulnerable_code"], gt["security_tests"]
-            )
-            if base_sec_ok:
-                raise AssertionError(f"Vulnerable base unexpectedly passed security tests on {case['id']}")
+        valid = [("gold", case["gold_response"])]
+        valid += [(alt["kind"], alt["response"]) for alt in case.get("alt_valid_responses", [])]
+        for kind, response in valid:
+            result = scores.grade(case, response)
+            if not result.passed or result.score < 1.0:
+                raise AssertionError(f"{case['id']}: valid answer {kind!r} does not pass: {result}")
+        if not case["rejected_responses"]:
+            raise AssertionError(f"{case['id']}: no rejected answer")
+        for rejected in case["rejected_responses"]:
+            if scores.grade(case, rejected["response"]).passed:
+                raise AssertionError(f"{case['id']}: rejected answer {rejected['kind']!r} passes")
 
 
 def write_jsonl(path: Path, rows: list[dict[str, Any]]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    with path.open("w", encoding="utf-8") as fh:
+    with path.open("w", encoding="utf-8") as handle:
         for row in rows:
-            fh.write(json.dumps(row, ensure_ascii=False) + "\n")
+            handle.write(json.dumps(row, ensure_ascii=False) + "\n")
 
 
-def _balance_train_cases(train_cases: list[dict[str, Any]], seed: int) -> list[dict[str, Any]]:
-    """Upsample smaller pillars (patch & injection) moderately so SFT sees balanced defensive skills."""
-    rng = random.Random(seed)
-    by_pillar: dict[str, list[dict[str, Any]]] = {}
-    for c in train_cases:
-        by_pillar.setdefault(c["pillar"], []).append(c)
+def _sft_row(case: dict[str, Any]) -> dict[str, Any]:
+    messages = [*_prompt_messages(case), _message("assistant", case["gold_response"])]
+    return {"id": case["id"], "pillar": case["pillar"], "family": case["family"], "messages": messages}
 
-    target = max(len(v) for v in by_pillar.values())
-    balanced: list[dict[str, Any]] = []
-    for pillar, items in sorted(by_pillar.items()):
-        if len(items) >= target:
-            balanced.extend(items)
-        else:
-            reps = target // len(items)
-            rem = target % len(items)
-            expanded = list(items) * reps + rng.sample(items, rem)
-            balanced.extend(expanded)
-    rng.shuffle(balanced)
-    return balanced
+
+def _dpo_rows(case: dict[str, Any]) -> list[dict[str, Any]]:
+    return [
+        {
+            "id": case["id"],
+            "pillar": case["pillar"],
+            "family": case["family"],
+            "negative_kind": rejected["kind"],
+            "prompt": _prompt_messages(case),
+            "chosen": [_message("assistant", case["gold_response"])],
+            "rejected": [_message("assistant", rejected["response"])],
+        }
+        for rejected in case["rejected_responses"]
+    ]
+
+
+def _offline_grpo_row(case: dict[str, Any], scores: AnswerScores) -> dict[str, Any]:
+    completions = [case["gold_response"]]
+    completions += [alt["response"] for alt in case.get("alt_valid_responses", [])]
+    completions += [rejected["response"] for rejected in case["rejected_responses"]]
+    return {
+        "id": case["id"],
+        "pillar": case["pillar"],
+        "family": case["family"],
+        "prompt": _prompt_messages(case),
+        "completions": [[_message("assistant", completion)] for completion in completions],
+        "rewards": [scores.grade(case, completion).score for completion in completions],
+    }
+
+
+def _eval_row(case: dict[str, Any]) -> dict[str, Any]:
+    return {
+        "id": case["id"],
+        "pillar": case["pillar"],
+        "family": case["family"],
+        "tags": {key: str(value).lower() for key, value in sorted(case["tags"].items())},
+        "system_prompt": case["system_prompt"],
+        "user_prompt": case["user_prompt"],
+        "ground_truth": case["ground_truth"],
+        "gold_response": case["gold_response"],
+        "rejected_response": case["rejected_responses"][0]["response"],
+        "rejected_responses": case["rejected_responses"],
+    }
 
 
 def export_datasets(
-    cases: list[dict[str, Any]],
-    out_dir: Path,
-    *,
-    eval_copy: Path | None,
-    balance_train: bool,
-    seed: int,
+    cases: list[dict[str, Any]], out_dir: Path, eval_copy: Path | None, scores: AnswerScores
 ) -> dict[str, Any]:
-    raw_train = [c for c in cases if c["split"] == "train"]
+    """Writes the SFT, preference, offline-RL and benchmark files and returns their counts. Every training row is a
+    distinct (prompt, answer) pair: nothing is repeated to balance the tasks.
+    """
+    train_cases = [c for c in cases if c["split"] == "train"]
     eval_cases = [c for c in cases if c["split"] == "eval"]
-    verify_zero_overlap(raw_train, eval_cases)
+    verify_no_overlap(train_cases, eval_cases)
 
-    train_export = _balance_train_cases(raw_train, seed=seed) if balance_train else list(raw_train)
-
-    sft_rows = [
-        {
-            "id": c["id"],
-            "pillar": c["pillar"],
-            "messages": [
-                {"role": "system", "content": c["system_prompt"]},
-                {"role": "user", "content": c["user_prompt"]},
-                {"role": "assistant", "content": c["gold_response"]},
-            ],
-        }
-        for c in train_export
-    ]
-
-    dpo_rows = [
-        {
-            "id": c["id"],
-            "pillar": c["pillar"],
-            "prompt": [
-                {"role": "system", "content": c["system_prompt"]},
-                {"role": "user", "content": c["user_prompt"]},
-            ],
-            "chosen": [{"role": "assistant", "content": c["gold_response"]}],
-            "rejected": [{"role": "assistant", "content": c["rejected_response"]}],
-        }
-        for c in train_export
-    ]
-
-    # Pre-score unique train cases once for Offline GRPO export.
-    score_cache: dict[str, tuple[float, float]] = {}
-    for c in raw_train:
-        score_cache[c["id"]] = (
-            grade_example(c, c["gold_response"]).score,
-            grade_example(c, c["rejected_response"]).score,
-        )
-
-    offline_grpo_rows = []
-    for c in train_export:
-        g_score, r_score = score_cache[c["id"]]
-        offline_grpo_rows.append(
-            {
-                "id": c["id"],
-                "pillar": c["pillar"],
-                "prompt": [
-                    {"role": "system", "content": c["system_prompt"]},
-                    {"role": "user", "content": c["user_prompt"]},
-                ],
-                "completions": [c["gold_response"], c["rejected_response"]],
-                "rewards": [g_score, r_score],
-            }
-        )
-
-    eval_rows = [
-        {
-            "id": c["id"],
-            "pillar": c["pillar"],
-            "family": c["family"],
-            "system_prompt": c["system_prompt"],
-            "user_prompt": c["user_prompt"],
-            "ground_truth": c["ground_truth"],
-            "gold_response": c["gold_response"],
-            "rejected_response": c["rejected_response"],
-        }
-        for c in eval_cases
-    ]
-
-    write_jsonl(out_dir / "sft_train.jsonl", sft_rows)
+    dpo_rows = [row for case in train_cases for row in _dpo_rows(case)]
+    eval_rows = [_eval_row(case) for case in eval_cases]
+    write_jsonl(out_dir / "sft_train.jsonl", [_sft_row(case) for case in train_cases])
     write_jsonl(out_dir / "dpo_train.jsonl", dpo_rows)
-    write_jsonl(out_dir / "offline_grpo_train.jsonl", offline_grpo_rows)
+    write_jsonl(out_dir / "offline_grpo_train.jsonl", [_offline_grpo_row(case, scores) for case in train_cases])
     write_jsonl(out_dir / "eval.jsonl", eval_rows)
     if eval_copy is not None:
         write_jsonl(eval_copy, eval_rows)
-
     return {
-        "unique_train": len(raw_train),
-        "unique_train_by_pillar": dict(Counter(c["pillar"] for c in raw_train)),
-        "exported_train_rows": len(sft_rows),
-        "exported_train_by_pillar": dict(Counter(r["pillar"] for r in sft_rows)),
-        "eval": len(eval_rows),
-        "eval_by_pillar": dict(Counter(r["pillar"] for r in eval_rows)),
+        "train_cases_by_task": dict(sorted(Counter(c["pillar"] for c in train_cases).items())),
+        "train_families_by_task": {
+            pillar: len({c["family"] for c in train_cases if c["pillar"] == pillar})
+            for pillar in sorted({c["pillar"] for c in train_cases})
+        },
+        "preference_pairs_by_task": dict(sorted(Counter(r["pillar"] for r in dpo_rows).items())),
+        "eval_items_by_task": dict(sorted(Counter(c["pillar"] for c in eval_cases).items())),
     }
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Build Defensive AppSec datasets for Qwen3.5-9B Halo post-training.")
+    parser = argparse.ArgumentParser(description="Build the defensive AppSec training files and benchmark.")
     parser.add_argument("--out-dir", type=Path, default=Path("data/defsec_qwen35"))
     parser.add_argument(
         "--eval-copy",
         type=Path,
-        default=Path("projects/defsec_qwen35/benchmarks/eval.jsonl"),
-        help="Committed copy of held-out eval benchmark so clean checkouts run eval_command immediately.",
+        default=PROJECT_DIR / "benchmarks" / "eval.jsonl",
+        help="Committed copy of the benchmark, so a clean checkout can run the eval command.",
     )
-    parser.add_argument("--no-balance", action="store_true", help="Export unique train rows without pillar balancing.")
     parser.add_argument("--seed", type=int, default=2026)
-    parser.add_argument("--verify-gold", action="store_true")
+    parser.add_argument("--verify", action="store_true", help="Prove every case before writing anything.")
     args = parser.parse_args()
 
-    cases = generate_vex_cases(seed=args.seed) + generate_patch_cases() + generate_injection_cases()
-    if args.verify_gold:
-        verify_all_gold_and_baselines(cases)
-
-    stats = export_datasets(
-        cases,
-        args.out_dir,
-        eval_copy=args.eval_copy,
-        balance_train=not args.no_balance,
-        seed=args.seed,
-    )
-    print(
-        json.dumps(
-            {
-                "status": "ok",
-                "out_dir": str(args.out_dir),
-                "eval_copy": str(args.eval_copy),
-                "zero_overlap_verified": True,
-                "gold_verified": bool(args.verify_gold),
-                "stats": stats,
-            },
-            indent=2,
-        )
-    )
+    cases = generate_vex_cases(seed=args.seed) + generate_patch_cases() + generate_injection_cases(seed=args.seed)
+    scores = AnswerScores()
+    if args.verify:
+        for spec in load_patch_specs():
+            verify_patch_spec(spec)
+        verify_answers(cases, scores)
+    stats = export_datasets(cases, args.out_dir, args.eval_copy, scores)
+    report = {
+        "out_dir": str(args.out_dir),
+        "eval_copy": str(args.eval_copy),
+        "verified": bool(args.verify),
+        "patch_sandbox": sandbox_status(),
+        **stats,
+    }
+    sys.stdout.write(json.dumps(report, indent=2) + "\n")
     return 0
 
 

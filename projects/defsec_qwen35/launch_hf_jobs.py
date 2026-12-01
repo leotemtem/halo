@@ -20,6 +20,8 @@ import argparse
 import os
 import sys
 
+from huggingface_hub import Volume, get_token, run_job
+
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Submit Defensive AppSec Qwen3.5-9B job to Hugging Face Jobs.")
@@ -31,8 +33,6 @@ def main() -> int:
     parser.add_argument("--eval-dataset", default="", help="Public HF dataset ID for eval (or local checkout path).")
     parser.add_argument("--train-dataset", default="", help="HF dataset ID for sft_train.jsonl.")
     args = parser.parse_args()
-
-    from huggingface_hub import Volume, get_token, run_job
 
     hf_token = os.environ.get("HF_TOKEN") or get_token()
     if not hf_token:
@@ -108,7 +108,7 @@ def main() -> int:
         secrets={"HF_TOKEN": hf_token},
         volumes=[Volume(type="bucket", source=f"{args.hf_user}/{args.bucket}", mount_path="/outputs")],
     )
-    print(f"Submitted HF Job: {job.id} ({job.url})")
+    sys.stdout.write(f"Submitted HF Job: {job.id} ({job.url})\n")
     return 0
 
 
