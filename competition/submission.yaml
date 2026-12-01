@@ -109,8 +109,8 @@ finetune:
   dataset: ""           # where your FULL training dataset is, on HuggingFace
   dataset_code: "projects/defsec_qwen35/build_dataset.py"
   generated_with: []    # models that generated the data, each as "<service>: <model>"
-  eval_command: "python3 projects/defsec_qwen35/eval_defsec.py --eval-data data/defsec_qwen35/eval.jsonl --seeds 42,43,44"
-  eval_data: "data/defsec_qwen35/eval.jsonl"
+  eval_command: "python3 projects/defsec_qwen35/eval_defsec.py --eval-data projects/defsec_qwen35/benchmarks/eval.jsonl --seeds 42,43,44 --batch-size 8"
+  eval_data: "projects/defsec_qwen35/benchmarks/eval.jsonl"
   post: ""              # FOR YOUR FINAL SUBMISSION: address of your post on X (https://x.com/<you>/status/<number>)
                         # about what you fine-tuned with Halo, with a link to your writeup
 

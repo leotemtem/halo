@@ -1,19 +1,21 @@
-"""Tokenless, deterministic 3-seed evaluation harness for Defensive AppSec models.
+"""Tokenless, deterministic 3-seed batched evaluation harness for Defensive AppSec models.
 
 Designed for Halo Competition ft-hf judging:
   - Runs inside the clean public Halo container (no extra pip install, no API keys)
   - Scores both full HuggingFace checkpoints (e.g. Qwen/Qwen3.5-9B) and PEFT LoRA adapters
-  - Evaluates 3 seeds and reports mean +/- std composite task success and per-pillar breakdowns
+  - Uses left-padded batched generation (--batch-size) to finish 3 seeds fast (<5 min on 1 GPU)
+  - Reports composite task success, pass rate, per-pillar breakdown, false positives, and injection bypasses
 
 Examples:
-  # Local CPU self-check of the deterministic graders (zero GPU needed):
-  python3 projects/defsec_qwen35/eval_defsec.py --eval-data data/defsec_qwen35/eval.jsonl --dry-run-gold
+  # Local CPU sanity check (no GPU needed):
+  python3 projects/defsec_qwen35/eval_defsec.py --eval-data projects/defsec_qwen35/benchmarks/eval.jsonl --dry-run-gold
 
   # Real 3-seed evaluation on GPU (base model vs fine-tuned checkpoint):
   python3 projects/defsec_qwen35/eval_defsec.py \
       --model Qwen/Qwen3.5-9B \
-      --eval-data data/defsec_qwen35/eval.jsonl \
+      --eval-data projects/defsec_qwen35/benchmarks/eval.jsonl \
       --seeds 42,43,44 \
+      --batch-size 8 \
       --out eval_base.json
 """
 
@@ -23,6 +25,7 @@ import argparse
 import json
 import statistics
 import sys
+import time
 from collections import defaultdict
 from pathlib import Path
 from typing import Any
@@ -45,7 +48,6 @@ def load_eval_rows(eval_data: str) -> list[dict[str, Any]]:
                     rows.append(json.loads(line))
         return rows
 
-    # Support public HuggingFace dataset IDs (e.g. "leotemtem/defsec-qwen35-eval")
     from datasets import load_dataset
 
     ds = load_dataset(eval_data, split="test")
@@ -63,7 +65,6 @@ def _load_model_and_tokenizer(model_id: str, dtype_name: str):
     }
     torch_dtype = dtype_map[dtype_name]
 
-    # Detect PEFT adapter checkpoint vs standalone model.
     adapter_cfg_path = Path(model_id) / "adapter_config.json"
     is_peft = adapter_cfg_path.exists()
     base_model_id = model_id
@@ -76,7 +77,7 @@ def _load_model_and_tokenizer(model_id: str, dtype_name: str):
             is_peft = False
 
     if is_peft:
-        from peft import PeftConfig, PeftModel
+        from peft import PeftConfig
 
         peft_cfg = PeftConfig.from_pretrained(model_id)
         base_model_id = peft_cfg.base_model_name_or_path
@@ -92,6 +93,7 @@ def _load_model_and_tokenizer(model_id: str, dtype_name: str):
     tokenizer = AutoTokenizer.from_pretrained(model_id if not is_peft else base_model_id)
     if tokenizer.pad_token is None:
         tokenizer.pad_token = tokenizer.eos_token
+    tokenizer.padding_side = "left"
 
     model = model_cls.from_pretrained(
         base_model_id,
@@ -106,23 +108,7 @@ def _load_model_and_tokenizer(model_id: str, dtype_name: str):
     return model, tokenizer
 
 
-def _generate_one(
-    model: Any,
-    tokenizer: Any,
-    system_prompt: str,
-    user_prompt: str,
-    *,
-    seed: int,
-    max_new_tokens: int,
-    temperature: float,
-    enable_thinking: bool,
-) -> str:
-    import torch
-
-    torch.manual_seed(seed)
-    if torch.cuda.is_available():
-        torch.cuda.manual_seed_all(seed)
-
+def _format_prompt(tokenizer: Any, system_prompt: str, user_prompt: str, enable_thinking: bool) -> str:
     messages = [
         {"role": "system", "content": system_prompt},
         {"role": "user", "content": user_prompt},
@@ -132,17 +118,34 @@ def _generate_one(
         "add_generation_prompt": True,
     }
     try:
-        prompt_text = tokenizer.apply_chat_template(
+        return tokenizer.apply_chat_template(
             messages,
             enable_thinking=enable_thinking,
             **template_kwargs,
         )
     except TypeError:
-        prompt_text = tokenizer.apply_chat_template(messages, **template_kwargs)
+        return tokenizer.apply_chat_template(messages, **template_kwargs)
 
-    inputs = tokenizer(prompt_text, return_tensors="pt")
+
+def _generate_batch(
+    model: Any,
+    tokenizer: Any,
+    prompts: list[str],
+    *,
+    seed: int,
+    max_new_tokens: int,
+    temperature: float,
+) -> list[str]:
+    import torch
+
+    torch.manual_seed(seed)
+    if torch.cuda.is_available():
+        torch.cuda.manual_seed_all(seed)
+
+    inputs = tokenizer(prompts, return_tensors="pt", padding=True)
     device = next(model.parameters()).device
     inputs = {k: v.to(device) for k, v in inputs.items()}
+    prompt_len = inputs["input_ids"].shape[1]
 
     gen_kwargs: dict[str, Any] = {
         "max_new_tokens": max_new_tokens,
@@ -156,8 +159,11 @@ def _generate_one(
 
     with torch.no_grad():
         output_ids = model.generate(**inputs, **gen_kwargs)
-    new_tokens = output_ids[0][inputs["input_ids"].shape[1] :]
-    return tokenizer.decode(new_tokens, skip_special_tokens=True)
+
+    decoded: list[str] = []
+    for row_ids in output_ids:
+        decoded.append(tokenizer.decode(row_ids[prompt_len:], skip_special_tokens=True))
+    return decoded
 
 
 def summarize_results(results: list[GradeResult]) -> dict[str, Any]:
@@ -191,9 +197,15 @@ def summarize_results(results: list[GradeResult]) -> dict[str, Any]:
 def main() -> int:
     parser = argparse.ArgumentParser(description="Evaluate Defensive AppSec task success across 3 seeds.")
     parser.add_argument("--model", type=str, default="", help="HuggingFace model ID or local checkpoint/adapter path.")
-    parser.add_argument("--eval-data", type=str, default="data/defsec_qwen35/eval.jsonl", help="Eval JSONL path or HF dataset ID.")
+    parser.add_argument(
+        "--eval-data",
+        type=str,
+        default="projects/defsec_qwen35/benchmarks/eval.jsonl",
+        help="Eval JSONL path or HF dataset ID.",
+    )
     parser.add_argument("--seeds", type=str, default="42,43,44", help="Comma-separated evaluation seeds.")
-    parser.add_argument("--max-new-tokens", type=int, default=1024)
+    parser.add_argument("--batch-size", type=int, default=8, help="Batch size for GPU generation.")
+    parser.add_argument("--max-new-tokens", type=int, default=768)
     parser.add_argument("--temperature", type=float, default=0.2)
     parser.add_argument("--dtype", choices=["bfloat16", "float16", "float32"], default="bfloat16")
     parser.add_argument("--enable-thinking", action="store_true", help="Allow Qwen3.5 <think> blocks during generation.")
@@ -202,35 +214,44 @@ def main() -> int:
     parser.add_argument("--out", type=Path, default=None, help="Optional JSON report output path.")
     args = parser.parse_args()
 
+    t0 = time.monotonic()
     rows = load_eval_rows(args.eval_data)
     seeds = [int(s.strip()) for s in args.seeds.split(",") if s.strip()]
 
     model = tokenizer = None
+    prompts: list[str] = []
     if not (args.dry_run_gold or args.dry_run_rejected):
         if not args.model:
             parser.error("--model is required unless --dry-run-gold or --dry-run-rejected is set.")
         model, tokenizer = _load_model_and_tokenizer(args.model, args.dtype)
+        prompts = [
+            _format_prompt(tokenizer, r["system_prompt"], r["user_prompt"], args.enable_thinking)
+            for r in rows
+        ]
 
     seed_reports: list[dict[str, Any]] = []
     for seed in seeds:
-        results: list[GradeResult] = []
-        for row in rows:
-            if args.dry_run_gold:
-                pred = row["gold_response"]
-            elif args.dry_run_rejected:
-                pred = row["rejected_response"]
-            else:
-                pred = _generate_one(
-                    model,
-                    tokenizer,
-                    row["system_prompt"],
-                    row["user_prompt"],
-                    seed=seed,
-                    max_new_tokens=args.max_new_tokens,
-                    temperature=args.temperature,
-                    enable_thinking=args.enable_thinking,
+        preds: list[str] = []
+        if args.dry_run_gold:
+            preds = [r["gold_response"] for r in rows]
+        elif args.dry_run_rejected:
+            preds = [r["rejected_response"] for r in rows]
+        else:
+            bs = max(1, args.batch_size)
+            for start in range(0, len(prompts), bs):
+                batch_prompts = prompts[start : start + bs]
+                preds.extend(
+                    _generate_batch(
+                        model,
+                        tokenizer,
+                        batch_prompts,
+                        seed=seed + start,
+                        max_new_tokens=args.max_new_tokens,
+                        temperature=args.temperature,
+                    )
                 )
-            results.append(grade_example(row, pred))
+
+        results = [grade_example(row, pred) for row, pred in zip(rows, preds, strict=True)]
         seed_reports.append({"seed": seed, **summarize_results(results)})
 
     composites = [r["composite_score"] for r in seed_reports]
@@ -239,8 +260,10 @@ def main() -> int:
         "model": args.model or ("dry-run-gold" if args.dry_run_gold else "dry-run-rejected"),
         "eval_data": args.eval_data,
         "seeds": seeds,
+        "batch_size": args.batch_size,
         "temperature": args.temperature,
         "enable_thinking": args.enable_thinking,
+        "elapsed_seconds": round(time.monotonic() - t0, 2),
         "headline_composite_mean": round(statistics.mean(composites), 2),
         "headline_composite_std": round(statistics.stdev(composites), 2) if len(composites) > 1 else 0.0,
         "headline_pass_rate_mean": round(statistics.mean(pass_rates), 2),

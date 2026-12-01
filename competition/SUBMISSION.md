@@ -21,7 +21,7 @@ _Work in progress — baseline vs post-trained 3-seed numbers on `Qwen/Qwen3.5-9
 ## How to reproduce
 
 ```bash
-python3 projects/defsec_qwen35/eval_defsec.py --model Qwen/Qwen3.5-9B --eval-data data/defsec_qwen35/eval.jsonl --seeds 42,43,44
+python3 projects/defsec_qwen35/eval_defsec.py --model Qwen/Qwen3.5-9B --eval-data projects/defsec_qwen35/benchmarks/eval.jsonl --seeds 42,43,44 --batch-size 8
 ```
 
 _GPU count, GPU type, and wall-clock minutes will be recorded here after benchmarking._
