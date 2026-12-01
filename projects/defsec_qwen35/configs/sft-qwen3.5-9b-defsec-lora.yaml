@@ -1,0 +1,57 @@
+# Stage 1 SFT (LoRA) — Qwen/Qwen3.5-9B on Defensive AppSec (OpenVEX Reachability, Minimal Security Patches, Injection-Resilient Review).
+# Launch (1 GPU): PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True python scripts/training/sft.py projects/defsec_qwen35/configs/sft-qwen3.5-9b-defsec-lora.yaml
+# Launch (8 GPUs): PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True torchrun --nproc_per_node=8 scripts/training/sft.py projects/defsec_qwen35/configs/sft-qwen3.5-9b-defsec-lora.yaml
+
+# --- Model ---
+model_name_or_path: Qwen/Qwen3.5-9B
+attn_implementation: flash_attention_2
+
+# --- Dataset ---
+dataset:
+- data/defsec_qwen35/sft_train.jsonl
+conversation_field: messages
+test_size: 0.05
+
+# --- LoRA ---
+use_peft: true
+lora_r: 32
+lora_alpha: 64
+lora_target_modules:
+- q_proj
+- k_proj
+- v_proj
+- o_proj
+- gate_proj
+- up_proj
+- down_proj
+
+# --- Training ---
+per_device_train_batch_size: 2
+per_device_eval_batch_size: 2
+gradient_accumulation_steps: 8
+num_train_epochs: 3.0
+gradient_checkpointing_kwargs:
+  use_reentrant: false
+learning_rate: 1.0e-04
+weight_decay: 0.01
+lr_scheduler_type: cosine
+warmup_steps: 20
+
+# --- Sequence Length & Packing ---
+max_length: 4096
+packing: true
+assistant_message_template: "<|im_start|>assistant\n"
+
+# --- Output ---
+output_dir: checkpoints/sft-qwen3.5-9b-defsec-lora
+save_strategy: epoch
+eval_strategy: epoch
+save_total_limit: 2
+save_only_model: true
+
+# --- Logging & Data ---
+logging_steps: 1
+logging_first_step: true
+report_to: none
+remove_unused_columns: false
+dataloader_num_workers: 2
