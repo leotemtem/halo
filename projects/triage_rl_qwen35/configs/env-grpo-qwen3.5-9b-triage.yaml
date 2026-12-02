@@ -1,7 +1,11 @@
-# Stage 2b Multi-Turn Environmental GRPO (Halo Async GRPO + AlertTriageEnvironment)
-# Runs via HF Jobs --network-group (vllm-0.32.0-1.3.0 rollout server + hopper-1.3.0 trainer).
-# Launch via wrapper:
-#   torchrun --nproc_per_node=2 projects/triage_rl_qwen35/train_env_grpo.py projects/triage_rl_qwen35/configs/env-grpo-qwen3.5-9b-triage.yaml
+# Stage 2: multi-turn environmental GRPO on the alert_triage environment, from the merged SFT checkpoint.
+# Serve the SAME checkpoint on a separate vLLM server (halo:vllm-0.32.0) with
+#   --weight-transfer-config '{"backend":"nccl"}' --return-tokens-as-token-ids --logprobs-mode processed_logprobs
+#   --enable-auto-tool-choice --tool-call-parser qwen3_xml --reasoning-parser qwen3
+#   --chat-template /jinja-templates/qwen3/qwen3.5-native.jinja
+# Launch through the wrapper, which registers the environment:
+#   torchrun --nproc_per_node=1 projects/triage_rl_qwen35/train_env_grpo.py projects/triage_rl_qwen35/configs/env-grpo-qwen3.5-9b-triage.yaml \
+#     --model_name_or_path=<merged SFT checkpoint> --rollout_server_url=http://<server>:8000
 
 # --- Model ---
 model_name_or_path: checkpoints/sft-qwen3.5-9b-triage-merged
@@ -10,32 +14,32 @@ chat_template: jinja-templates/qwen3/qwen3.5-native.jinja
 force_chat_template: true
 
 # --- Dataset ---
-dataset: data/triage_rl_qwen35/env_train.jsonl
-eval_dataset: data/triage_rl_qwen35/env_dev.jsonl
+# save_to_disk copy with train and test (dev) splits; each row's `answer` column holds the private case.
+dataset: data/triage_rl_qwen35/env_dataset
 
 # --- Environment ---
 environment_type: alert_triage
+max_turns: 5              # 3 lookups, one refused call past the budget, and the final reply
 environment_kwargs:
-  max_turns: 7
-  max_tool_calls: 6
-  max_tool_calls_per_turn: 2
+  max_tool_calls: 3
+  max_tool_calls_per_turn: 1
   no_tool_use_penalty: 0.15
   turn_overflow_penalty: 0.15
 
-# --- Rollout Server (overridden on CLI for HF Jobs network group) ---
+# --- Rollout server (one endpoint; override both on the command line) ---
 rollout_backend: vllm
-rollout_server_configs:
-- url: "http://localhost:8000"
-  group_port: 51216
+rollout_server_url: "http://localhost:8000"
+rollout_group_port: 51216
+rollout_temperature: 0.8
+rollout_max_tokens: 1024   # per turn; a final reply is under 300 tokens
+rollout_thinking: false    # as in SFT and in the evaluator: the reasoning block stays closed
 
-# --- GRPO / DAPO Hyperparameters ---
+# --- GRPO ---
 loss_type: dapo
 num_generations: 8
 beta: 0.02
 epsilon: 0.2
-temperature: 0.8
-max_prompt_length: 2048
-max_completion_length: 1024
+max_prompt_length: null    # a filter on over-long prompts, not a truncation; every prompt is about 1,200 tokens
 
 # --- LoRA ---
 use_peft: true

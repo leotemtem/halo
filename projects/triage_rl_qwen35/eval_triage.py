@@ -90,7 +90,7 @@ def load_eval_episodes(eval_data: str) -> list[dict[str, Any]]:
     return parsed
 
 
-def _load_model_and_tokenizer(model_id: str, dtype_name: str):
+def _load_model_and_tokenizer(model_id: str, dtype_name: str, chat_template: str | None = None):
     import torch
     from transformers import AutoConfig, AutoModelForCausalLM, AutoTokenizer
 
@@ -122,6 +122,9 @@ def _load_model_and_tokenizer(model_id: str, dtype_name: str):
     if tokenizer.pad_token is None:
         tokenizer.pad_token = tokenizer.eos_token
     tokenizer.padding_side = "left"
+    if chat_template:
+        # Every checkpoint of a comparison renders through one file, whatever template its own tokenizer carries.
+        tokenizer.chat_template = Path(chat_template).read_text(encoding="utf-8")
 
     model = model_cls.from_pretrained(base_model_id, dtype=torch_dtype, device_map="auto")
     if is_peft:
@@ -357,6 +360,7 @@ def main() -> int:
     parser.add_argument("--temperature", type=float, default=0.2)
     parser.add_argument("--dtype", choices=["bfloat16", "float16", "float32"], default="bfloat16")
     parser.add_argument("--enable-thinking", action="store_true")
+    parser.add_argument("--chat-template", default=None, help="Jinja file to render every prompt with, in place of the tokenizer's own.")
     parser.add_argument("--dry-run-gold", action="store_true")
     parser.add_argument("--dry-run-no-tools", action="store_true")
     parser.add_argument(
@@ -385,7 +389,7 @@ def main() -> int:
     if dry_mode is None:
         if not args.model:
             parser.error("--model is required unless a --dry-run-* flag is set.")
-        model, tokenizer = _load_model_and_tokenizer(args.model, args.dtype)
+        model, tokenizer = _load_model_and_tokenizer(args.model, args.dtype, args.chat_template)
 
     per_seed: list[dict[str, Any]] = []
     per_case: list[dict[str, Any]] = []
@@ -440,6 +444,7 @@ def main() -> int:
     report = {
         "model": args.model or f"dry-run-{dry_mode}",
         "control": args.control,
+        "chat_template": args.chat_template,
         "eval_data": args.eval_data,
         "seeds": seeds,
         "decoding": {

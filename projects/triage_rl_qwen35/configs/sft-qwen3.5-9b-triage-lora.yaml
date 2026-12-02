@@ -1,19 +1,22 @@
-# Stage 1 SFT (All-Linear LoRA) — Qwen/Qwen3.5-9B on verified multi-turn defensive alert triage investigations.
-# Launch (1x B200): PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True python3 scripts/training/sft.py projects/triage_rl_qwen35/configs/sft-qwen3.5-9b-triage-lora.yaml
+# Stage 1 SFT (all-linear LoRA): Qwen/Qwen3.5-9B on the reference investigations of the train cases.
+# Launch (1 GPU): python3 scripts/training/sft.py projects/triage_rl_qwen35/configs/sft-qwen3.5-9b-triage-lora.yaml
+# Build the data first, inside the image: python3 projects/triage_rl_qwen35/build_triage_data.py
 
 # --- Model ---
 model_name_or_path: Qwen/Qwen3.5-9B
 attn_implementation: flash_attention_2
+# One render for training, evaluation and rollouts: the evaluator and the RL recipe pin this same file.
+chat_template: jinja-templates/qwen3/qwen3.5-native.jinja
+force_chat_template: true
 
-# --- Dataset (zero train/val family overlap) ---
-dataset:
-- data/triage_rl_qwen35/sft_train.jsonl
-eval_dataset:
-- data/triage_rl_qwen35/sft_dev.jsonl
+# --- Dataset ---
+# A save_to_disk copy whose test split is the dev cases. Halo keeps a dataset's own test split when test_size is
+# unset; a JSONL file carries only train, and no recipe key names a second file.
+dataset: data/triage_rl_qwen35/sft_dataset
 conversation_field: messages
 tools_field: tools
 
-# --- LoRA Without Regret (all linear projections) ---
+# --- LoRA ---
 use_peft: true
 lora_r: 32
 lora_alpha: 64
@@ -27,6 +30,8 @@ lora_target_modules:
 - down_proj
 
 # --- Training ---
+# About 0.9M training tokens (399 rows of about 2,400 tokens, estimated at 3.4 characters per token): about 230
+# packed rows of 4,096, so 8 packed rows per optimizer step give about 29 steps per epoch.
 per_device_train_batch_size: 2
 per_device_eval_batch_size: 2
 gradient_accumulation_steps: 4
@@ -36,7 +41,7 @@ gradient_checkpointing_kwargs:
 learning_rate: 1.0e-04
 weight_decay: 0.01
 lr_scheduler_type: cosine
-warmup_ratio: 0.08
+warmup_steps: 7
 
 # --- Sequence Length & Packing ---
 max_length: 4096

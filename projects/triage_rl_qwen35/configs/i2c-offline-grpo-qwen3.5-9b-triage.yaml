@@ -1,23 +1,20 @@
-# Stage 2a I2C-GRPO (Fixed-History Offline GRPO, DAPO loss) — runs on 1x B200 Modal without a separate vLLM container.
-# Starts from merged Stage-1 SFT checkpoint and optimizes next-evidence selection + grounded dispositions.
-# Launch: PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True python3 scripts/training/grpo/offline.py projects/triage_rl_qwen35/configs/i2c-offline-grpo-qwen3.5-9b-triage.yaml
+# Optional arm: fixed-history offline GRPO (DAPO loss) on scored next actions and final replies. It is not part of
+# the main chain; the environmental recipe starts from the merged SFT checkpoint directly.
+# Launch (1 GPU): python3 scripts/training/grpo/offline.py projects/triage_rl_qwen35/configs/i2c-offline-grpo-qwen3.5-9b-triage.yaml
 
 # --- Model ---
 model_name_or_path: checkpoints/sft-qwen3.5-9b-triage-merged
 attn_implementation: flash_attention_2
 
-# --- Dataset (Halo message-list completions + deterministic I2C rewards) ---
-dataset:
-- data/triage_rl_qwen35/i2c_grpo_train.jsonl
-eval_dataset:
-- data/triage_rl_qwen35/i2c_grpo_dev.jsonl
+# --- Dataset ---
+# save_to_disk copy with train and test (dev) splits, written by build_triage_data.py inside the image.
+dataset: data/triage_rl_qwen35/i2c_grpo_dataset
 drop_degenerate_groups: true
 
-# --- Offline GRPO Hyperparameters ---
+# --- Offline GRPO ---
 loss_type: dapo
-initial_min_log_prob: -0.5
 
-# --- LoRA (RLVR regime: lower rank matches FullFT while regularizing against forgetting) ---
+# --- LoRA ---
 use_peft: true
 lora_r: 16
 lora_alpha: 32
@@ -41,10 +38,12 @@ gradient_checkpointing_kwargs:
 learning_rate: 1.0e-05
 weight_decay: 0.01
 lr_scheduler_type: cosine
-warmup_ratio: 0.08
+warmup_steps: 15
 
 # --- Sequence Lengths ---
-max_prompt_length: 2560
+# The prompt is cut from its start past max_prompt_length, which would remove the runbook: keep it above the
+# longest history (about 3,000 tokens, estimated).
+max_prompt_length: 4096
 max_completion_length: 768
 
 # --- Output ---

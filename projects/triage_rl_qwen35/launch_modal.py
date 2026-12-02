@@ -20,8 +20,10 @@ Usage:
 
 from __future__ import annotations
 
+import json
 import os
 import subprocess
+import time
 from pathlib import Path
 
 import modal
@@ -29,6 +31,7 @@ import modal
 GPU_TYPE = os.environ.get("HALO_MODAL_GPU", "B200")
 HALO_IMAGE_TAG = "blackwell-1.3.0" if GPU_TYPE.startswith("B") else "hopper-1.3.0"
 _LOCAL_PROJECT_DIR = Path(__file__).resolve().parent
+CHAT_TEMPLATE = "jinja-templates/qwen3/qwen3.5-native.jinja"
 
 app = modal.App("halo-triage-rl-qwen35")
 
@@ -92,9 +95,6 @@ def _prep_and_build_private_data() -> None:
     timeout=30 * 60,
 )
 def smoke_check(model_id: str = "Qwen/Qwen3.5-9B") -> dict:
-    import json
-    import time
-
     import torch
     from transformers import AutoConfig, AutoModelForCausalLM, AutoTokenizer
 
@@ -146,21 +146,48 @@ def smoke_check(model_id: str = "Qwen/Qwen3.5-9B") -> dict:
 def eval_triage(
     model: str = "Qwen/Qwen3.5-9B",
     tag: str = "base",
+    split: str = "dev",
+    control: str = "none",
     batch_size: int = 8,
     seeds: str = "42,43,44",
     enable_thinking: bool = False,
 ) -> dict:
-    import json
-
+    """Scores ``model`` on ``split`` (dev while choices are open, final once they are frozen). The report name carries
+    the dataset version, so the first run's ``eval_base.json`` on the volume is never overwritten.
+    """
     _prep_and_build_private_data()
-    out_path = f"/mnt/halo/reports/triage/eval_{tag}.json"
+    return _evaluate(
+        model,
+        f"{tag}_{split}" + ("" if control == "none" else f"_{control}"),
+        split,
+        control,
+        batch_size,
+        seeds,
+        enable_thinking,
+    )
+
+
+def _evaluate(
+    model: str,
+    name: str,
+    split: str,
+    control: str = "none",
+    batch_size: int = 8,
+    seeds: str = "42,43,44",
+    enable_thinking: bool = False,
+) -> dict:
+    out_path = f"/mnt/halo/reports/triage/v2/eval_{name}.json"
     cmd = [
         "python3",
         "projects/triage_rl_qwen35/eval_triage.py",
         "--model",
         model,
         "--eval-data",
-        "/mnt/halo/data/triage_rl_qwen35/env_eval.jsonl",
+        f"/mnt/halo/data/triage_rl_qwen35/env_{split}.jsonl",
+        "--chat-template",
+        CHAT_TEMPLATE,
+        "--control",
+        control,
         "--seeds",
         seeds,
         "--batch-size",
@@ -170,9 +197,33 @@ def eval_triage(
     ]
     if enable_thinking:
         cmd.append("--enable-thinking")
+    started = time.monotonic()
     subprocess.run(cmd, cwd="/workspace", check=True)
+    report = json.loads(Path(out_path).read_text(encoding="utf-8"))
+    report["wall_seconds_including_model_load"] = round(time.monotonic() - started, 1)
+    Path(out_path).write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     volume.commit()
-    return json.loads(Path(out_path).read_text(encoding="utf-8"))
+    return report
+
+
+def _saved_adapter_dir(output_dir: str) -> str:
+    """The directory that holds the trained adapter: ``output_dir`` when the run saved one there, else its newest
+    ``checkpoint-*``. Raises when neither holds an ``adapter_config.json``.
+    """
+    root = Path(output_dir)
+    steps = sorted(root.glob("checkpoint-*"), key=lambda p: int(p.name.rsplit("-", 1)[1]), reverse=True)
+    for candidate in (root, *steps):
+        if (candidate / "adapter_config.json").exists():
+            return str(candidate)
+    raise FileNotFoundError(f"No adapter_config.json under {output_dir} or its checkpoint-* directories")
+
+
+def _record_lineage(name: str, **entry: str) -> None:
+    path = Path("/mnt/halo/reports/triage/v2/checkpoint_lineage.json")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    lineage = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+    lineage[name] = entry
+    path.write_text(json.dumps(lineage, indent=2) + "\n", encoding="utf-8")
 
 
 @app.function(
@@ -183,8 +234,6 @@ def eval_triage(
     timeout=4 * 3600,
 )
 def train_sft(seed: int = 42, hub_model_id: str = "") -> dict:
-    import json
-
     _prep_and_build_private_data()
     sft_out = f"/mnt/halo/checkpoints/sft-qwen3.5-9b-triage-lora-s{seed}"
     merged_out = f"/mnt/halo/checkpoints/sft-qwen3.5-9b-triage-merged-s{seed}"
@@ -200,39 +249,20 @@ def train_sft(seed: int = 42, hub_model_id: str = "") -> dict:
     if hub_model_id:
         cmd.extend(["--push_to_hub=true", f"--hub_model_id={hub_model_id}"])
     subprocess.run(cmd, cwd="/workspace", check=True)
+    adapter_dir = _saved_adapter_dir(sft_out)
     subprocess.run(
         [
             "python3",
             "scripts/after_training/merge_peft_adapters.py",
-            f"--adapter_path={sft_out}",
+            f"--adapter_dir={adapter_dir}",
             f"--output_dir={merged_out}",
         ],
         cwd="/workspace",
         check=True,
     )
+    _record_lineage(f"sft_s{seed}", base="Qwen/Qwen3.5-9B", adapter_dir=adapter_dir, merged_dir=merged_out)
     volume.commit()
-
-    report_path = f"/mnt/halo/reports/triage/eval_sft_s{seed}.json"
-    subprocess.run(
-        [
-            "python3",
-            "projects/triage_rl_qwen35/eval_triage.py",
-            "--model",
-            merged_out,
-            "--eval-data",
-            "/mnt/halo/data/triage_rl_qwen35/env_eval.jsonl",
-            "--seeds",
-            "42,43,44",
-            "--batch-size",
-            "8",
-            "--out",
-            report_path,
-        ],
-        cwd="/workspace",
-        check=True,
-    )
-    volume.commit()
-    return json.loads(Path(report_path).read_text(encoding="utf-8"))
+    return _evaluate(merged_out, f"sft_s{seed}_dev", "dev")
 
 
 @app.function(
@@ -243,8 +273,6 @@ def train_sft(seed: int = 42, hub_model_id: str = "") -> dict:
     timeout=4 * 3600,
 )
 def train_i2c_grpo(sft_seed: int = 42, grpo_seed: int = 42, hub_model_id: str = "") -> dict:
-    import json
-
     _prep_and_build_private_data()
     sft_merged = f"/mnt/halo/checkpoints/sft-qwen3.5-9b-triage-merged-s{sft_seed}"
     grpo_out = f"/mnt/halo/checkpoints/i2c-grpo-qwen3.5-9b-triage-lora-s{grpo_seed}"
@@ -263,24 +291,6 @@ def train_i2c_grpo(sft_seed: int = 42, grpo_seed: int = 42, hub_model_id: str = 
     subprocess.run(cmd, cwd="/workspace", check=True)
     volume.commit()
 
-    report_path = f"/mnt/halo/reports/triage/eval_i2c_grpo_s{grpo_seed}.json"
-    subprocess.run(
-        [
-            "python3",
-            "projects/triage_rl_qwen35/eval_triage.py",
-            "--model",
-            grpo_out,
-            "--eval-data",
-            "/mnt/halo/data/triage_rl_qwen35/env_eval.jsonl",
-            "--seeds",
-            "42,43,44",
-            "--batch-size",
-            "8",
-            "--out",
-            report_path,
-        ],
-        cwd="/workspace",
-        check=True,
-    )
-    volume.commit()
-    return json.loads(Path(report_path).read_text(encoding="utf-8"))
+    adapter_dir = _saved_adapter_dir(grpo_out)
+    _record_lineage(f"i2c_grpo_s{grpo_seed}", base=sft_merged, adapter_dir=adapter_dir)
+    return _evaluate(adapter_dir, f"i2c_grpo_s{grpo_seed}_dev", "dev")
