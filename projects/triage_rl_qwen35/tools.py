@@ -208,8 +208,17 @@ def collect_evidence_ids(payload: Any) -> set[str]:
     return found
 
 
-def format_alert_prompt(alert: dict[str, Any], max_calls: int = DEFAULT_MAX_CALLS) -> str:
-    """The alert as the analyst first sees it. Cases that differ only in their underlying records render alike."""
+def format_alert_prompt(
+    alert: dict[str, Any], max_calls: int = DEFAULT_MAX_CALLS, instruction: str | None = None
+) -> str:
+    """The alert as the analyst first sees it. Cases that differ only in their underlying records render alike.
+    ``instruction`` replaces the closing line, for a control whose session has no tool budget to announce.
+    """
+    if instruction is None:
+        instruction = (
+            f"Investigate with the read-only tools (budget: {max_calls} tool calls) "
+            "and return your final JSON disposition."
+        )
     return (
         "## Security Alert\n"
         f"- Alert ID: {alert['alert_id']}\n"
@@ -219,5 +228,5 @@ def format_alert_prompt(alert: dict[str, Any], max_calls: int = DEFAULT_MAX_CALL
         f"- Source IP: {alert['source_ip']} ({alert['geo_country']})\n"
         f"- Device ID: {alert['device_id'] or 'not reported by the detector'}\n"
         f"- Target application: {alert['target_app']}\n\n"
-        f"Investigate with the read-only tools (budget: {max_calls} tool calls) and return your final JSON disposition."
+        f"{instruction}"
     )

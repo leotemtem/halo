@@ -32,6 +32,9 @@ GPU_TYPE = os.environ.get("HALO_MODAL_GPU", "B200")
 HALO_IMAGE_TAG = "blackwell-1.3.0" if GPU_TYPE.startswith("B") else "hopper-1.3.0"
 _LOCAL_PROJECT_DIR = Path(__file__).resolve().parent
 CHAT_TEMPLATE = "jinja-templates/qwen3/qwen3.5-native.jinja"
+# One batch size for every checkpoint of a comparison: the evaluator seeds each batch by its offset, so a different
+# batch size draws different samples.
+EVAL_BATCH_SIZE = 16
 
 app = modal.App("halo-triage-rl-qwen35")
 
@@ -138,6 +141,49 @@ def smoke_check(model_id: str = "Qwen/Qwen3.5-9B") -> dict:
 
 @app.function(
     image=code_image,
+    cpu=2,
+    timeout=10 * 60,
+)
+def run_halo_env_tests() -> dict:
+    """Run test_halo_env.py inside the Halo image on CPU."""
+    proc = subprocess.run(
+        ["python3", "projects/triage_rl_qwen35/test_halo_env.py", "-v"],
+        cwd="/workspace",
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    print(proc.stdout, flush=True)
+    print(proc.stderr, flush=True)
+    if proc.returncode != 0:
+        raise RuntimeError(f"test_halo_env.py failed with exit code {proc.returncode}")
+    return {"status": "ok", "returncode": proc.returncode}
+
+
+@app.function(
+    image=code_image,
+    gpu=GPU_TYPE,
+    volumes={"/mnt/halo": volume},
+    secrets=[modal.Secret.from_name("huggingface-secret")],
+    timeout=2 * 3600,
+)
+def eval_dev_suite(
+    model: str = "Qwen/Qwen3.5-9B",
+    tag: str = "base",
+    batch_size: int = EVAL_BATCH_SIZE,
+    seeds: str = "42,43,44",
+    enable_thinking: bool = False,
+    max_new_tokens: int = 0,
+) -> dict:
+    """The tool-using eval and both controls on dev, in one job. ``max_new_tokens`` 0 keeps the evaluator's default;
+    a thinking run needs room for the reasoning before the reply.
+    """
+    _prep_and_build_private_data()
+    return _evaluate_controls(model, tag, batch_size, seeds, enable_thinking, max_new_tokens)
+
+
+@app.function(
+    image=code_image,
     gpu=GPU_TYPE,
     volumes={"/mnt/halo": volume},
     secrets=[modal.Secret.from_name("huggingface-secret")],
@@ -148,9 +194,10 @@ def eval_triage(
     tag: str = "base",
     split: str = "dev",
     control: str = "none",
-    batch_size: int = 8,
+    batch_size: int = EVAL_BATCH_SIZE,
     seeds: str = "42,43,44",
     enable_thinking: bool = False,
+    max_new_tokens: int = 0,
 ) -> dict:
     """Scores ``model`` on ``split`` (dev while choices are open, final once they are frozen). The report name carries
     the dataset version, so the first run's ``eval_base.json`` on the volume is never overwritten.
@@ -164,6 +211,7 @@ def eval_triage(
         batch_size,
         seeds,
         enable_thinking,
+        max_new_tokens,
     )
 
 
@@ -172,9 +220,10 @@ def _evaluate(
     name: str,
     split: str,
     control: str = "none",
-    batch_size: int = 8,
+    batch_size: int = EVAL_BATCH_SIZE,
     seeds: str = "42,43,44",
     enable_thinking: bool = False,
+    max_new_tokens: int = 0,
 ) -> dict:
     out_path = f"/mnt/halo/reports/triage/v2/eval_{name}.json"
     cmd = [
@@ -197,6 +246,8 @@ def _evaluate(
     ]
     if enable_thinking:
         cmd.append("--enable-thinking")
+    if max_new_tokens:
+        cmd.append(f"--max-new-tokens={max_new_tokens}")
     started = time.monotonic()
     subprocess.run(cmd, cwd="/workspace", check=True)
     report = json.loads(Path(out_path).read_text(encoding="utf-8"))
@@ -204,6 +255,24 @@ def _evaluate(
     Path(out_path).write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     volume.commit()
     return report
+
+
+def _evaluate_controls(
+    model: str,
+    tag: str,
+    batch_size: int = EVAL_BATCH_SIZE,
+    seeds: str = "42,43,44",
+    enable_thinking: bool = False,
+    max_new_tokens: int = 0,
+) -> dict:
+    """Scores ``model`` on dev with tools and under both controls, and returns each report without its per-case rows."""
+    results = {}
+    for control in ("none", "alert-only", "full-evidence"):
+        name = f"{tag}_dev" + ("" if control == "none" else f"_{control}")
+        report = _evaluate(model, name, "dev", control, batch_size, seeds, enable_thinking, max_new_tokens)
+        results[control] = {k: v for k, v in report.items() if k not in ("per_case", "sample_failures_seed0")}
+    print(json.dumps(results, indent=2), flush=True)
+    return results
 
 
 def _saved_adapter_dir(output_dir: str) -> str:
@@ -262,7 +331,7 @@ def train_sft(seed: int = 42, hub_model_id: str = "") -> dict:
     )
     _record_lineage(f"sft_s{seed}", base="Qwen/Qwen3.5-9B", adapter_dir=adapter_dir, merged_dir=merged_out)
     volume.commit()
-    return _evaluate(merged_out, f"sft_s{seed}_dev", "dev")
+    return _evaluate_controls(merged_out, f"sft_s{seed}")
 
 
 @app.function(

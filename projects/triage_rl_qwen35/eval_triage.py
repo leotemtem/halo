@@ -36,7 +36,21 @@ if str(SCRIPT_DIR) not in sys.path:
 from grader import REVIEW_BUDGET, TriageGrade, grade_triage_episode, strip_thinking, summarize_triage_grades  # noqa: E402
 from investigation import TOOL_BY_SOURCE, call_arguments, replay, snapshot_of  # noqa: E402
 from runbook import SOURCES, decide, find_alert_signin  # noqa: E402
-from tools import DEFAULT_MAX_CALLS, TOOL_SCHEMAS, TRIAGE_SYSTEM_PROMPT, ReplaySession  # noqa: E402
+from tools import (  # noqa: E402
+    DEFAULT_MAX_CALLS,
+    TOOL_SCHEMAS,
+    TRIAGE_SYSTEM_PROMPT,
+    ReplaySession,
+    format_alert_prompt,
+)
+
+# A control's session has no tool budget, so its alert closes on what the session holds and not on the budget line.
+CONTROL_INSTRUCTIONS = {
+    "alert-only": "No tool is available for this alert. Return your final JSON disposition from the alert alone.",
+    "full-evidence": (
+        "Every source has already been retrieved for you below. Call no tool and return your final JSON disposition."
+    ),
+}
 
 
 _XML_CALL_RE = re.compile(r"<tool_call>\s*<function=([^>\s]+)\s*>(.*?)</function>\s*</tool_call>", re.DOTALL)
@@ -155,7 +169,8 @@ def _generate_batch(
     seed: int,
     max_new_tokens: int,
     temperature: float,
-) -> list[str]:
+) -> list[tuple[str, bool]]:
+    """Each prompt's reply, and whether generation stopped at ``max_new_tokens`` instead of at an end token."""
     import torch
 
     torch.manual_seed(seed)
@@ -179,7 +194,14 @@ def _generate_batch(
 
     with torch.no_grad():
         out_ids = model.generate(**inputs, **gen_kwargs)
-    return [tokenizer.decode(row[prompt_len:], skip_special_tokens=True) for row in out_ids]
+    end_ids = {tokenizer.pad_token_id, tokenizer.eos_token_id}
+    stop = model.generation_config.eos_token_id
+    end_ids |= set(stop if isinstance(stop, list) else [stop])
+    at_limit = out_ids.shape[1] - prompt_len >= max_new_tokens
+    return [
+        (tokenizer.decode(row[prompt_len:], skip_special_tokens=True), at_limit and int(row[-1]) not in end_ids)
+        for row in out_ids
+    ]
 
 
 def _signal_order(ep: dict[str, Any]) -> tuple[str, ...]:
@@ -266,15 +288,25 @@ def _run_model_seed(
     temperature: float,
     enable_thinking: bool,
     control: str = "none",
-) -> list[TriageGrade]:
+) -> tuple[list[TriageGrade], list[bool], list[dict[str, Any]]]:
+    """One seed's grades, whether each final reply was cut at ``max_new_tokens``, and up to two failed episodes per
+    scenario family and variant with their full final reply.
+    """
     states = []
     for ep in episodes:
         # The full-evidence control reads every source once, so its session is sized for that and not for the budget.
         sess = ReplaySession(snapshot_of(ep), max_calls=len(SOURCES) if control == "full-evidence" else max_calls)
-        messages = [{"role": "system", "content": TRIAGE_SYSTEM_PROMPT}, {"role": "user", "content": ep["prompt"]}]
+        prompt = (
+            ep["prompt"]
+            if control == "none"
+            else format_alert_prompt(ep["alert"], instruction=CONTROL_INSTRUCTIONS[control])
+        )
+        messages = [{"role": "system", "content": TRIAGE_SYSTEM_PROMPT}, {"role": "user", "content": prompt}]
         if control == "full-evidence":
             messages += _full_evidence_messages(ep, sess)
-        states.append({"ep": ep, "sess": sess, "messages": messages, "done": False, "final_response": ""})
+        states.append(
+            {"ep": ep, "sess": sess, "messages": messages, "done": False, "final_response": "", "cut": False}
+        )
     if control != "none":
         max_turns = 1
 
@@ -296,7 +328,7 @@ def _run_model_seed(
                 max_new_tokens=max_new_tokens,
                 temperature=temperature,
             )
-            for st, reply in zip(chunk, replies, strict=True):
+            for st, (reply, cut) in zip(chunk, replies, strict=True):
                 calls = parse_qwen_tool_calls(reply)
                 if calls and turn < max_turns - 1:
                     tool_call_objs = []
@@ -313,25 +345,48 @@ def _run_model_seed(
                 else:
                     st["done"] = True
                     st["final_response"] = reply
+                    st["cut"] = cut
 
     grades: list[TriageGrade] = []
+    sample_failures: list[dict[str, Any]] = []
+    seen_bucket_failures: dict[str, int] = {}
     for st in states:
         ep = st["ep"]
         sess = st["sess"]
-        grades.append(
-            grade_triage_episode(
-                case_id=ep["id"],
-                scenario_family=ep["scenario_family"],
-                reference=ep["reference"],
-                final_response=st["final_response"],
-                retrieved_evidence_ids=sess.retrieved_evidence_ids,
-                tool_calls=len(sess.call_history),
-                duplicate_calls=sess.duplicate_calls,
-                invalid_calls=sess.invalid_calls,
-                truncated=not st["done"],
-            )
+        g = grade_triage_episode(
+            case_id=ep["id"],
+            scenario_family=ep["scenario_family"],
+            reference=ep["reference"],
+            final_response=st["final_response"],
+            retrieved_evidence_ids=sess.retrieved_evidence_ids,
+            tool_calls=len(sess.call_history),
+            duplicate_calls=sess.duplicate_calls,
+            invalid_calls=sess.invalid_calls,
+            truncated=not st["done"],
         )
-    return grades
+        grades.append(g)
+        bucket = f"{ep['scenario_family']}:{ep.get('variant', 'unknown')}"
+        if not g.passed and seen_bucket_failures.get(bucket, 0) < 2:
+            seen_bucket_failures[bucket] = seen_bucket_failures.get(bucket, 0) + 1
+            sample_failures.append(
+                {
+                    "case_id": g.case_id,
+                    "family": ep["scenario_family"],
+                    "variant": ep.get("variant"),
+                    "expected": g.expected_disposition,
+                    "predicted": g.pred_disposition,
+                    "risk_score": g.risk_score,
+                    "tool_calls": [c["tool"] for c in sess.call_history],
+                    "retrieved_ids": sorted(sess.retrieved_evidence_ids),
+                    "citation_valid": g.citation_valid,
+                    "sufficient_evidence": g.sufficient_evidence,
+                    "invented_citations": g.invented_citations,
+                    "reward": g.total_reward,
+                    "cut_at_token_limit": st["cut"],
+                    "final_response": st["final_response"],
+                }
+            )
+    return grades, [st["cut"] for st in states], sample_failures
 
 
 def main() -> int:
@@ -360,7 +415,11 @@ def main() -> int:
     parser.add_argument("--temperature", type=float, default=0.2)
     parser.add_argument("--dtype", choices=["bfloat16", "float16", "float32"], default="bfloat16")
     parser.add_argument("--enable-thinking", action="store_true")
-    parser.add_argument("--chat-template", default=None, help="Jinja file to render every prompt with, in place of the tokenizer's own.")
+    parser.add_argument(
+        "--chat-template",
+        default=None,
+        help="Jinja file to render every prompt with, in place of the tokenizer's own.",
+    )
     parser.add_argument("--dry-run-gold", action="store_true")
     parser.add_argument("--dry-run-no-tools", action="store_true")
     parser.add_argument(
@@ -393,11 +452,13 @@ def main() -> int:
 
     per_seed: list[dict[str, Any]] = []
     per_case: list[dict[str, Any]] = []
-    for seed in seeds:
+    first_seed_failures: list[dict[str, Any]] = []
+    for s_idx, seed in enumerate(seeds):
         if dry_mode is not None:
             grades = _run_dry_seed(episodes, dry_mode, args.max_calls)
+            cuts, failures = [False] * len(grades), []
         else:
-            grades = _run_model_seed(
+            grades, cuts, failures = _run_model_seed(
                 model,
                 tokenizer,
                 episodes,
@@ -410,6 +471,8 @@ def main() -> int:
                 enable_thinking=args.enable_thinking,
                 control=args.control,
             )
+        if s_idx == 0:
+            first_seed_failures = failures
         per_seed.append({"seed": seed, **summarize_triage_grades(grades, cases_by_id, args.review_budget)})
         per_case += [
             {
@@ -422,8 +485,10 @@ def main() -> int:
                 "passed": g.passed,
                 "sufficient_evidence": g.sufficient_evidence,
                 "tool_calls": g.tool_calls,
+                "json_valid": g.json_valid,
+                "cut_at_token_limit": cut,
             }
-            for g in grades
+            for g, cut in zip(grades, cuts, strict=True)
         ]
 
     def _agg(key: str) -> tuple[float, float]:
@@ -451,14 +516,18 @@ def main() -> int:
             "temperature": args.temperature,
             "max_new_tokens": args.max_new_tokens,
             "enable_thinking": args.enable_thinking,
+            "batch_size": args.batch_size,
         },
         "max_calls": args.max_calls,
         "max_turns": max_turns,
         "review_budget": args.review_budget,
         "elapsed_seconds": round(time.monotonic() - t0, 2),
         **headline,
+        "invalid_response_rate": round(100 * sum(not c["json_valid"] for c in per_case) / len(per_case), 2),
+        "cut_at_token_limit_rate": round(100 * sum(c["cut_at_token_limit"] for c in per_case) / len(per_case), 2),
         "per_seed": per_seed,
         "per_case": per_case,
+        "sample_failures_seed0": first_seed_failures,
     }
     if args.out is not None:
         args.out.parent.mkdir(parents=True, exist_ok=True)
