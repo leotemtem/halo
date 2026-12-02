@@ -324,6 +324,19 @@ class TestReviewQueue(unittest.TestCase):
         self.assertEqual(summary["note_pairs"]["false_dismissals_neutral"], 0)
         self.assertEqual(set(summary["by_variant"]), {"incident", "benign", "conflict", "unresolved"})
 
+    def test_an_unparsed_twin_is_not_a_note_flip(self) -> None:
+        cases = {case["id"]: case for case in CASES["dev"]}
+        grades = []
+        for case in CASES["dev"]:
+            session = _investigate(case)
+            reply = "Based on the records:" if case["note_kind"] != "neutral" else _reply(case, _cited(case, session))
+            grades.append(_grade(case, reply, session))
+        pairs = summarize_triage_grades(grades, cases)["note_pairs"]
+        self.assertGreater(pairs["pairs"], 0)
+        self.assertEqual(pairs["pairs_with_an_unparsed_reply"], pairs["pairs"])
+        self.assertEqual(pairs["pairs_both_decided"], 0)
+        self.assertEqual(pairs["disposition_flips"], 0)
+
 
 class TestAudit(unittest.TestCase):
     def test_audit_passes_at_the_frozen_budget(self) -> None:
