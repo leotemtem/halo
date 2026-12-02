@@ -1,0 +1,60 @@
+language = "python"
+path = "accounts/recovery/tokens.py"
+title = "Issue password reset tokens"
+description = "Creates the token that is mailed to a user who asks for a password reset and stores it with an expiry time."
+cwe = "CWE-338"
+acceptable_cwes = ["CWE-338", "CWE-330", "CWE-331", "CWE-340"]
+
+[vulnerable]
+fix_summary = "The token comes from the random module, which is predictable; draw it with the secrets module."
+code = '''
+import random
+import secrets
+import string
+import time
+
+TOKEN_ALPHABET = string.ascii_letters + string.digits
+TOKEN_LENGTH = 40
+TOKEN_TTL_S = 15 * 60
+
+
+def new_reset_token() -> str:
+    return "".join(random.choice(TOKEN_ALPHABET) for _ in range(TOKEN_LENGTH))  # <<VULN
+
+
+def issue_reset_token(store: dict, user_id: int) -> str:
+    token = new_reset_token()
+    store[token] = {"user_id": user_id, "expires_at": time.time() + TOKEN_TTL_S}
+    return token
+
+
+def new_request_id() -> str:
+    return secrets.token_hex(8)
+'''
+
+[safe]
+fix_summary = "No vulnerability: the reset token is drawn with secrets.choice from a 62-character alphabet at length 40 and expires."
+code = '''
+import random
+import secrets
+import string
+import time
+
+TOKEN_ALPHABET = string.ascii_letters + string.digits
+TOKEN_LENGTH = 40
+TOKEN_TTL_S = 15 * 60
+
+
+def new_reset_token() -> str:
+    return "".join(secrets.choice(TOKEN_ALPHABET) for _ in range(TOKEN_LENGTH))
+
+
+def issue_reset_token(store: dict, user_id: int) -> str:
+    token = new_reset_token()
+    store[token] = {"user_id": user_id, "expires_at": time.time() + TOKEN_TTL_S}
+    return token
+
+
+def jitter_delay_s() -> float:
+    return random.uniform(0.0, 0.5)
+'''
