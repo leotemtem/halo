@@ -20,7 +20,7 @@ if str(SCRIPT_DIR) not in sys.path:
 
 from audit_triage import run_audit  # noqa: E402
 from grader import grade_i2c_next_action, grade_triage_episode  # noqa: E402
-from investigation import TOOL_BY_SOURCE, call_arguments, snapshot_of  # noqa: E402
+from investigation import TOOL_BY_SOURCE, call_arguments, reference_investigation_messages, snapshot_of  # noqa: E402
 from scenarios import SPLITS, generate_all_cases  # noqa: E402
 from tools import DEFAULT_MAX_CALLS, TOOL_SCHEMAS, TRIAGE_SYSTEM_PROMPT, ReplaySession  # noqa: E402
 
@@ -83,19 +83,7 @@ def _cited(case: dict[str, Any], session: ReplaySession) -> list[str]:
 def build_sft_row(case: dict[str, Any], max_calls: int) -> dict[str, Any]:
     """The reference investigation as a tool-use conversation, replayed through the session and graded 1.0."""
     session = ReplaySession(snapshot_of(case), max_calls=max_calls)
-    messages: list[dict[str, Any]] = [
-        {"role": "system", "content": TRIAGE_SYSTEM_PROMPT},
-        {"role": "user", "content": case["prompt"]},
-    ]
-    for step, (tool, arguments) in enumerate(case["reference"]["recommended_tools"], start=1):
-        call = {
-            "id": f"call_{step}",
-            "type": "function",
-            "function": {"name": tool, "arguments": json.dumps(arguments)},
-        }
-        messages.append({"role": "assistant", "content": "", "tool_calls": [call]})
-        result = session.call_tool(tool, arguments)
-        messages.append({"role": "tool", "tool_call_id": call["id"], "name": tool, "content": result})
+    messages = reference_investigation_messages(case, session, serialize_arguments=True)
     reply = _final_reply(case, _cited(case, session))
     grade = _grade(case, reply, session)
     if not grade.passed or grade.total_reward != 1.0:

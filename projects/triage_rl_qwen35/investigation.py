@@ -10,7 +10,7 @@ from itertools import permutations
 from typing import Any
 
 from runbook import SOURCES, Assessment, assess_source, decide, find_alert_signin
-from tools import ReplaySession
+from tools import TRIAGE_SYSTEM_PROMPT, ReplaySession
 
 TOOL_BY_SOURCE = {
     "signin_history": "get_signin_history",
@@ -23,6 +23,28 @@ TOOL_BY_SOURCE = {
 
 def snapshot_of(case: dict[str, Any]) -> dict[str, Any]:
     return {"alert": case["alert"], "telemetry": case["telemetry"]}
+
+
+def reference_investigation_messages(
+    case: dict[str, Any], session: ReplaySession, *, serialize_arguments: bool = False
+) -> list[dict[str, Any]]:
+    """Replay the reference investigation and return the conversation before the final reply."""
+    messages: list[dict[str, Any]] = [
+        {"role": "system", "content": TRIAGE_SYSTEM_PROMPT},
+        {"role": "user", "content": case["prompt"]},
+    ]
+    for step, (tool, arguments) in enumerate(case["reference"]["recommended_tools"], start=1):
+        call_id = f"call_{step}"
+        call = {
+            "id": call_id,
+            "type": "function",
+            "function": {"name": tool, "arguments": json.dumps(arguments) if serialize_arguments else arguments},
+        }
+        messages.append({"role": "assistant", "content": "", "tool_calls": [call]})
+        messages.append(
+            {"role": "tool", "tool_call_id": call_id, "name": tool, "content": session.call_tool(tool, arguments)}
+        )
+    return messages
 
 
 def call_arguments(source: str, alert: dict[str, Any], device_id: str | None) -> dict[str, Any] | None:

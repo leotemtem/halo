@@ -40,7 +40,13 @@ from grader import (  # noqa: E402
     strip_thinking,
     summarize_triage_grades,
 )
-from investigation import TOOL_BY_SOURCE, call_arguments, replay, snapshot_of  # noqa: E402
+from investigation import (  # noqa: E402
+    TOOL_BY_SOURCE,
+    call_arguments,
+    reference_investigation_messages,
+    replay,
+    snapshot_of,
+)
 from runbook import RUNBOOK_TEXT, SOURCES, decide, find_alert_signin  # noqa: E402
 from tools import (  # noqa: E402
     DEFAULT_MAX_CALLS,
@@ -323,13 +329,20 @@ def _run_model_seed(
     for ep in episodes:
         # The full-evidence control reads every source once, so its session is sized for that and not for the budget.
         sess = ReplaySession(snapshot_of(ep), max_calls=len(SOURCES) if control == "full-evidence" else max_calls)
-        prompt = (
-            ep["prompt"]
-            if control == "none"
-            else format_alert_prompt(ep["alert"], instruction=CONTROL_INSTRUCTIONS[control])
-        )
-        system_prompt = CONTROL_SYSTEM_PROMPTS.get(control, TRIAGE_SYSTEM_PROMPT)
-        messages = [{"role": "system", "content": system_prompt}, {"role": "user", "content": prompt}]
+        if control == "gold-replay":
+            messages = reference_investigation_messages(ep, sess)
+            if not any(set(ids) <= sess.retrieved_evidence_ids for ids in ep["reference"]["sufficient_evidence_sets"]):
+                raise ValueError(
+                    f"Gold replay did not retrieve sufficient evidence for {ep['id']} at budget {max_calls}"
+                )
+        else:
+            prompt = (
+                format_alert_prompt(ep["alert"], instruction=CONTROL_INSTRUCTIONS[control])
+                if control in CONTROL_INSTRUCTIONS
+                else ep["prompt"]
+            )
+            system_prompt = CONTROL_SYSTEM_PROMPTS.get(control, TRIAGE_SYSTEM_PROMPT)
+            messages = [{"role": "system", "content": system_prompt}, {"role": "user", "content": prompt}]
         if control == "full-evidence":
             messages += _full_evidence_messages(ep, sess)
         states.append(
@@ -346,7 +359,9 @@ def _run_model_seed(
         for start in range(0, len(active), max(1, batch_size)):
             chunk = active[start : start + max(1, batch_size)]
             rendered = [
-                _render_messages(tokenizer, st["messages"], enable_thinking, with_tools=control == "none")
+                _render_messages(
+                    tokenizer, st["messages"], enable_thinking, with_tools=control in ("none", "gold-replay")
+                )
                 for st in chunk
             ]
             replies = _generate_batch(
@@ -452,9 +467,9 @@ def main() -> int:
     )
     parser.add_argument(
         "--control",
-        choices=["none", "alert-only", "full-evidence"],
+        choices=["none", "alert-only", "full-evidence", "gold-replay"],
         default="none",
-        help="alert-only: one reply with no tools offered. full-evidence: every source retrieved up front, one reply.",
+        help="Use alert-only, all sources prefetched, or the reference tool transcript before a single scored reply.",
     )
     parser.add_argument("--batch-size", type=int, default=8)
     parser.add_argument("--max-new-tokens", type=int, default=512)

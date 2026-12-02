@@ -2,7 +2,7 @@
 
 Does reinforcement learning raise evidence-backed incident recall at a fixed analyst workload? The model, `Qwen/Qwen3.5-9B`, gets one cloud sign-in alert, looks up records with five read-only tools under a budget of 3 calls, and returns `escalate`, `dismiss` or `request_analyst_review` with the ids of the records it retrieved.
 
-No checkpoint has been scored on this version of the data. The numbers from the first run belong to the 80 cases of commit `71c547d`, which are development data now.
+The first run used the 80 cases from commit `71c547d`. Compare checkpoints on the current dev split with the same decoding settings and tool budget.
 
 ## The data
 
@@ -32,7 +32,7 @@ The audit replays every case through the evaluation's own tools. At 3 calls ever
 
 The primary metric is `verified_incident_recall_at_review_budget`, at a review budget of 50% of alerts. The queue holds the model's own escalations and review requests. When it exceeds the budget it is cut by risk score, then escalations before review requests, then the SHA-256 of the case id. An incident counts when it is in the queue, escalated, and passes strict evidence grading; the denominator is every reference incident. `analyst_workload_rate` reports the queue before the cut, `composite_score` is the mean grader reward and `strict_pass_rate` is reported beside it. The first run's ranking metric is kept as `risk_ranked_recall_top_half_legacy`.
 
-Two controls separate retrieval from judgment. `--control alert-only` offers no tools, and since variants of a group share their alert it measures the prior. `--control full-evidence` retrieves every source before the model's single reply.
+`--control alert-only` tests decisions from the alert. `--control full-evidence` supplies all five sources before a single reply. `--control gold-replay` uses the same prompt and tool transcript as SFT and scores one final reply after the two or three reference calls. It tests the decision and citations with a sufficient set of records already available.
 
 ## Training and evaluation
 
@@ -46,4 +46,10 @@ modal run projects/triage_rl_qwen35/launch_modal.py::train_sft
 
 The main comparison is the released model, LoRA SFT (`configs/sft-qwen3.5-9b-triage-lora.yaml`) and SFT followed by multi-turn GRPO on the `alert_triage` environment (`configs/env-grpo-qwen3.5-9b-triage.yaml`, launched through `train_env_grpo.py`). The fixed-history offline recipe is an optional separate arm. Choose prompts, budgets and checkpoints on dev, freeze them, then run `--split final` once per checkpoint.
 
-`test_halo_env.py` drives the environment through Halo's reset, step and grading path. It imports Halo and has not been run yet.
+Run `test_halo_env.py` inside the Halo image to check reset, tool calls, and grading through the environment.
+
+## HF Jobs pilot
+
+`launch_hf_jobs_env_grpo.py` submits one H200 job for vLLM and one for the trainer in the same network group. Run the launcher with `huggingface_hub>=2.5.0` and a credential for HF Jobs and the private bucket. The launcher's docstring lists the files to stage under `--inputs`. Take the two Hopper kernel files from [Halo's gated delta backward fix](https://github.com/whitecircle/halo/commit/b88c7fa60f1c9958a4e78bf80882fd81fc4659d3).
+
+The launcher saves adapters to the private bucket. Check the first two steps for parsed tool calls, rewards, and weight sync after an optimizer step before measuring the pilot against SFT.

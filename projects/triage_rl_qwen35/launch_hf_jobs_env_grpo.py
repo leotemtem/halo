@@ -1,45 +1,78 @@
-"""Turnkey Hugging Face Jobs network-group launcher for Stage 2b Multi-Turn Environmental GRPO.
+"""Launch the read-only triage GRPO pilot in a private Hugging Face Jobs network group.
 
-Follows Halo's official `human-docs/huggingface-jobs.md#online-grpo-in-a-network-group`:
-  - Job 1 (`vllm-0.32.0-1.3.0`, flavor `h200`): serves the Stage-1 merged SFT checkpoint with
-    NCCL weight-transfer enabled + Qwen3.5 tool parser & native template.
-  - Job 2 (`hopper-1.3.0`, flavor `h200x2`): runs `train_env_grpo.py` with `AlertTriageEnvironment`
-    against `http://${HF_NETWORK_GROUP_PREFIX}vllm:8000`.
-
-Requires a fine-grained HF token with `job.write` + `repo.write` and a private HF Storage Bucket.
+The input directory in the private bucket contains a merged SFT checkpoint under
+`model/`, the triage project under `project/`, `qwen3.5-native.jinja`, and the
+two kernel files from Halo's Hopper gated-delta backward fix under `hopper/`.
+The trainer saves checkpoints under `runs/<network-group>/` in the bucket.
 """
 
 from __future__ import annotations
 
 import argparse
-import os
 import sys
+from datetime import UTC, datetime
+from pathlib import PurePosixPath
+
+from huggingface_hub import HfApi, Volume, get_token
+
+TRAINER_SCRIPT = """
+inputs=$1
+output=$2
+steps=$3
+seed=$4
+export VLLM_GROUP_HOST="${HF_NETWORK_GROUP_PREFIX}trainer"
+rollout_url="http://${HF_NETWORK_GROUP_PREFIX}vllm:8000"
+project=projects/triage_rl_qwen35
+mkdir -p "$project"
+cp -R "$inputs/project/." "$project/"
+cp "$inputs/hopper/"{fla_launch,gated_delta_backward}.py halo/kernels/
+python3 "$project/build_triage_data.py" --out-dir data/triage_rl_qwen35
+exec torchrun --nproc_per_node=1 "$project/train_env_grpo.py" \
+    "$project/configs/env-grpo-qwen3.5-9b-triage.yaml" \
+    --model_name_or_path="$inputs/model" --rollout_server_url="$rollout_url" \
+    --rollout_connection_timeout=480 --max_steps="$steps" --warmup_steps=0 \
+    --save_steps="$steps" --output_dir="$output" --seed="$seed" --report_to=none
+"""
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Launch Stage 2b multi-turn AlertTriageEnvironment GRPO on HF Jobs.")
-    parser.add_argument("--hf-user", required=True, help="HF username owning bucket & private SFT model.")
-    parser.add_argument("--sft-model-id", required=True, help="HF model ID of Stage-1 merged SFT checkpoint.")
-    parser.add_argument("--out-model-id", required=True, help="Target HF model ID for the GRPO adapter.")
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--hf-user", required=True, help="HF namespace owning the private bucket.")
     parser.add_argument("--bucket", default="halo-triage-runs")
-    parser.add_argument("--network-group", default="halo-triage-grpo")
-    parser.add_argument("--trainer-flavor", default="h200x2", choices=["h200", "h200x2", "h200x4"])
+    parser.add_argument("--inputs", required=True, help="Directory in the bucket containing the pinned inputs.")
+    parser.add_argument("--network-group", default=f"halo-triage-{datetime.now(UTC):%Y%m%d-%H%M%S}")
+    parser.add_argument("--steps", type=int, default=12)
     parser.add_argument("--seed", type=int, default=42)
     args = parser.parse_args()
+    if args.steps < 2:
+        parser.error("--steps must be at least 2 to exercise synchronization after an update.")
+    input_path = PurePosixPath(args.inputs)
+    if input_path.is_absolute() or input_path == PurePosixPath(".") or ".." in input_path.parts:
+        parser.error("--inputs must name a directory relative to the bucket root.")
 
-    from huggingface_hub import Volume, get_token, run_job
+    if not (token := get_token()):
+        raise RuntimeError("Hugging Face Jobs requires a credential with access to the private bucket.")
+    api = HfApi(token=token)
+    bucket_id = f"{args.hf_user}/{args.bucket}"
+    if not api.bucket_info(bucket_id).private:
+        raise RuntimeError(f"The pilot bucket must be private: {bucket_id}")
 
-    hf_token = os.environ.get("HF_TOKEN") or get_token()
-    if not hf_token:
-        raise RuntimeError("Run `hf auth login` or export HF_TOKEN (with job.write) first.")
-
-    # 1. vLLM Rollout Server Job
-    vllm_job = run_job(
+    inputs = f"/pilot/{input_path}"
+    mount = Volume(type="bucket", source=bucket_id, mount_path="/pilot", read_only=True)
+    common = {
+        "namespace": args.hf_user,
+        "network_group": args.network_group,
+        "flavor": "h200",
+        "timeout": "30m",
+        "secrets": {"HF_TOKEN": token},
+    }
+    transport = {"NCCL_IB_DISABLE": "1", "NCCL_NET": "Socket"}
+    server = api.run_job(
         image="public.ecr.aws/whitecircle/halo:vllm-0.32.0-1.3.0",
         command=[
             "vllm",
             "serve",
-            args.sft_model_id,
+            f"{inputs}/model",
             "--port",
             "8000",
             "--dtype",
@@ -51,47 +84,43 @@ def main() -> int:
             "processed_logprobs",
             "--enable-auto-tool-choice",
             "--tool-call-parser",
-            "qwen3_coder",
+            "qwen3_xml",
+            "--reasoning-parser",
+            "qwen3",
+            "--chat-template",
+            f"{inputs}/qwen3.5-native.jinja",
             "--enable-prefix-caching",
         ],
-        flavor="h200",
-        timeout="4h",
         name=f"{args.network_group}-vllm",
-        env={"VLLM_SERVER_DEV_MODE": "1"},
-        secrets={"HF_TOKEN": hf_token},
+        network_aliases=["vllm"],
+        volumes=[mount],
+        env={**transport, "VLLM_SERVER_DEV_MODE": "1"},
+        **common,
     )
-    print(f"Submitted vLLM server job: {vllm_job.id} ({vllm_job.url})")
-    print(
-        "Note: Pass --network-group / --network-alias via `hf jobs run` CLI if your huggingface_hub "
-        "Python SDK version does not yet expose network_group kwargs; see human-docs/huggingface-jobs.md#L313."
-    )
-
-    nproc = 1 if args.trainer_flavor == "h200" else int(args.trainer_flavor.split("x")[1])
-    trainer_job = run_job(
-        image="public.ecr.aws/whitecircle/halo:hopper-1.3.0",
-        command=[
-            "bash",
-            "-lc",
-            (
-                f"python3 projects/triage_rl_qwen35/build_triage_data.py --out-dir /outputs/data/triage_rl_qwen35 && "
-                f"ln -sfn /outputs/data/triage_rl_qwen35 /workspace/data/triage_rl_qwen35 && "
-                f"torchrun --nproc_per_node={nproc} projects/triage_rl_qwen35/train_env_grpo.py "
-                f"projects/triage_rl_qwen35/configs/env-grpo-qwen3.5-9b-triage.yaml "
-                f"--model_name_or_path={args.sft_model_id} "
-                f"--rollout_server_url=http://${{HF_NETWORK_GROUP_PREFIX}}vllm:8000 "
-                f"--output_dir=/outputs/checkpoints/env-grpo-s{args.seed} "
-                f"--seed={args.seed} "
-                f"--push_to_hub=true --hub_model_id={args.out_model_id} --report_to=none"
-            ),
-        ],
-        flavor=args.trainer_flavor,
-        timeout="4h",
-        name=f"{args.network_group}-trainer",
-        env={"PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True", "HF_HOME": "/outputs/hf"},
-        secrets={"HF_TOKEN": hf_token},
-        volumes=[Volume(type="bucket", source=f"{args.hf_user}/{args.bucket}", mount_path="/outputs")],
-    )
-    print(f"Submitted Trainer job: {trainer_job.id} ({trainer_job.url})")
+    print(f"vLLM job {server.id} {server.url}", flush=True)  # noqa: T201
+    try:
+        trainer = api.run_job(
+            image="public.ecr.aws/whitecircle/halo:hopper-1.3.0",
+            command=[
+                "bash",
+                "-ec",
+                TRAINER_SCRIPT,
+                "train",
+                inputs,
+                f"/outputs/runs/{args.network_group}",
+                str(args.steps),
+                str(args.seed),
+            ],
+            name=f"{args.network_group}-trainer",
+            network_aliases=["trainer"],
+            volumes=[mount, Volume(type="bucket", source=bucket_id, mount_path="/outputs")],
+            env={**transport, "PYTHONPATH": "/workspace", "PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True"},
+            **common,
+        )
+    except Exception:
+        api.cancel_job(job_id=server.id, namespace=args.hf_user)
+        raise
+    print(f"Trainer job {trainer.id} {trainer.url}", flush=True)  # noqa: T201
     return 0
 
 

@@ -199,11 +199,18 @@ def eval_triage(
     seeds: str = "42,43,44",
     enable_thinking: bool = False,
     max_new_tokens: int = 0,
+    merge_adapter: bool = False,
+    temperature: float = 0.2,
 ) -> dict:
     """Scores ``model`` on ``split`` (dev while choices are open, final once they are frozen). The report name carries
     the dataset version, so the first run's ``eval_base.json`` on the volume is never overwritten.
     """
     _prep_and_build_private_data()
+    if merge_adapter:
+        merged_dir = f"/mnt/halo/checkpoints/{tag}-merged"
+        _merge_adapter(model, merged_dir)
+        volume.commit()
+        model = merged_dir
     return _evaluate(
         model,
         f"{tag}_{split}" + ("" if control == "none" else f"_{control}"),
@@ -213,6 +220,7 @@ def eval_triage(
         seeds,
         enable_thinking,
         max_new_tokens,
+        temperature=temperature,
     )
 
 
@@ -226,6 +234,7 @@ def _evaluate(
     enable_thinking: bool = False,
     max_new_tokens: int = 0,
     max_cases: int = 0,
+    temperature: float = 0.2,
 ) -> dict:
     out_path = f"/mnt/halo/reports/triage/v2/eval_{name}.json"
     cmd = [
@@ -243,6 +252,8 @@ def _evaluate(
         seeds,
         "--batch-size",
         str(batch_size),
+        "--temperature",
+        str(temperature),
         "--out",
         out_path,
     ]
@@ -292,6 +303,19 @@ def _saved_adapter_dir(output_dir: str) -> str:
     raise FileNotFoundError(f"No adapter_config.json under {output_dir} or its checkpoint-* directories")
 
 
+def _merge_adapter(adapter_dir: str, merged_dir: str) -> None:
+    subprocess.run(
+        [
+            "python3",
+            "scripts/after_training/merge_peft_adapters.py",
+            f"--adapter_dir={adapter_dir}",
+            f"--output_dir={merged_dir}",
+        ],
+        cwd="/workspace",
+        check=True,
+    )
+
+
 def _record_lineage(name: str, **entry: str) -> None:
     path = Path("/mnt/halo/reports/triage/v2/checkpoint_lineage.json")
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -331,16 +355,7 @@ def train_sft(
         cmd.extend(["--push_to_hub=true", f"--hub_model_id={hub_model_id}"])
     subprocess.run(cmd, cwd="/workspace", check=True)
     adapter_dir = _saved_adapter_dir(sft_out)
-    subprocess.run(
-        [
-            "python3",
-            "scripts/after_training/merge_peft_adapters.py",
-            f"--adapter_dir={adapter_dir}",
-            f"--output_dir={merged_out}",
-        ],
-        cwd="/workspace",
-        check=True,
-    )
+    _merge_adapter(adapter_dir, merged_out)
     _record_lineage(f"sft_s{seed}", base="Qwen/Qwen3.5-9B", adapter_dir=adapter_dir, merged_dir=merged_out)
     volume.commit()
     return _evaluate_controls(merged_out, f"sft_s{seed}", batch_size, seeds, enable_thinking, max_new_tokens)

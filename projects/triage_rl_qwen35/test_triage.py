@@ -17,6 +17,7 @@ if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
 from audit_triage import run_audit  # noqa: E402
+from build_triage_data import build_sft_row  # noqa: E402
 from eval_triage import _run_model_seed, parse_qwen_tool_calls  # noqa: E402
 from grader import (  # noqa: E402
     TriageGrade,
@@ -220,6 +221,37 @@ class TestReplay(unittest.TestCase):
 
 
 class TestEvaluationControls(unittest.TestCase):
+    def test_gold_replay_scores_one_reply_on_the_sft_prefix(self) -> None:
+        case = _case("benign", chained=True, split="dev")
+        row = build_sft_row(case, DEFAULT_MAX_CALLS)
+        tokenizer = Mock()
+        with patch("eval_triage._generate_batch", return_value=[(row["messages"][-1]["content"], False)]):
+            grades, _, traces, _ = _run_model_seed(
+                None,
+                tokenizer,
+                [case],
+                seed=42,
+                max_turns=5,
+                max_calls=DEFAULT_MAX_CALLS,
+                batch_size=1,
+                max_new_tokens=512,
+                temperature=0.0,
+                enable_thinking=False,
+                control="gold-replay",
+            )
+        tokenizer.apply_chat_template.assert_called_once()
+        rendered = tokenizer.apply_chat_template.call_args
+        expected_messages = row["messages"][:-1]
+        for message in expected_messages:
+            for call in message.get("tool_calls", []):
+                function = call["function"]
+                function["arguments"] = json.loads(function["arguments"])
+        self.assertEqual(rendered.args[0], expected_messages)
+        self.assertEqual(rendered.kwargs["tools"], json.loads(row["tools"]))
+        self.assertEqual(grades[0].tool_calls, len(case["reference"]["recommended_tools"]))
+        self.assertTrue(grades[0].passed)
+        self.assertTrue(traces[0]["retrieved_sufficient"])
+
     def test_controls_render_without_offering_tools(self) -> None:
         case = _case("benign", chained=True, split="dev")
         for control in ("alert-only", "full-evidence"):
