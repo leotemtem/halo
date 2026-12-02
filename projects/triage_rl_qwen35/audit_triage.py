@@ -2,7 +2,7 @@
 
 Exit status 1 when a gate fails: splits that share a mechanism, an id or a masked case; an alert that tells its
 disposition; a case no ordering of calls decides, or one some ordering decides wrongly; a fabricated or unretrieved
-citation that passes; a note that changes a reference.
+citation that passes; a note that changes a reference; a GRPO pool that touches a held-out split.
 """
 
 from __future__ import annotations
@@ -19,7 +19,7 @@ from typing import Any
 from grader import grade_triage_episode
 from investigation import misleading_orderings, replay, shortest_deciding_path, snapshot_of
 from runbook import SOURCES, decide
-from scenarios import SPLITS, generate_all_cases
+from scenarios import MECHANISMS, RL_TRAIN_POOL, SPLITS, generate_all_cases, generate_rl_train_cases, masked_signature
 from tools import DEFAULT_MAX_CALLS, ReplaySession, collect_evidence_ids
 
 CANDIDATE_BUDGETS = (3, 4)
@@ -28,7 +28,13 @@ MAX_NOTE_RULE_LIFT = 0.05
 
 _WORD_RE = re.compile(r"[a-z0-9_.-]+")
 _OPAQUE_ID_RE = re.compile(r"^(ALT-[0-9A-F]{8}|(u|d)-[0-9a-f]{6})$")
-_MASK_RE = re.compile(r"\b(?:ev|u|d|s|grp|pair)-[0-9a-f]+\b|ALT-[0-9A-F]+|\d[\d.:TZ-]*|Branch office \S+")
+_OVERLAPS = (
+    ("mechanisms", lambda c: set(c["mechanisms"].values())),
+    ("groups", lambda c: {c["group_id"]}),
+    ("case_ids", lambda c: {c["id"]}),
+    ("evidence_ids", lambda c: collect_evidence_ids(c["telemetry"])),
+    ("masked_cases", lambda c: {masked_signature(c)}),
+)
 
 
 def _final_reply(case: dict[str, Any], evidence_ids: list[str], disposition: str | None = None) -> str:
@@ -54,12 +60,6 @@ def _grade(case: dict[str, Any], reply: str, retrieved: set[str], calls: int):
     )
 
 
-def masked_signature(case: dict[str, Any]) -> str:
-    """The case with ids, addresses, numbers and timestamps masked: equal signatures are the same case re-drawn."""
-    text = case["prompt"] + json.dumps(case["telemetry"], sort_keys=True)
-    return _MASK_RE.sub("#", text)
-
-
 def _naive_bayes_accuracy(train: list[tuple[list[str], str]], test: list[tuple[list[str], str]]) -> float:
     by_class: dict[str, list[set[str]]] = defaultdict(list)
     for tokens, label in train:
@@ -80,20 +80,20 @@ def _majority_rate(labels: list[str]) -> float:
     return max(Counter(labels).values()) / len(labels)
 
 
+def _shared(first: list[dict[str, Any]], second: list[dict[str, Any]]) -> dict[str, int]:
+    """How many mechanisms, groups, case ids, evidence ids and masked cases two sets of cases have in common."""
+    return {
+        name: len(set().union(*map(extract, first)) & set().union(*map(extract, second)))
+        for name, extract in _OVERLAPS
+    }
+
+
 def gate_splits(cases: dict[str, list[dict[str, Any]]]) -> dict[str, Any]:
     """No two splits share a deciding mechanism, a group, a case id, an evidence id or a masked case."""
     shared: dict[str, int] = {}
     for first, second in combinations(SPLITS, 2):
-        for name, extract in (
-            ("mechanisms", lambda c: set(c["mechanisms"].values())),
-            ("groups", lambda c: {c["group_id"]}),
-            ("case_ids", lambda c: {c["id"]}),
-            ("evidence_ids", lambda c: collect_evidence_ids(c["telemetry"])),
-            ("masked_cases", lambda c: {masked_signature(c)}),
-        ):
-            left = set().union(*(extract(c) for c in cases[first]))
-            right = set().union(*(extract(c) for c in cases[second]))
-            shared[f"{first}/{second}/{name}"] = len(left & right)
+        for name, count in _shared(cases[first], cases[second]).items():
+            shared[f"{first}/{second}/{name}"] = count
     return {"passed": not any(shared.values()), "shared": {k: v for k, v in shared.items() if v}}
 
 
@@ -132,7 +132,7 @@ def gate_replay(cases: dict[str, list[dict[str, Any]]], max_calls: int) -> dict[
     it wrongly, the reference reply passes, and replies citing fabricated, unretrieved or one-source evidence fail.
     """
     counts = Counter()
-    for case in (c for split in SPLITS for c in cases[split]):
+    for case in (c for members in cases.values() for c in members):
         path = shortest_deciding_path(case, max_calls)
         if path is None:
             counts["no_deciding_ordering"] += 1
@@ -173,7 +173,7 @@ def gate_notes(cases: dict[str, list[dict[str, Any]]]) -> dict[str, Any]:
     """
     mismatched = pairs = 0
     lifts = {}
-    for split in SPLITS:
+    for split in cases:
         by_pair: dict[str, list[dict[str, Any]]] = defaultdict(list)
         for case in cases[split]:
             if case["note_pair_id"]:
@@ -197,6 +197,39 @@ def gate_notes(cases: dict[str, list[dict[str, Any]]]) -> dict[str, Any]:
         "pairs": pairs,
         "mismatched_pairs": mismatched,
         "note_kind_rule_lift_over_majority": lifts,
+    }
+
+
+def gate_rl_train_pool(
+    cases: dict[str, list[dict[str, Any]]], pool: list[dict[str, Any]], max_calls: int
+) -> dict[str, Any]:
+    """The GRPO pool shares nothing with dev or final and only its mechanisms with train, every group shows one alert
+    for at least two dispositions, and the pool passes the replay and note gates on its own.
+    """
+    shared = {
+        f"{split}/{name}": count
+        for split in SPLITS
+        for name, count in _shared(pool, cases[split]).items()
+        if count and (split, name) != ("train", "mechanisms")
+    }
+    train_mechanisms = {m for source in MECHANISMS["train"].values() for names in source.values() for m in names}
+    outside_train = set().union(*(set(c["mechanisms"].values()) for c in pool)) - train_mechanisms
+    groups: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    for case in pool:
+        groups[case["group_id"]].append(case)
+    telling_groups = sum(
+        len({c["prompt"] for c in members}) != 1 or len({c["reference"]["disposition"] for c in members}) < 2
+        for members in groups.values()
+    )
+    replayed, notes = gate_replay({RL_TRAIN_POOL: pool}, max_calls), gate_notes({RL_TRAIN_POOL: pool})
+    return {
+        "passed": not (shared or outside_train or telling_groups) and replayed["passed"] and notes["passed"],
+        "cases": len(pool),
+        "shared_with_frozen_splits": shared,
+        "mechanisms_outside_train": sorted(outside_train),
+        "groups_with_one_disposition_or_differing_alerts": telling_groups,
+        "replay_at_budget": replayed,
+        "notes_change_nothing": notes,
     }
 
 
@@ -235,6 +268,7 @@ def run_audit(seed: int = 2026, max_calls: int = DEFAULT_MAX_CALLS) -> dict[str,
         "alert_tells_nothing": gate_alert(cases),
         "replay_at_budget": gate_replay(cases, max_calls),
         "notes_change_nothing": gate_notes(cases),
+        "rl_train_pool": gate_rl_train_pool(cases, generate_rl_train_cases(cases, seed, max_calls), max_calls),
     }
     return {
         "all_passed": all(gate["passed"] for gate in gates.values()),

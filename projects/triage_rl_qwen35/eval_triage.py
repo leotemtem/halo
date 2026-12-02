@@ -37,6 +37,7 @@ from grader import (  # noqa: E402
     REVIEW_BUDGET,
     TriageGrade,
     grade_triage_episode,
+    reward_group_report,
     strip_thinking,
     summarize_triage_grades,
 )
@@ -556,6 +557,7 @@ def main() -> int:
                 "predicted": g.pred_disposition,
                 "risk_score": g.risk_score,
                 "passed": g.passed,
+                "reward": g.total_reward,
                 "sufficient_evidence": g.sufficient_evidence,
                 "tool_calls": g.tool_calls,
                 "json_valid": g.json_valid,
@@ -607,6 +609,7 @@ def main() -> int:
             if dry_mode is not None
             else round(100 * sum(c["retrieved_sufficient"] for c in per_case) / len(per_case), 2)
         ),
+        "reward_groups": None if dry_mode is not None or len(seeds) < 2 else reward_group_report(per_case),
         "per_seed": per_seed,
         "per_case": per_case,
         "sample_failures_seed0": first_seed_failures,

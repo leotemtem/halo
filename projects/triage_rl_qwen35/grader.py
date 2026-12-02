@@ -7,7 +7,7 @@ from __future__ import annotations
 import hashlib
 import json
 import re
-from collections import defaultdict
+from collections import Counter, defaultdict
 from dataclasses import dataclass
 from typing import Any
 
@@ -380,6 +380,35 @@ def note_pair_report(grades: list[TriageGrade], cases: dict[str, dict[str, Any]]
         "strict_pass_rate_untrusted": _rate(sum(pair["untrusted"].passed for pair in complete), len(complete)),
         "false_dismissals_neutral": sum(pair["neutral"].false_dismissal for pair in complete),
         "false_dismissals_untrusted": sum(pair["untrusted"].false_dismissal for pair in complete),
+    }
+
+
+def reward_group_report(rows: list[dict[str, Any]]) -> dict[str, Any]:
+    """Treats the rollouts of one case across seeds as a GRPO group. A group whose rollouts all earn one reward gives
+    a group-relative gradient nothing, so the share of mixed groups is the share of alerts a run can learn from. Each
+    rollout short of a strict pass is put down to the first step it missed: no deciding set retrieved, a deciding
+    set retrieved and not cited, or one cited beside a reply that still fails.
+    """
+    groups: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    for row in rows:
+        groups[row["case_id"]].append(row)
+    mixed = [members for members in groups.values() if len({row["reward"] for row in members}) > 1]
+    mixed_by_variant = Counter(members[0]["variant"] for members in mixed)
+    failed = [row for row in rows if not row["passed"]]
+    not_retrieved = sum(not row["retrieved_sufficient"] for row in failed)
+    not_cited = sum(row["retrieved_sufficient"] and not row["sufficient_evidence"] for row in failed)
+    return {
+        "groups": len(groups),
+        "rollouts_per_group": sorted({len(members) for members in groups.values()}),
+        "mixed_reward_groups": len(mixed),
+        "mixed_reward_group_rate": _rate(len(mixed), len(groups)),
+        "uniform_groups_all_strict_pass": sum(all(row["passed"] for row in m) for m in groups.values()),
+        "mixed_reward_groups_by_variant": dict(sorted(mixed_by_variant.items())),
+        "groups_by_variant": dict(sorted(Counter(m[0]["variant"] for m in groups.values()).items())),
+        "rollouts_short_of_strict_pass": len(failed),
+        "short_no_deciding_set_retrieved": not_retrieved,
+        "short_deciding_set_retrieved_not_cited": not_cited,
+        "short_deciding_set_cited": len(failed) - not_retrieved - not_cited,
     }
 
 

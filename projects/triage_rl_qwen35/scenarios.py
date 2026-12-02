@@ -9,7 +9,9 @@ from __future__ import annotations
 
 import copy
 import hashlib
+import json
 import random
+import re
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from typing import Any
@@ -27,9 +29,10 @@ from runbook import (
     decide,
     sufficient_evidence_sets,
 )
-from tools import DEFAULT_MAX_CALLS, format_alert_prompt
+from tools import DEFAULT_MAX_CALLS, collect_evidence_ids, format_alert_prompt
 
 SPLITS = ("train", "dev", "final")
+RL_TRAIN_POOL = "rl_train"
 GROUPS_PER_SPLIT = {"train": 96, "dev": 24, "final": 40}
 TRIPLE_SIGNAL_SHARE = 0.4
 CHAINED_SHARE = 0.5
@@ -120,6 +123,7 @@ _ADDRESS_BLOCKS = ("198.51.100", "203.0.113", "192.0.2", "100.64.12", "100.64.88
 _PLATFORMS = ("windows", "macos", "linux", "ios", "android")
 _BLOCKLIST_FEEDS = ("tenant-threat-feed", "isac-shared-list", "vendor-abuse-list")
 _BROWSER_PROTOCOL = "oauth2_browser"
+_MASK_RE = re.compile(r"\b(?:ev|u|d|s|grp|pair)-[0-9a-f]+\b|ALT-[0-9A-F]+|\d[\d.:TZ-]*|Branch office \S+")
 
 
 def _stamp(moment: datetime) -> str:
@@ -593,3 +597,35 @@ def generate_all_cases(seed: int = 2026, max_calls: int = DEFAULT_MAX_CALLS) -> 
             cases[split] += _build_group(split, index, rng, used_ids, max_calls)
         rng.shuffle(cases[split])
     return cases
+
+
+def masked_signature(case: dict[str, Any]) -> str:
+    """The case with ids, addresses, numbers and timestamps masked: equal signatures are the same case re-drawn."""
+    text = case["prompt"] + json.dumps(case["telemetry"], sort_keys=True)
+    return _MASK_RE.sub("#", text)
+
+
+def generate_rl_train_cases(
+    frozen: dict[str, list[dict[str, Any]]], seed: int = 2026, max_calls: int = DEFAULT_MAX_CALLS
+) -> list[dict[str, Any]]:
+    """Cases for environment GRPO, decided by the train mechanisms and drawn from a generator of their own, so the
+    ``frozen`` splits of ``generate_all_cases`` never move. A group that repeats a frozen group id or re-draws a
+    frozen case is discarded.
+    """
+    rng = random.Random(f"{RL_TRAIN_POOL}-{seed}")
+    held = [case for cases in frozen.values() for case in cases]
+    used_ids = set().union(*(collect_evidence_ids(case["telemetry"]) for case in held))
+    taken_groups = {case["group_id"] for case in held}
+    seen = {masked_signature(case) for case in held}
+    pool: list[dict[str, Any]] = []
+    accepted = 0
+    while accepted < GROUPS_PER_SPLIT["train"]:
+        group = _build_group("train", accepted, rng, used_ids, max_calls)
+        if group[0]["group_id"] in taken_groups or any(masked_signature(case) in seen for case in group):
+            continue
+        for case in group:
+            case.update(id=f"{RL_TRAIN_POOL}-{case['id'].partition('-')[2]}", split=RL_TRAIN_POOL)
+        pool += group
+        accepted += 1
+    rng.shuffle(pool)
+    return pool

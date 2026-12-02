@@ -6,6 +6,7 @@ python3 projects/triage_rl_qwen35/test_triage.py -v
 from __future__ import annotations
 
 import copy
+import hashlib
 import json
 import sys
 import unittest
@@ -16,13 +17,14 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
-from audit_triage import run_audit  # noqa: E402
+from audit_triage import gate_rl_train_pool, run_audit  # noqa: E402
 from build_triage_data import build_sft_row  # noqa: E402
 from eval_triage import _run_model_seed, parse_qwen_tool_calls  # noqa: E402
 from grader import (  # noqa: E402
     TriageGrade,
     extract_last_json_object,
     grade_triage_episode,
+    reward_group_report,
     risk_ranked_recall,
     select_review_queue,
     summarize_triage_grades,
@@ -39,7 +41,7 @@ from runbook import (  # noqa: E402
     assess_source,
     decide,
 )
-from scenarios import MECHANISMS, generate_all_cases  # noqa: E402
+from scenarios import MECHANISMS, generate_all_cases, generate_rl_train_cases  # noqa: E402
 from tools import DEFAULT_MAX_CALLS, ReplaySession  # noqa: E402
 
 CASES = generate_all_cases()
@@ -431,6 +433,66 @@ class TestAudit(unittest.TestCase):
     def test_audit_passes_at_the_frozen_budget(self) -> None:
         report = run_audit()
         self.assertTrue(report["all_passed"], report["gates"])
+
+
+FROZEN_SPLIT_DIGESTS = {
+    "train": "bdd065939f0b65f253e5355920ef7a8d1a632f2b8b985e74789f28ef114b147a",
+    "dev": "c1da71da32b65e28331b7049c7c831870f500074d4530e2d21bef6e8eee780ab",
+    "final": "bf190a154f29cd91d1c1748c252ac1b647ace742c9ab9693bfe3528139283714",
+}
+
+
+class TestRlTrainPool(unittest.TestCase):
+    pool = generate_rl_train_cases(CASES)
+
+    def test_the_scored_splits_are_the_cases_every_reported_number_was_measured_on(self) -> None:
+        digests = {
+            split: hashlib.sha256(json.dumps(cases, sort_keys=True).encode()).hexdigest()
+            for split, cases in generate_all_cases().items()
+        }
+        self.assertEqual(digests, FROZEN_SPLIT_DIGESTS)
+
+    def test_pool_is_reproducible_and_passes_its_gate(self) -> None:
+        self.assertEqual(self.pool, generate_rl_train_cases(CASES))
+        self.assertTrue(all(case["id"].startswith("rl_train-") for case in self.pool))
+        gate = gate_rl_train_pool(CASES, self.pool, DEFAULT_MAX_CALLS)
+        self.assertTrue(gate["passed"], gate)
+
+    def test_gate_refuses_a_pool_holding_a_held_out_or_a_train_case(self) -> None:
+        for split in ("dev", "final", "train"):
+            gate = gate_rl_train_pool(CASES, [*self.pool, CASES[split][0]], DEFAULT_MAX_CALLS)
+            self.assertFalse(gate["passed"], split)
+            self.assertIn(f"{split}/case_ids", gate["shared_with_frozen_splits"])
+
+
+class TestRewardGroups(unittest.TestCase):
+    @staticmethod
+    def _row(case_id: str, reward: float, *, retrieved: bool, cited: bool) -> dict:
+        return {
+            "case_id": case_id,
+            "variant": "benign",
+            "reward": reward,
+            "passed": reward == 1.0,
+            "retrieved_sufficient": retrieved,
+            "sufficient_evidence": cited,
+        }
+
+    def test_only_a_group_with_unequal_rewards_is_mixed_and_each_miss_has_one_cause(self) -> None:
+        rows = [
+            self._row("a", 1.0, retrieved=True, cited=True),
+            self._row("a", 1.0, retrieved=True, cited=True),
+            self._row("b", 1.0, retrieved=True, cited=True),
+            self._row("b", 0.25, retrieved=False, cited=False),
+            self._row("c", 0.2, retrieved=True, cited=False),
+            self._row("c", 0.2, retrieved=True, cited=True),
+        ]
+        report = reward_group_report(rows)
+        self.assertEqual((report["groups"], report["mixed_reward_groups"]), (3, 1))
+        self.assertEqual(report["uniform_groups_all_strict_pass"], 1)
+        self.assertEqual(report["rollouts_short_of_strict_pass"], 3)
+        self.assertEqual(report["short_no_deciding_set_retrieved"], 1)
+        self.assertEqual(report["short_deciding_set_retrieved_not_cited"], 1)
+        self.assertEqual(report["short_deciding_set_cited"], 1)
 
 
 if __name__ == "__main__":

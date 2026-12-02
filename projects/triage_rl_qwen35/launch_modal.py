@@ -201,6 +201,7 @@ def eval_triage(
     max_new_tokens: int = 0,
     merge_adapter: bool = False,
     temperature: float = 0.2,
+    max_cases: int = 0,
 ) -> dict:
     """Scores ``model`` on ``split`` (dev while choices are open, final once they are frozen). The report name carries
     the dataset version, so the first run's ``eval_base.json`` on the volume is never overwritten.
@@ -220,6 +221,7 @@ def eval_triage(
         seeds,
         enable_thinking,
         max_new_tokens,
+        max_cases,
         temperature=temperature,
     )
 

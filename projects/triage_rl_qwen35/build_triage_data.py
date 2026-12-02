@@ -2,7 +2,7 @@
 
 Writes JSONL per split under ``data/triage_rl_qwen35/`` (gitignored) and, where the ``datasets`` library is installed,
 a ``save_to_disk`` copy of each training set whose ``test`` split is the dev cases: the one local form whose held-out
-split Halo's loader keeps.
+split Halo's loader keeps. The GRPO pool is written beside the splits as ``env_rl_train``.
 """
 
 from __future__ import annotations
@@ -21,7 +21,7 @@ if str(SCRIPT_DIR) not in sys.path:
 from audit_triage import run_audit  # noqa: E402
 from grader import grade_i2c_next_action, grade_triage_episode  # noqa: E402
 from investigation import TOOL_BY_SOURCE, call_arguments, reference_investigation_messages, snapshot_of  # noqa: E402
-from scenarios import SPLITS, generate_all_cases  # noqa: E402
+from scenarios import RL_TRAIN_POOL, SPLITS, generate_all_cases, generate_rl_train_cases  # noqa: E402
 from tools import DEFAULT_MAX_CALLS, TOOL_SCHEMAS, TRIAGE_SYSTEM_PROMPT, ReplaySession  # noqa: E402
 
 try:
@@ -227,11 +227,12 @@ def main() -> int:
         for split in ("train", "dev")
     }
     env = {split: [build_env_row(case) for case in cases[split]] for split in SPLITS}
+    env[RL_TRAIN_POOL] = [build_env_row(case) for case in generate_rl_train_cases(cases, args.seed, args.max_calls)]
 
     for split in ("train", "dev"):
         write_jsonl(args.out_dir / f"sft_{split}.jsonl", sft[split])
         write_jsonl(args.out_dir / f"i2c_grpo_{split}.jsonl", fixed_history[split])
-    for split in SPLITS:
+    for split in env:
         write_jsonl(args.out_dir / f"env_{split}.jsonl", env[split])
     split_copies = {
         "sft_dataset": save_split_dataset(args.out_dir / "sft_dataset", sft["train"], sft["dev"]),
@@ -239,6 +240,9 @@ def main() -> int:
             args.out_dir / "i2c_grpo_dataset", fixed_history["train"], fixed_history["dev"]
         ),
         "env_dataset": save_split_dataset(args.out_dir / "env_dataset", env["train"], env["dev"]),
+        "env_rl_train_dataset": save_split_dataset(
+            args.out_dir / "env_rl_train_dataset", env[RL_TRAIN_POOL], env["dev"]
+        ),
     }
     report = {
         "out_dir": str(args.out_dir),
