@@ -174,12 +174,13 @@ def eval_dev_suite(
     seeds: str = "42,43,44",
     enable_thinking: bool = False,
     max_new_tokens: int = 0,
+    max_cases: int = 0,
 ) -> dict:
     """The tool-using eval and both controls on dev, in one job. ``max_new_tokens`` 0 keeps the evaluator's default;
     a thinking run needs room for the reasoning before the reply.
     """
     _prep_and_build_private_data()
-    return _evaluate_controls(model, tag, batch_size, seeds, enable_thinking, max_new_tokens)
+    return _evaluate_controls(model, tag, batch_size, seeds, enable_thinking, max_new_tokens, max_cases)
 
 
 @app.function(
@@ -224,6 +225,7 @@ def _evaluate(
     seeds: str = "42,43,44",
     enable_thinking: bool = False,
     max_new_tokens: int = 0,
+    max_cases: int = 0,
 ) -> dict:
     out_path = f"/mnt/halo/reports/triage/v2/eval_{name}.json"
     cmd = [
@@ -248,6 +250,8 @@ def _evaluate(
         cmd.append("--enable-thinking")
     if max_new_tokens:
         cmd.append(f"--max-new-tokens={max_new_tokens}")
+    if max_cases:
+        cmd.append(f"--max-cases={max_cases}")
     started = time.monotonic()
     subprocess.run(cmd, cwd="/workspace", check=True)
     report = json.loads(Path(out_path).read_text(encoding="utf-8"))
@@ -264,12 +268,13 @@ def _evaluate_controls(
     seeds: str = "42,43,44",
     enable_thinking: bool = False,
     max_new_tokens: int = 0,
+    max_cases: int = 0,
 ) -> dict:
     """Scores ``model`` on dev with tools and under both controls, and returns each report without its per-case rows."""
     results = {}
     for control in ("none", "alert-only", "full-evidence"):
         name = f"{tag}_dev" + ("" if control == "none" else f"_{control}")
-        report = _evaluate(model, name, "dev", control, batch_size, seeds, enable_thinking, max_new_tokens)
+        report = _evaluate(model, name, "dev", control, batch_size, seeds, enable_thinking, max_new_tokens, max_cases)
         results[control] = {k: v for k, v in report.items() if k not in ("per_case", "sample_failures_seed0")}
     print(json.dumps(results, indent=2), flush=True)
     return results
@@ -302,7 +307,14 @@ def _record_lineage(name: str, **entry: str) -> None:
     secrets=[modal.Secret.from_name("huggingface-secret")],
     timeout=4 * 3600,
 )
-def train_sft(seed: int = 42, hub_model_id: str = "") -> dict:
+def train_sft(
+    seed: int = 42,
+    hub_model_id: str = "",
+    batch_size: int = EVAL_BATCH_SIZE,
+    seeds: str = "42,43,44",
+    enable_thinking: bool = False,
+    max_new_tokens: int = 0,
+) -> dict:
     _prep_and_build_private_data()
     sft_out = f"/mnt/halo/checkpoints/sft-qwen3.5-9b-triage-lora-s{seed}"
     merged_out = f"/mnt/halo/checkpoints/sft-qwen3.5-9b-triage-merged-s{seed}"
@@ -331,7 +343,7 @@ def train_sft(seed: int = 42, hub_model_id: str = "") -> dict:
     )
     _record_lineage(f"sft_s{seed}", base="Qwen/Qwen3.5-9B", adapter_dir=adapter_dir, merged_dir=merged_out)
     volume.commit()
-    return _evaluate_controls(merged_out, f"sft_s{seed}")
+    return _evaluate_controls(merged_out, f"sft_s{seed}", batch_size, seeds, enable_thinking, max_new_tokens)
 
 
 @app.function(

@@ -10,13 +10,14 @@ import json
 import sys
 import unittest
 from pathlib import Path
+from unittest.mock import Mock, patch
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
 from audit_triage import run_audit  # noqa: E402
-from eval_triage import parse_qwen_tool_calls  # noqa: E402
+from eval_triage import _run_model_seed, parse_qwen_tool_calls  # noqa: E402
 from grader import (  # noqa: E402
     TriageGrade,
     grade_triage_episode,
@@ -26,7 +27,16 @@ from grader import (  # noqa: E402
     verified_incident_recall_at_budget,
 )
 from investigation import misleading_orderings, replay, shortest_deciding_path, snapshot_of  # noqa: E402
-from runbook import INDICATOR, LEGITIMATE, NEUTRAL, SOURCES, UNRESOLVED, Assessment, assess_source, decide  # noqa: E402
+from runbook import (  # noqa: E402
+    INDICATOR,
+    LEGITIMATE,
+    NEUTRAL,
+    SOURCES,
+    UNRESOLVED,
+    Assessment,
+    assess_source,
+    decide,
+)
 from scenarios import MECHANISMS, generate_all_cases  # noqa: E402
 from tools import DEFAULT_MAX_CALLS, ReplaySession  # noqa: E402
 
@@ -206,6 +216,40 @@ class TestReplay(unittest.TestCase):
         )
         self.assertGreater(len(week["records"]), len(hour["records"]))
         self.assertEqual(len(hour["records"]), 1)
+
+
+class TestEvaluationControls(unittest.TestCase):
+    def test_controls_render_without_offering_tools(self) -> None:
+        case = _case("benign", chained=True, split="dev")
+        for control in ("alert-only", "full-evidence"):
+            with self.subTest(control=control):
+                tokenizer = Mock()
+                expected_ids = case["reference"]["sufficient_evidence_sets"][0] if control == "full-evidence" else []
+                with patch("eval_triage._generate_batch", return_value=[(_reply(case, expected_ids), False)]):
+                    grades, _, _ = _run_model_seed(
+                        None,
+                        tokenizer,
+                        [case],
+                        seed=42,
+                        max_turns=5,
+                        max_calls=DEFAULT_MAX_CALLS,
+                        batch_size=1,
+                        max_new_tokens=512,
+                        temperature=0.0,
+                        enable_thinking=False,
+                        control=control,
+                    )
+                tokenizer.apply_chat_template.assert_called_once()
+                rendered = tokenizer.apply_chat_template.call_args
+                self.assertNotIn("tools", rendered.kwargs)
+                messages = rendered.args[0]
+                self.assertNotIn("tool budget", messages[0]["content"])
+                self.assertNotIn("budget:", messages[1]["content"])
+                has_tool_history = any(message["role"] == "tool" for message in messages)
+                self.assertEqual(has_tool_history, control == "full-evidence")
+                self.assertEqual(grades[0].passed, control == "full-evidence")
+                if control == "alert-only":
+                    self.assertIn("empty evidence_ids list", messages[0]["content"])
 
 
 class TestGrader(unittest.TestCase):

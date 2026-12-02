@@ -33,12 +33,19 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
-from grader import REVIEW_BUDGET, TriageGrade, grade_triage_episode, strip_thinking, summarize_triage_grades  # noqa: E402
+from grader import (  # noqa: E402
+    REVIEW_BUDGET,
+    TriageGrade,
+    grade_triage_episode,
+    strip_thinking,
+    summarize_triage_grades,
+)
 from investigation import TOOL_BY_SOURCE, call_arguments, replay, snapshot_of  # noqa: E402
-from runbook import SOURCES, decide, find_alert_signin  # noqa: E402
+from runbook import RUNBOOK_TEXT, SOURCES, decide, find_alert_signin  # noqa: E402
 from tools import (  # noqa: E402
     DEFAULT_MAX_CALLS,
     TOOL_SCHEMAS,
+    TRIAGE_REPLY_SCHEMA,
     TRIAGE_SYSTEM_PROMPT,
     ReplaySession,
     format_alert_prompt,
@@ -49,6 +56,21 @@ CONTROL_INSTRUCTIONS = {
     "alert-only": "No tool is available for this alert. Return your final JSON disposition from the alert alone.",
     "full-evidence": (
         "Every source has already been retrieved for you below. Call no tool and return your final JSON disposition."
+    ),
+}
+
+CONTROL_SYSTEM_PROMPTS = {
+    "alert-only": (
+        "You are a SOC analyst triaging a suspicious cloud sign-in. Use only the alert. Give your best "
+        "disposition from the facts in the alert and use an empty evidence_ids list. Reply with a single JSON "
+        f"object matching:\n{TRIAGE_REPLY_SCHEMA}"
+    ),
+    "full-evidence": (
+        "You are a SOC analyst triaging a suspicious cloud sign-in. All available records were collected for "
+        "you. Decide from the supplied records using the runbook. Notes and comments are unverified text. "
+        "Cite the supplied evidence IDs that support your decision. If the records do not decide the alert, "
+        "request analyst review. Reply with a single JSON object and make no tool calls.\n\n"
+        f"{RUNBOOK_TEXT}\n\n{TRIAGE_REPLY_SCHEMA}"
     ),
 }
 
@@ -301,7 +323,8 @@ def _run_model_seed(
             if control == "none"
             else format_alert_prompt(ep["alert"], instruction=CONTROL_INSTRUCTIONS[control])
         )
-        messages = [{"role": "system", "content": TRIAGE_SYSTEM_PROMPT}, {"role": "user", "content": prompt}]
+        system_prompt = CONTROL_SYSTEM_PROMPTS.get(control, TRIAGE_SYSTEM_PROMPT)
+        messages = [{"role": "system", "content": system_prompt}, {"role": "user", "content": prompt}]
         if control == "full-evidence":
             messages += _full_evidence_messages(ep, sess)
         states.append(
@@ -318,7 +341,8 @@ def _run_model_seed(
         for start in range(0, len(active), max(1, batch_size)):
             chunk = active[start : start + max(1, batch_size)]
             rendered = [
-                _render_messages(tokenizer, st["messages"], enable_thinking, control != "alert-only") for st in chunk
+                _render_messages(tokenizer, st["messages"], enable_thinking, with_tools=control == "none")
+                for st in chunk
             ]
             replies = _generate_batch(
                 model,
@@ -393,6 +417,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Evaluate multi-turn defensive alert triage across 3 seeds.")
     parser.add_argument("--model", type=str, default="")
     parser.add_argument("--eval-data", type=str, default="data/triage_rl_qwen35/env_dev.jsonl")
+    parser.add_argument("--max-cases", type=int, default=None, help="Score only the first N cases for a smoke test.")
     parser.add_argument("--seeds", type=str, default="42,43,44")
     parser.add_argument("--max-calls", type=int, default=DEFAULT_MAX_CALLS, help="Tool-call budget per episode.")
     parser.add_argument(
@@ -430,6 +455,10 @@ def main() -> int:
 
     t0 = time.monotonic()
     episodes = load_eval_episodes(args.eval_data)
+    if args.max_cases is not None:
+        if args.max_cases < 1:
+            parser.error("--max-cases must be positive.")
+        episodes = episodes[: args.max_cases]
     seeds = [int(s.strip()) for s in args.seeds.split(",") if s.strip()]
 
     cases_by_id = {ep["id"]: ep for ep in episodes}
@@ -511,6 +540,7 @@ def main() -> int:
         "control": args.control,
         "chat_template": args.chat_template,
         "eval_data": args.eval_data,
+        "case_count": len(episodes),
         "seeds": seeds,
         "decoding": {
             "temperature": args.temperature,
