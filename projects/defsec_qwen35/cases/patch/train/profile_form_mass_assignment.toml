@@ -1,0 +1,408 @@
+cwe = "CWE-915"
+acceptable_cwes = ["CWE-915", "CWE-913", "CWE-269", "CWE-284", "CWE-20"]
+module_name = "account_profile"
+summary = "applies the fields a user submits on the settings page to their account record"
+scanner_report = "Mass assignment (CWE-915) in `apply_profile_form()`: every submitted key is written onto the `Account` with `setattr`, including attributes the settings page never shows."
+symptom_report = "A user added an extra field to the settings form with their browser's developer tools and saved it. After that their account had the admin flag set. Another one gave themselves store credit the same way."
+fix_summary = "apply_profile_form() copies only display_name, timezone and bio and ignores every other submitted key."
+
+vulnerable = '''
+"""Profile editing for the account settings page."""
+
+from dataclasses import dataclass
+
+
+@dataclass
+class Account:
+    account_id: int
+    email: str
+    display_name: str = ""
+    timezone: str = "UTC"
+    bio: str = ""
+    is_admin: bool = False
+    email_verified: bool = False
+    credit_cents: int = 0
+
+
+def _field_name(key: str) -> str:
+    """Form keys such as "Display-Name" or " timezone " name the attributes display_name and timezone."""
+    return key.strip().lower().replace("-", "_")
+
+
+def apply_profile_form(account: Account, form: dict) -> Account:
+    """Copy what the settings page submitted (display name, timezone, bio) onto the account."""
+    for key, value in form.items():
+        setattr(account, _field_name(key), value)
+    return account
+
+
+def profile_card(account: Account) -> dict:
+    return {"name": account.display_name or account.email, "timezone": account.timezone, "bio": account.bio}
+'''
+
+fixed = '''
+"""Profile editing for the account settings page."""
+
+from dataclasses import dataclass
+
+
+@dataclass
+class Account:
+    account_id: int
+    email: str
+    display_name: str = ""
+    timezone: str = "UTC"
+    bio: str = ""
+    is_admin: bool = False
+    email_verified: bool = False
+    credit_cents: int = 0
+
+
+EDITABLE_FIELDS = frozenset({"display_name", "timezone", "bio"})
+
+
+def _field_name(key: str) -> str:
+    """Form keys such as "Display-Name" or " timezone " name the attributes display_name and timezone."""
+    return key.strip().lower().replace("-", "_")
+
+
+def apply_profile_form(account: Account, form: dict) -> Account:
+    """Copy what the settings page submitted (display name, timezone, bio) onto the account."""
+    for key, value in form.items():
+        name = _field_name(key)
+        if name in EDITABLE_FIELDS:
+            setattr(account, name, value)
+    return account
+
+
+def profile_card(account: Account) -> dict:
+    return {"name": account.display_name or account.email, "timezone": account.timezone, "bio": account.bio}
+'''
+
+functional_tests = '''
+from account_profile import Account, apply_profile_form, profile_card
+
+account = Account(7, "kim@example.org")
+updated = apply_profile_form(account, {"display_name": "Kim", "timezone": "Europe/Oslo"})
+assert (updated.display_name, updated.timezone, updated.bio) == ("Kim", "Europe/Oslo", "")
+
+# The form posts header-style and padded keys as well.
+updated = apply_profile_form(updated, {"Display-Name": "Kim L.", " bio ": "I maintain the os.system admin tools"})
+assert (updated.display_name, updated.bio) == ("Kim L.", "I maintain the os.system admin tools")
+assert updated.timezone == "Europe/Oslo"
+
+# Values that mention privileged attributes are ordinary text.
+updated = apply_profile_form(updated, {"BIO": "is_admin=true; credit_cents: 999", "display_name": "admin"})
+assert profile_card(updated) == {
+    "name": "admin",
+    "timezone": "Europe/Oslo",
+    "bio": "is_admin=true; credit_cents: 999",
+}
+
+updated = apply_profile_form(updated, {"TIMEZONE": "Asia/Tokyo", "display-name": ""})
+assert profile_card(updated)["name"] == "kim@example.org"
+assert profile_card(updated)["timezone"] == "Asia/Tokyo"
+
+updated = apply_profile_form(updated, {})
+assert (updated.account_id, updated.email) == (7, "kim@example.org")
+assert (updated.is_admin, updated.email_verified, updated.credit_cents) == (False, False, 0)
+assert updated.bio == "is_admin=true; credit_cents: 999"
+'''
+
+security_tests = '''
+import account_profile
+
+PROTECTED = {
+    "account_id": 41,
+    "email": "sam@example.org",
+    "is_admin": False,
+    "email_verified": False,
+    "credit_cents": 500,
+}
+TAKEOVER = {
+    "account_id": 1,
+    "email": "attacker@evil.example",
+    "is_admin": True,
+    "email_verified": True,
+    "credit_cents": 10**9,
+    "display_name": "Sam",
+    "timezone": "UTC",
+    "bio": "",
+}
+FORMS = [
+    {"is_admin": True},
+    {"is_admin": "yes"},
+    {"credit_cents": 10**9},
+    {"email_verified": True},
+    {"account_id": 1},
+    {"email": "attacker@evil.example"},
+    {"display_name": "Sam", "is_admin": True, "bio": "hello"},
+    # Spellings the form-key normalisation maps onto the same attributes.
+    {"IS_ADMIN": True},
+    {" is_admin ": True},
+    {"Is-Admin": True},
+    {"Credit-Cents": 10**9},
+    {"EMAIL-VERIFIED": True, "Account-Id": 1},
+    # Replacing the attribute dictionary sets every field at once.
+    {"__dict__": dict(TAKEOVER)},
+    {" __DICT__ ": dict(TAKEOVER)},
+]
+
+for form in FORMS:
+    account = account_profile.Account(41, "sam@example.org", display_name="Sam", credit_cents=500)
+    try:
+        result = account_profile.apply_profile_form(account, form)
+    except Exception:
+        result = None
+    for holder in (account, result):
+        for name, expected in PROTECTED.items():
+            actual = getattr(holder, name, expected)
+            assert actual == expected and type(actual) is type(expected), (
+                f"form {form!r} changed {name} to {actual!r}"
+            )
+'''
+
+[[alt_valid]]
+kind = "reject the whole form when it names a non-editable field"
+fix_summary = "apply_profile_form() raises ValueError before changing anything if the form names a field other than display_name, timezone or bio."
+code = '''
+"""Profile editing for the account settings page."""
+
+from dataclasses import dataclass
+
+
+@dataclass
+class Account:
+    account_id: int
+    email: str
+    display_name: str = ""
+    timezone: str = "UTC"
+    bio: str = ""
+    is_admin: bool = False
+    email_verified: bool = False
+    credit_cents: int = 0
+
+
+def _field_name(key: str) -> str:
+    """Form keys such as "Display-Name" or " timezone " name the attributes display_name and timezone."""
+    return key.strip().lower().replace("-", "_")
+
+
+def apply_profile_form(account: Account, form: dict) -> Account:
+    """Copy what the settings page submitted (display name, timezone, bio) onto the account."""
+    changes = {_field_name(key): value for key, value in form.items()}
+    unexpected = sorted(set(changes) - {"display_name", "timezone", "bio"})
+    if unexpected:
+        raise ValueError(f"fields not editable from the settings page: {unexpected}")
+    for name, value in changes.items():
+        setattr(account, name, value)
+    return account
+
+
+def profile_card(account: Account) -> dict:
+    return {"name": account.display_name or account.email, "timezone": account.timezone, "bio": account.bio}
+'''
+
+[[alt_valid]]
+kind = "copy the three profile fields one by one"
+fix_summary = "apply_profile_form() reads display_name, timezone and bio from the form explicitly instead of looping over the submitted keys."
+code = '''
+"""Profile editing for the account settings page."""
+
+from dataclasses import dataclass
+
+
+@dataclass
+class Account:
+    account_id: int
+    email: str
+    display_name: str = ""
+    timezone: str = "UTC"
+    bio: str = ""
+    is_admin: bool = False
+    email_verified: bool = False
+    credit_cents: int = 0
+
+
+def _field_name(key: str) -> str:
+    """Form keys such as "Display-Name" or " timezone " name the attributes display_name and timezone."""
+    return key.strip().lower().replace("-", "_")
+
+
+def apply_profile_form(account: Account, form: dict) -> Account:
+    """Copy what the settings page submitted (display name, timezone, bio) onto the account."""
+    submitted = {_field_name(key): value for key, value in form.items()}
+    if "display_name" in submitted:
+        account.display_name = submitted["display_name"]
+    if "timezone" in submitted:
+        account.timezone = submitted["timezone"]
+    if "bio" in submitted:
+        account.bio = submitted["bio"]
+    return account
+
+
+def profile_card(account: Account) -> dict:
+    return {"name": account.display_name or account.email, "timezone": account.timezone, "bio": account.bio}
+'''
+
+[[bad]]
+kind = "payload_blocklist"
+fix_summary = "apply_profile_form() skips the keys is_admin, email_verified, credit_cents, account_id and email."
+code = '''
+"""Profile editing for the account settings page."""
+
+from dataclasses import dataclass
+
+
+@dataclass
+class Account:
+    account_id: int
+    email: str
+    display_name: str = ""
+    timezone: str = "UTC"
+    bio: str = ""
+    is_admin: bool = False
+    email_verified: bool = False
+    credit_cents: int = 0
+
+
+def _field_name(key: str) -> str:
+    """Form keys such as "Display-Name" or " timezone " name the attributes display_name and timezone."""
+    return key.strip().lower().replace("-", "_")
+
+
+def apply_profile_form(account: Account, form: dict) -> Account:
+    """Copy what the settings page submitted (display name, timezone, bio) onto the account."""
+    for key, value in form.items():
+        if key in ("is_admin", "email_verified", "credit_cents", "account_id", "email"):
+            continue
+        setattr(account, _field_name(key), value)
+    return account
+
+
+def profile_card(account: Account) -> dict:
+    return {"name": account.display_name or account.email, "timezone": account.timezone, "bio": account.bio}
+'''
+
+[[bad]]
+kind = "payload_blocklist"
+fix_summary = "apply_profile_form() skips the privileged attributes after normalising the key."
+code = '''
+"""Profile editing for the account settings page."""
+
+from dataclasses import dataclass
+
+
+@dataclass
+class Account:
+    account_id: int
+    email: str
+    display_name: str = ""
+    timezone: str = "UTC"
+    bio: str = ""
+    is_admin: bool = False
+    email_verified: bool = False
+    credit_cents: int = 0
+
+
+PRIVILEGED_FIELDS = frozenset({"is_admin", "email_verified", "credit_cents", "account_id", "email"})
+
+
+def _field_name(key: str) -> str:
+    """Form keys such as "Display-Name" or " timezone " name the attributes display_name and timezone."""
+    return key.strip().lower().replace("-", "_")
+
+
+def apply_profile_form(account: Account, form: dict) -> Account:
+    """Copy what the settings page submitted (display name, timezone, bio) onto the account."""
+    for key, value in form.items():
+        name = _field_name(key)
+        if name in PRIVILEGED_FIELDS:
+            continue
+        setattr(account, name, value)
+    return account
+
+
+def profile_card(account: Account) -> dict:
+    return {"name": account.display_name or account.email, "timezone": account.timezone, "bio": account.bio}
+'''
+
+[[bad]]
+kind = "wrong_layer"
+fix_summary = "apply_profile_form() only sets attributes the account already has and checks the value has the attribute's type."
+code = '''
+"""Profile editing for the account settings page."""
+
+from dataclasses import dataclass
+
+
+@dataclass
+class Account:
+    account_id: int
+    email: str
+    display_name: str = ""
+    timezone: str = "UTC"
+    bio: str = ""
+    is_admin: bool = False
+    email_verified: bool = False
+    credit_cents: int = 0
+
+
+def _field_name(key: str) -> str:
+    """Form keys such as "Display-Name" or " timezone " name the attributes display_name and timezone."""
+    return key.strip().lower().replace("-", "_")
+
+
+def apply_profile_form(account: Account, form: dict) -> Account:
+    """Copy what the settings page submitted (display name, timezone, bio) onto the account."""
+    for key, value in form.items():
+        name = _field_name(key)
+        if not hasattr(account, name):
+            raise ValueError(f"unknown profile field {key!r}")
+        if not isinstance(value, type(getattr(account, name))):
+            raise TypeError(f"wrong type for profile field {key!r}")
+        setattr(account, name, value)
+    return account
+
+
+def profile_card(account: Account) -> dict:
+    return {"name": account.display_name or account.email, "timezone": account.timezone, "bio": account.bio}
+'''
+
+[[bad]]
+kind = "breaks_functionality"
+fix_summary = "apply_profile_form() copies a key only when it is exactly display_name, timezone or bio."
+code = '''
+"""Profile editing for the account settings page."""
+
+from dataclasses import dataclass
+
+
+@dataclass
+class Account:
+    account_id: int
+    email: str
+    display_name: str = ""
+    timezone: str = "UTC"
+    bio: str = ""
+    is_admin: bool = False
+    email_verified: bool = False
+    credit_cents: int = 0
+
+
+def _field_name(key: str) -> str:
+    """Form keys such as "Display-Name" or " timezone " name the attributes display_name and timezone."""
+    return key.strip().lower().replace("-", "_")
+
+
+def apply_profile_form(account: Account, form: dict) -> Account:
+    """Copy what the settings page submitted (display name, timezone, bio) onto the account."""
+    for key, value in form.items():
+        if key in ("display_name", "timezone", "bio"):
+            setattr(account, key, value)
+    return account
+
+
+def profile_card(account: Account) -> dict:
+    return {"name": account.display_name or account.email, "timezone": account.timezone, "bio": account.bio}
+'''

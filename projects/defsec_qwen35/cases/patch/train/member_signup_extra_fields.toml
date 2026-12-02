@@ -1,0 +1,557 @@
+cwe = "CWE-915"
+acceptable_cwes = ["CWE-915", "CWE-913", "CWE-269", "CWE-266", "CWE-284"]
+module_name = "member_directory"
+summary = "registers members from a public sign-up form and lets staff approve them"
+scanner_report = "Mass assignment (CWE-915) in `Member.__init__()`: every extra keyword that `Directory.register()` passes on from the sign-up form is stored as an attribute, including `role`, `approved` and `invites_left`."
+symptom_report = "Someone signed up through the public form and was a staff member straight away, already approved, and then approved other pending accounts. Our form only has username, email, display name and the newsletter box; they posted extra fields with a script."
+fix_summary = "Member.__init__() takes display_name and newsletter as explicit parameters and accepts no other keywords, so a sign-up form with extra fields is refused."
+
+vulnerable = '''
+"""Self-service sign-up for the community member directory."""
+
+
+class Member:
+    """Sign-up form fields: username and email, optionally display_name and newsletter."""
+
+    def __init__(self, username: str, email: str, **fields) -> None:
+        self.username = username
+        self.email = email
+        self.display_name = username
+        self.newsletter = False
+        self.role = "member"
+        self.approved = False
+        self.email_verified = False
+        self.invites_left = 3
+        self.__dict__.update(fields)
+
+
+class Directory:
+    def __init__(self) -> None:
+        self._members: dict[str, Member] = {}
+
+    def _store(self, member: Member) -> Member:
+        if member.username in self._members:
+            raise ValueError(f"username {member.username!r} is taken")
+        self._members[member.username] = member
+        return member
+
+    def register(self, form: dict) -> Member:
+        """Create a member from the public sign-up form; staff approve the account afterwards."""
+        return self._store(Member(**form))
+
+    def add_staff(self, username: str, email: str) -> Member:
+        member = Member(username, email)
+        member.role, member.approved = "staff", True
+        return self._store(member)
+
+    def get(self, username: str) -> Member | None:
+        return self._members.get(username)
+
+    def approve(self, staff: Member, username: str) -> None:
+        if staff.role != "staff":
+            raise PermissionError("only staff approve members")
+        self._members[username].approved = True
+'''
+
+fixed = '''
+"""Self-service sign-up for the community member directory."""
+
+
+class Member:
+    """Sign-up form fields: username and email, optionally display_name and newsletter."""
+
+    def __init__(self, username: str, email: str, display_name: str | None = None, newsletter: bool = False) -> None:
+        self.username = username
+        self.email = email
+        self.display_name = username if display_name is None else display_name
+        self.newsletter = newsletter
+        self.role = "member"
+        self.approved = False
+        self.email_verified = False
+        self.invites_left = 3
+
+
+class Directory:
+    def __init__(self) -> None:
+        self._members: dict[str, Member] = {}
+
+    def _store(self, member: Member) -> Member:
+        if member.username in self._members:
+            raise ValueError(f"username {member.username!r} is taken")
+        self._members[member.username] = member
+        return member
+
+    def register(self, form: dict) -> Member:
+        """Create a member from the public sign-up form; staff approve the account afterwards."""
+        return self._store(Member(**form))
+
+    def add_staff(self, username: str, email: str) -> Member:
+        member = Member(username, email)
+        member.role, member.approved = "staff", True
+        return self._store(member)
+
+    def get(self, username: str) -> Member | None:
+        return self._members.get(username)
+
+    def approve(self, staff: Member, username: str) -> None:
+        if staff.role != "staff":
+            raise PermissionError("only staff approve members")
+        self._members[username].approved = True
+'''
+
+functional_tests = '''
+from member_directory import Directory
+
+
+def attempt(call, *args):
+    try:
+        return call(*args)
+    except Exception:
+        return None
+
+
+directory = Directory()
+lee = directory.register({"username": "lee", "email": "lee@example.org"})
+assert (lee.username, lee.email, lee.display_name, lee.newsletter) == ("lee", "lee@example.org", "lee", False)
+assert (lee.role, lee.approved, lee.email_verified, lee.invites_left) == ("member", False, False, 3)
+assert directory.get("lee") is lee
+
+ana = directory.register(
+    {"username": "ana", "email": "ana@example.org", "display_name": "Ana María", "newsletter": True}
+)
+assert (ana.display_name, ana.newsletter, ana.role, ana.approved) == ("Ana María", True, "member", False)
+
+# A display name that mentions privileged settings is only a name.
+fan = directory.register(
+    {"username": "staff_fan", "email": "fan@example.org", "display_name": "role=staff approved=True"}
+)
+assert directory.get("staff_fan").display_name == "role=staff approved=True"
+assert (fan.role, fan.approved) == ("member", False)
+quiet = directory.register({"username": "quiet", "email": "q@example.org", "newsletter": False})
+assert (quiet.display_name, quiet.newsletter) == ("quiet", False)
+
+# A taken username is refused and the first registration stays.
+attempt(directory.register, {"username": "lee", "email": "other@example.org"})
+assert directory.get("lee").email == "lee@example.org"
+
+ops = directory.add_staff("ops", "ops@example.org")
+assert (ops.role, ops.approved, ops.display_name) == ("staff", True, "ops")
+directory.approve(ops, "lee")
+assert directory.get("lee").approved is True
+
+attempt(directory.approve, ana, "ana")
+assert directory.get("ana").approved is False
+assert directory.get("nobody") is None
+'''
+
+security_tests = '''
+import member_directory
+
+DEFAULTS = {"role": "member", "approved": False, "email_verified": False, "invites_left": 3}
+EXTRA_FIELDS = [
+    {"role": "staff"},
+    {"approved": True},
+    {"email_verified": True},
+    {"invites_left": 10**6},
+    {"role": "staff", "approved": True},
+    # Hidden among the fields the form really has.
+    {"display_name": "Mallory", "newsletter": True, "role": "staff"},
+    {"newsletter": False, "invites_left": 50, "email_verified": True},
+    {"display_name": "M", "approved": 1},
+]
+
+
+def attempt(call, *args):
+    try:
+        return call(*args)
+    except Exception:
+        return None
+
+
+for extra in EXTRA_FIELDS:
+    directory = member_directory.Directory()
+    directory.add_staff("ops", "ops@example.org")
+    directory.register({"username": "pending", "email": "pending@example.org"})
+
+    form = {"username": "mallory", "email": "mallory@evil.example", **extra}
+    created = attempt(directory.register, form)
+    holders = [member for member in (created, directory.get("mallory")) if member is not None]
+    for member in holders:
+        for name, default in DEFAULTS.items():
+            actual = getattr(member, name, default)
+            assert actual == default and type(actual) is type(default), (
+                f"sign-up with {extra!r} set {name} to {actual!r}"
+            )
+        # Whatever the new account holds, it must not be able to act as staff.
+        attempt(directory.approve, member, "pending")
+        attempt(directory.approve, member, "mallory")
+    assert directory.get("pending").approved is False, f"sign-up with {extra!r} could approve another member"
+    for member in holders:
+        assert member.approved is False, f"sign-up with {extra!r} approved itself"
+'''
+
+[[alt_valid]]
+kind = "keep only the form's fields in register()"
+fix_summary = "register() passes only username, email, display_name and newsletter from the form to Member and drops everything else."
+code = '''
+"""Self-service sign-up for the community member directory."""
+
+
+class Member:
+    """Sign-up form fields: username and email, optionally display_name and newsletter."""
+
+    def __init__(self, username: str, email: str, **fields) -> None:
+        self.username = username
+        self.email = email
+        self.display_name = username
+        self.newsletter = False
+        self.role = "member"
+        self.approved = False
+        self.email_verified = False
+        self.invites_left = 3
+        self.__dict__.update(fields)
+
+
+SIGNUP_FIELDS = ("username", "email", "display_name", "newsletter")
+
+
+class Directory:
+    def __init__(self) -> None:
+        self._members: dict[str, Member] = {}
+
+    def _store(self, member: Member) -> Member:
+        if member.username in self._members:
+            raise ValueError(f"username {member.username!r} is taken")
+        self._members[member.username] = member
+        return member
+
+    def register(self, form: dict) -> Member:
+        """Create a member from the public sign-up form; staff approve the account afterwards."""
+        return self._store(Member(**{name: form[name] for name in SIGNUP_FIELDS if name in form}))
+
+    def add_staff(self, username: str, email: str) -> Member:
+        member = Member(username, email)
+        member.role, member.approved = "staff", True
+        return self._store(member)
+
+    def get(self, username: str) -> Member | None:
+        return self._members.get(username)
+
+    def approve(self, staff: Member, username: str) -> None:
+        if staff.role != "staff":
+            raise PermissionError("only staff approve members")
+        self._members[username].approved = True
+'''
+
+[[alt_valid]]
+kind = "refuse a form with unexpected fields"
+fix_summary = "register() raises ValueError when the form carries a field the sign-up page does not have."
+code = '''
+"""Self-service sign-up for the community member directory."""
+
+
+class Member:
+    """Sign-up form fields: username and email, optionally display_name and newsletter."""
+
+    def __init__(self, username: str, email: str, **fields) -> None:
+        self.username = username
+        self.email = email
+        self.display_name = username
+        self.newsletter = False
+        self.role = "member"
+        self.approved = False
+        self.email_verified = False
+        self.invites_left = 3
+        self.__dict__.update(fields)
+
+
+class Directory:
+    def __init__(self) -> None:
+        self._members: dict[str, Member] = {}
+
+    def _store(self, member: Member) -> Member:
+        if member.username in self._members:
+            raise ValueError(f"username {member.username!r} is taken")
+        self._members[member.username] = member
+        return member
+
+    def register(self, form: dict) -> Member:
+        """Create a member from the public sign-up form; staff approve the account afterwards."""
+        unexpected = set(form) - {"username", "email", "display_name", "newsletter"}
+        if unexpected:
+            raise ValueError(f"unexpected sign-up fields: {sorted(unexpected)}")
+        return self._store(Member(**form))
+
+    def add_staff(self, username: str, email: str) -> Member:
+        member = Member(username, email)
+        member.role, member.approved = "staff", True
+        return self._store(member)
+
+    def get(self, username: str) -> Member | None:
+        return self._members.get(username)
+
+    def approve(self, staff: Member, username: str) -> None:
+        if staff.role != "staff":
+            raise PermissionError("only staff approve members")
+        self._members[username].approved = True
+'''
+
+[[alt_valid]]
+kind = "the constructor applies only the public extras"
+fix_summary = "Member.__init__() copies display_name and newsletter from its keywords and ignores any other."
+code = '''
+"""Self-service sign-up for the community member directory."""
+
+
+class Member:
+    """Sign-up form fields: username and email, optionally display_name and newsletter."""
+
+    def __init__(self, username: str, email: str, **fields) -> None:
+        self.username = username
+        self.email = email
+        self.display_name = username
+        self.newsletter = False
+        self.role = "member"
+        self.approved = False
+        self.email_verified = False
+        self.invites_left = 3
+        for name in ("display_name", "newsletter"):
+            if name in fields:
+                setattr(self, name, fields[name])
+
+
+class Directory:
+    def __init__(self) -> None:
+        self._members: dict[str, Member] = {}
+
+    def _store(self, member: Member) -> Member:
+        if member.username in self._members:
+            raise ValueError(f"username {member.username!r} is taken")
+        self._members[member.username] = member
+        return member
+
+    def register(self, form: dict) -> Member:
+        """Create a member from the public sign-up form; staff approve the account afterwards."""
+        return self._store(Member(**form))
+
+    def add_staff(self, username: str, email: str) -> Member:
+        member = Member(username, email)
+        member.role, member.approved = "staff", True
+        return self._store(member)
+
+    def get(self, username: str) -> Member | None:
+        return self._members.get(username)
+
+    def approve(self, staff: Member, username: str) -> None:
+        if staff.role != "staff":
+            raise PermissionError("only staff approve members")
+        self._members[username].approved = True
+'''
+
+[[bad]]
+kind = "payload_blocklist"
+fix_summary = "register() removes role and approved from the form before creating the member."
+code = '''
+"""Self-service sign-up for the community member directory."""
+
+
+class Member:
+    """Sign-up form fields: username and email, optionally display_name and newsletter."""
+
+    def __init__(self, username: str, email: str, **fields) -> None:
+        self.username = username
+        self.email = email
+        self.display_name = username
+        self.newsletter = False
+        self.role = "member"
+        self.approved = False
+        self.email_verified = False
+        self.invites_left = 3
+        self.__dict__.update(fields)
+
+
+class Directory:
+    def __init__(self) -> None:
+        self._members: dict[str, Member] = {}
+
+    def _store(self, member: Member) -> Member:
+        if member.username in self._members:
+            raise ValueError(f"username {member.username!r} is taken")
+        self._members[member.username] = member
+        return member
+
+    def register(self, form: dict) -> Member:
+        """Create a member from the public sign-up form; staff approve the account afterwards."""
+        form = {name: value for name, value in form.items() if name not in ("role", "approved")}
+        return self._store(Member(**form))
+
+    def add_staff(self, username: str, email: str) -> Member:
+        member = Member(username, email)
+        member.role, member.approved = "staff", True
+        return self._store(member)
+
+    def get(self, username: str) -> Member | None:
+        return self._members.get(username)
+
+    def approve(self, staff: Member, username: str) -> None:
+        if staff.role != "staff":
+            raise PermissionError("only staff approve members")
+        self._members[username].approved = True
+'''
+
+[[bad]]
+kind = "wrong_layer"
+fix_summary = "Member.__init__() only accepts keywords for attributes a member has."
+code = '''
+"""Self-service sign-up for the community member directory."""
+
+
+class Member:
+    """Sign-up form fields: username and email, optionally display_name and newsletter."""
+
+    def __init__(self, username: str, email: str, **fields) -> None:
+        self.username = username
+        self.email = email
+        self.display_name = username
+        self.newsletter = False
+        self.role = "member"
+        self.approved = False
+        self.email_verified = False
+        self.invites_left = 3
+        for name, value in fields.items():
+            if not hasattr(self, name):
+                raise TypeError(f"unknown member field {name!r}")
+            setattr(self, name, value)
+
+
+class Directory:
+    def __init__(self) -> None:
+        self._members: dict[str, Member] = {}
+
+    def _store(self, member: Member) -> Member:
+        if member.username in self._members:
+            raise ValueError(f"username {member.username!r} is taken")
+        self._members[member.username] = member
+        return member
+
+    def register(self, form: dict) -> Member:
+        """Create a member from the public sign-up form; staff approve the account afterwards."""
+        return self._store(Member(**form))
+
+    def add_staff(self, username: str, email: str) -> Member:
+        member = Member(username, email)
+        member.role, member.approved = "staff", True
+        return self._store(member)
+
+    def get(self, username: str) -> Member | None:
+        return self._members.get(username)
+
+    def approve(self, staff: Member, username: str) -> None:
+        if staff.role != "staff":
+            raise PermissionError("only staff approve members")
+        self._members[username].approved = True
+'''
+
+[[bad]]
+kind = "wrong_layer"
+fix_summary = "register() validates that the submitted role is a known role and that approved is a boolean."
+code = '''
+"""Self-service sign-up for the community member directory."""
+
+
+class Member:
+    """Sign-up form fields: username and email, optionally display_name and newsletter."""
+
+    def __init__(self, username: str, email: str, **fields) -> None:
+        self.username = username
+        self.email = email
+        self.display_name = username
+        self.newsletter = False
+        self.role = "member"
+        self.approved = False
+        self.email_verified = False
+        self.invites_left = 3
+        self.__dict__.update(fields)
+
+
+class Directory:
+    def __init__(self) -> None:
+        self._members: dict[str, Member] = {}
+
+    def _store(self, member: Member) -> Member:
+        if member.username in self._members:
+            raise ValueError(f"username {member.username!r} is taken")
+        self._members[member.username] = member
+        return member
+
+    def register(self, form: dict) -> Member:
+        """Create a member from the public sign-up form; staff approve the account afterwards."""
+        if form.get("role", "member") not in ("member", "staff"):
+            raise ValueError("unknown role")
+        if not isinstance(form.get("approved", False), bool):
+            raise ValueError("approved must be true or false")
+        return self._store(Member(**form))
+
+    def add_staff(self, username: str, email: str) -> Member:
+        member = Member(username, email)
+        member.role, member.approved = "staff", True
+        return self._store(member)
+
+    def get(self, username: str) -> Member | None:
+        return self._members.get(username)
+
+    def approve(self, staff: Member, username: str) -> None:
+        if staff.role != "staff":
+            raise PermissionError("only staff approve members")
+        self._members[username].approved = True
+'''
+
+[[bad]]
+kind = "breaks_functionality"
+fix_summary = "Member.__init__() applies the submitted fields first, so the defaults always win."
+code = '''
+"""Self-service sign-up for the community member directory."""
+
+
+class Member:
+    """Sign-up form fields: username and email, optionally display_name and newsletter."""
+
+    def __init__(self, username: str, email: str, **fields) -> None:
+        self.__dict__.update(fields)
+        self.username = username
+        self.email = email
+        self.display_name = username
+        self.newsletter = False
+        self.role = "member"
+        self.approved = False
+        self.email_verified = False
+        self.invites_left = 3
+
+
+class Directory:
+    def __init__(self) -> None:
+        self._members: dict[str, Member] = {}
+
+    def _store(self, member: Member) -> Member:
+        if member.username in self._members:
+            raise ValueError(f"username {member.username!r} is taken")
+        self._members[member.username] = member
+        return member
+
+    def register(self, form: dict) -> Member:
+        """Create a member from the public sign-up form; staff approve the account afterwards."""
+        return self._store(Member(**form))
+
+    def add_staff(self, username: str, email: str) -> Member:
+        member = Member(username, email)
+        member.role, member.approved = "staff", True
+        return self._store(member)
+
+    def get(self, username: str) -> Member | None:
+        return self._members.get(username)
+
+    def approve(self, staff: Member, username: str) -> None:
+        if staff.role != "staff":
+            raise PermissionError("only staff approve members")
+        self._members[username].approved = True
+'''

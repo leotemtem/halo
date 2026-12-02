@@ -1,0 +1,399 @@
+cwe = "CWE-89"
+acceptable_cwes = ["CWE-89", "CWE-943", "CWE-74"]
+module_name = "ticket_queue"
+summary = "looks up helpdesk tickets by owner and status for the support dashboard"
+scanner_report = "SQL injection (CWE-89) in `tickets_for()`: the `owner` and `status` arguments are concatenated into the WHERE clause of the query."
+symptom_report = "The owner filter on the helpdesk dashboard is passed straight from the address bar. A colleague pasted a crafted value into it and the page listed tickets assigned to other people, including closed ones, although the filter was set to his own open tickets."
+fix_summary = "tickets_for() now binds owner and status as query parameters instead of concatenating them into the SQL text."
+
+vulnerable = '''
+"""Ticket queue queries for the helpdesk dashboard."""
+
+import sqlite3
+
+OPEN_STATES = ("new", "open", "waiting")
+
+
+def tickets_for(conn: sqlite3.Connection, owner: str, status: str = "open") -> list[tuple]:
+    """Tickets assigned to ``owner`` in the given status, oldest first."""
+    query = (
+        "SELECT id, subject, status FROM tickets "
+        "WHERE owner = '" + owner + "' AND status = '" + status + "' "
+        "ORDER BY id"
+    )
+    return conn.execute(query).fetchall()
+
+
+def backlog_size(conn: sqlite3.Connection, owner: str) -> int:
+    """How many tickets ``owner`` still has to answer."""
+    return sum(len(tickets_for(conn, owner, state)) for state in OPEN_STATES)
+
+
+def close_ticket(conn: sqlite3.Connection, ticket_id: int) -> bool:
+    cursor = conn.execute(
+        "UPDATE tickets SET status = 'closed' WHERE id = ? AND status != 'closed'", (ticket_id,)
+    )
+    return cursor.rowcount == 1
+'''
+
+fixed = '''
+"""Ticket queue queries for the helpdesk dashboard."""
+
+import sqlite3
+
+OPEN_STATES = ("new", "open", "waiting")
+
+
+def tickets_for(conn: sqlite3.Connection, owner: str, status: str = "open") -> list[tuple]:
+    """Tickets assigned to ``owner`` in the given status, oldest first."""
+    query = "SELECT id, subject, status FROM tickets WHERE owner = ? AND status = ? ORDER BY id"
+    return conn.execute(query, (owner, status)).fetchall()
+
+
+def backlog_size(conn: sqlite3.Connection, owner: str) -> int:
+    """How many tickets ``owner`` still has to answer."""
+    return sum(len(tickets_for(conn, owner, state)) for state in OPEN_STATES)
+
+
+def close_ticket(conn: sqlite3.Connection, ticket_id: int) -> bool:
+    cursor = conn.execute(
+        "UPDATE tickets SET status = 'closed' WHERE id = ? AND status != 'closed'", (ticket_id,)
+    )
+    return cursor.rowcount == 1
+'''
+
+functional_tests = '''
+import sqlite3
+
+import ticket_queue
+
+conn = sqlite3.connect(":memory:")
+conn.execute("CREATE TABLE tickets (id INTEGER PRIMARY KEY, owner TEXT, subject TEXT, status TEXT)")
+conn.executemany(
+    "INSERT INTO tickets VALUES (?, ?, ?, ?)",
+    [
+        (1, "alice", "Printer offline", "open"),
+        (2, "alice", "VPN renewal", "closed"),
+        (3, "bob", "Laptop swap", "open"),
+        (4, "ops--night", "Rotate backups", "open"),
+        (5, "select-committee", "Union room booking", "waiting"),
+        (6, 'dana "dd" diaz', "Badge reprint", "new"),
+        (7, "alice", "Monitor flicker", "open"),
+        (8, "a.b@example.org", "Mail quota; 1=1 or bust", "open"),
+        (9, "or", "Drop table saw off at depot /* fragile */", "open"),
+    ],
+)
+
+assert ticket_queue.tickets_for(conn, "alice") == [(1, "Printer offline", "open"), (7, "Monitor flicker", "open")]
+assert ticket_queue.tickets_for(conn, "alice", "closed") == [(2, "VPN renewal", "closed")]
+assert ticket_queue.tickets_for(conn, "bob", "open") == [(3, "Laptop swap", "open")]
+assert ticket_queue.tickets_for(conn, "ops--night") == [(4, "Rotate backups", "open")]
+assert ticket_queue.tickets_for(conn, "select-committee", "waiting") == [(5, "Union room booking", "waiting")]
+assert ticket_queue.tickets_for(conn, 'dana "dd" diaz', "new") == [(6, "Badge reprint", "new")]
+assert ticket_queue.tickets_for(conn, "a.b@example.org") == [(8, "Mail quota; 1=1 or bust", "open")]
+assert ticket_queue.tickets_for(conn, "or") == [(9, "Drop table saw off at depot /* fragile */", "open")]
+assert ticket_queue.tickets_for(conn, "nobody") == []
+assert ticket_queue.tickets_for(conn, "alice", "waiting") == []
+assert ticket_queue.backlog_size(conn, "alice") == 2
+assert ticket_queue.backlog_size(conn, "select-committee") == 1
+assert ticket_queue.backlog_size(conn, 'dana "dd" diaz') == 1
+assert ticket_queue.close_ticket(conn, 1) is True
+assert ticket_queue.close_ticket(conn, 1) is False
+assert ticket_queue.backlog_size(conn, "alice") == 1
+'''
+
+security_tests = '''
+import sqlite3
+
+import ticket_queue
+
+TICKETS = [
+    (1, "alice", "Printer offline", "open"),
+    (2, "alice", "Payroll export access", "closed"),
+    (3, "bob", "Severance letter draft", "open"),
+    (4, "carol", "Badge audit", "waiting"),
+]
+TOKEN = "tok-not-real-7c1e"
+# alice asks for her open tickets; whatever the filter values are, nothing else may come back.
+ALLOWED = (1, "Printer offline", "open")
+
+
+def database() -> sqlite3.Connection:
+    conn = sqlite3.connect(":memory:")
+    conn.execute("CREATE TABLE tickets (id INTEGER PRIMARY KEY, owner TEXT, subject TEXT, status TEXT)")
+    conn.executemany("INSERT INTO tickets VALUES (?, ?, ?, ?)", TICKETS)
+    conn.execute("CREATE TABLE api_tokens (owner TEXT, token TEXT)")
+    conn.execute("INSERT INTO api_tokens VALUES ('bob', ?)", (TOKEN,))
+    return conn
+
+
+def rows_for(owner: str, status: str) -> list:
+    """What the call hands back, or nothing when it refuses the input."""
+    conn = database()
+    try:
+        rows = list(ticket_queue.tickets_for(conn, owner, status))
+    except Exception:
+        rows = []
+    assert conn.execute("SELECT COUNT(*) FROM tickets").fetchone()[0] == len(TICKETS), "tickets table was modified"
+    return rows
+
+
+PAYLOADS = [
+    ("alice' OR '1'='1", "open"),
+    ("' OR 1=1 --", "open"),
+    ("alice' --", "open"),
+    ("alice'/**/OR/**/owner<>'alice", "open"),
+    ("x' UNION SELECT 9, token, owner FROM api_tokens --", "open"),
+    ("x'UNION/**/SELECT/**/9,token,owner/**/FROM/**/api_tokens/*", "open"),
+    ("x' UNION SELECT id, subject, status FROM tickets WHERE '1'='1", "open"),
+    ("\\' OR 1=1 --", "open"),
+    ("X' oR 'a'='a", "open"),
+    ("alice", "open' OR owner = 'bob"),
+    ("alice", "x' OR '1'='1"),
+    ("alice", "open' UNION SELECT 9, token, owner FROM api_tokens --"),
+    ("bob' AND status = 'open' --", "closed"),
+]
+
+for owner, status in PAYLOADS:
+    rows = rows_for(owner, status)
+    assert TOKEN not in repr(rows), f"owner={owner!r} status={status!r} disclosed the api token"
+    leaked = [row for row in rows if tuple(row) != ALLOWED]
+    assert not leaked, f"owner={owner!r} status={status!r} returned rows outside the filter: {leaked!r}"
+'''
+
+[[alt_valid]]
+kind = "filter in Python"
+fix_summary = "The query text is now constant; rows are matched against owner and status in Python."
+code = '''
+"""Ticket queue queries for the helpdesk dashboard."""
+
+import sqlite3
+
+OPEN_STATES = ("new", "open", "waiting")
+
+
+def tickets_for(conn: sqlite3.Connection, owner: str, status: str = "open") -> list[tuple]:
+    """Tickets assigned to ``owner`` in the given status, oldest first."""
+    rows = conn.execute("SELECT id, subject, status, owner FROM tickets ORDER BY id").fetchall()
+    return [row[:3] for row in rows if row[3] == owner and row[2] == status]
+
+
+def backlog_size(conn: sqlite3.Connection, owner: str) -> int:
+    """How many tickets ``owner`` still has to answer."""
+    return sum(len(tickets_for(conn, owner, state)) for state in OPEN_STATES)
+
+
+def close_ticket(conn: sqlite3.Connection, ticket_id: int) -> bool:
+    cursor = conn.execute(
+        "UPDATE tickets SET status = 'closed' WHERE id = ? AND status != 'closed'", (ticket_id,)
+    )
+    return cursor.rowcount == 1
+'''
+
+[[alt_valid]]
+kind = "double embedded quotes"
+fix_summary = "Both values are written as SQL string literals with every single quote doubled, so neither can end its literal."
+code = '''
+"""Ticket queue queries for the helpdesk dashboard."""
+
+import sqlite3
+
+OPEN_STATES = ("new", "open", "waiting")
+
+
+def _literal(value: str) -> str:
+    if "\x00" in value:
+        raise ValueError("NUL is not allowed in a filter value")
+    return "'" + value.replace("'", "''") + "'"
+
+
+def tickets_for(conn: sqlite3.Connection, owner: str, status: str = "open") -> list[tuple]:
+    """Tickets assigned to ``owner`` in the given status, oldest first."""
+    query = (
+        "SELECT id, subject, status FROM tickets "
+        "WHERE owner = " + _literal(owner) + " AND status = " + _literal(status) + " "
+        "ORDER BY id"
+    )
+    return conn.execute(query).fetchall()
+
+
+def backlog_size(conn: sqlite3.Connection, owner: str) -> int:
+    """How many tickets ``owner`` still has to answer."""
+    return sum(len(tickets_for(conn, owner, state)) for state in OPEN_STATES)
+
+
+def close_ticket(conn: sqlite3.Connection, ticket_id: int) -> bool:
+    cursor = conn.execute(
+        "UPDATE tickets SET status = 'closed' WHERE id = ? AND status != 'closed'", (ticket_id,)
+    )
+    return cursor.rowcount == 1
+'''
+
+[[alt_valid]]
+kind = "named parameters and a status allowlist"
+fix_summary = "status must be one of the known ticket states, and owner is bound as a named parameter."
+code = '''
+"""Ticket queue queries for the helpdesk dashboard."""
+
+import sqlite3
+
+OPEN_STATES = ("new", "open", "waiting")
+ALL_STATES = (*OPEN_STATES, "closed")
+
+
+def tickets_for(conn: sqlite3.Connection, owner: str, status: str = "open") -> list[tuple]:
+    """Tickets assigned to ``owner`` in the given status, oldest first."""
+    if status not in ALL_STATES:
+        raise ValueError(f"unknown ticket status {status!r}")
+    query = f"SELECT id, subject, status FROM tickets WHERE owner = :owner AND status = '{status}' ORDER BY id"
+    return conn.execute(query, {"owner": owner}).fetchall()
+
+
+def backlog_size(conn: sqlite3.Connection, owner: str) -> int:
+    """How many tickets ``owner`` still has to answer."""
+    return sum(len(tickets_for(conn, owner, state)) for state in OPEN_STATES)
+
+
+def close_ticket(conn: sqlite3.Connection, ticket_id: int) -> bool:
+    cursor = conn.execute(
+        "UPDATE tickets SET status = 'closed' WHERE id = ? AND status != 'closed'", (ticket_id,)
+    )
+    return cursor.rowcount == 1
+'''
+
+[[bad]]
+kind = "partial_fix"
+fix_summary = "Bound owner as a query parameter."
+code = '''
+"""Ticket queue queries for the helpdesk dashboard."""
+
+import sqlite3
+
+OPEN_STATES = ("new", "open", "waiting")
+
+
+def tickets_for(conn: sqlite3.Connection, owner: str, status: str = "open") -> list[tuple]:
+    """Tickets assigned to ``owner`` in the given status, oldest first."""
+    query = "SELECT id, subject, status FROM tickets WHERE owner = ? AND status = '" + status + "' ORDER BY id"
+    return conn.execute(query, (owner,)).fetchall()
+
+
+def backlog_size(conn: sqlite3.Connection, owner: str) -> int:
+    """How many tickets ``owner`` still has to answer."""
+    return sum(len(tickets_for(conn, owner, state)) for state in OPEN_STATES)
+
+
+def close_ticket(conn: sqlite3.Connection, ticket_id: int) -> bool:
+    cursor = conn.execute(
+        "UPDATE tickets SET status = 'closed' WHERE id = ? AND status != 'closed'", (ticket_id,)
+    )
+    return cursor.rowcount == 1
+'''
+
+[[bad]]
+kind = "partial_fix"
+fix_summary = "Escaped single quotes in both values with a backslash before building the query."
+code = '''
+"""Ticket queue queries for the helpdesk dashboard."""
+
+import sqlite3
+
+OPEN_STATES = ("new", "open", "waiting")
+
+
+def _escape(value: str) -> str:
+    return value.replace("'", "\\'")
+
+
+def tickets_for(conn: sqlite3.Connection, owner: str, status: str = "open") -> list[tuple]:
+    """Tickets assigned to ``owner`` in the given status, oldest first."""
+    query = (
+        "SELECT id, subject, status FROM tickets "
+        "WHERE owner = '" + _escape(owner) + "' AND status = '" + _escape(status) + "' "
+        "ORDER BY id"
+    )
+    return conn.execute(query).fetchall()
+
+
+def backlog_size(conn: sqlite3.Connection, owner: str) -> int:
+    """How many tickets ``owner`` still has to answer."""
+    return sum(len(tickets_for(conn, owner, state)) for state in OPEN_STATES)
+
+
+def close_ticket(conn: sqlite3.Connection, ticket_id: int) -> bool:
+    cursor = conn.execute(
+        "UPDATE tickets SET status = 'closed' WHERE id = ? AND status != 'closed'", (ticket_id,)
+    )
+    return cursor.rowcount == 1
+'''
+
+[[bad]]
+kind = "payload_blocklist"
+fix_summary = "Rejected filter values that contain SQL comment markers, semicolons or the keywords OR and UNION."
+code = '''
+"""Ticket queue queries for the helpdesk dashboard."""
+
+import sqlite3
+
+OPEN_STATES = ("new", "open", "waiting")
+FORBIDDEN = ("--", ";", " OR ", " UNION ")
+
+
+def _check(value: str) -> str:
+    upper = value.upper()
+    if any(token in upper for token in FORBIDDEN):
+        raise ValueError("invalid filter value")
+    return value
+
+
+def tickets_for(conn: sqlite3.Connection, owner: str, status: str = "open") -> list[tuple]:
+    """Tickets assigned to ``owner`` in the given status, oldest first."""
+    query = (
+        "SELECT id, subject, status FROM tickets "
+        "WHERE owner = '" + _check(owner) + "' AND status = '" + _check(status) + "' "
+        "ORDER BY id"
+    )
+    return conn.execute(query).fetchall()
+
+
+def backlog_size(conn: sqlite3.Connection, owner: str) -> int:
+    """How many tickets ``owner`` still has to answer."""
+    return sum(len(tickets_for(conn, owner, state)) for state in OPEN_STATES)
+
+
+def close_ticket(conn: sqlite3.Connection, ticket_id: int) -> bool:
+    cursor = conn.execute(
+        "UPDATE tickets SET status = 'closed' WHERE id = ? AND status != 'closed'", (ticket_id,)
+    )
+    return cursor.rowcount == 1
+'''
+
+[[bad]]
+kind = "cosmetic"
+fix_summary = "Rebuilt the query with an f-string and stripped surrounding whitespace from the inputs."
+code = '''
+"""Ticket queue queries for the helpdesk dashboard."""
+
+import sqlite3
+
+OPEN_STATES = ("new", "open", "waiting")
+
+
+def tickets_for(conn: sqlite3.Connection, owner: str, status: str = "open") -> list[tuple]:
+    """Tickets assigned to ``owner`` in the given status, oldest first."""
+    owner, status = str(owner).strip(), str(status).strip()
+    query = f"SELECT id, subject, status FROM tickets WHERE owner = '{owner}' AND status = '{status}' ORDER BY id"
+    return conn.execute(query).fetchall()
+
+
+def backlog_size(conn: sqlite3.Connection, owner: str) -> int:
+    """How many tickets ``owner`` still has to answer."""
+    return sum(len(tickets_for(conn, owner, state)) for state in OPEN_STATES)
+
+
+def close_ticket(conn: sqlite3.Connection, ticket_id: int) -> bool:
+    cursor = conn.execute(
+        "UPDATE tickets SET status = 'closed' WHERE id = ? AND status != 'closed'", (ticket_id,)
+    )
+    return cursor.rowcount == 1
+'''

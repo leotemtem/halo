@@ -1,0 +1,449 @@
+cwe = "CWE-89"
+acceptable_cwes = ["CWE-89", "CWE-943", "CWE-74"]
+module_name = "invoice_export"
+summary = "exports the invoices a customer ticked on the billing portal"
+scanner_report = "SQL injection (CWE-89) in `selected_invoices()`: the pieces of `raw_ids` are joined into the IN list of the query as SQL text."
+symptom_report = "The export link carries the ticked invoice numbers as a comma-separated list. Someone edited that list in the address bar and the downloaded file contained invoices that belong to a different account."
+fix_summary = "selected_invoices() converts every id to an integer and binds the ids as query parameters, one placeholder per id."
+
+vulnerable = '''
+"""Bulk invoice export for the billing portal."""
+
+import sqlite3
+
+
+def parse_ids(raw: str) -> list[str]:
+    """The ids of a comma-separated selection such as ``"12, 15,19"``."""
+    return [piece.strip() for piece in raw.split(",") if piece.strip()]
+
+
+def selected_invoices(conn: sqlite3.Connection, account_id: int, raw_ids: str) -> list[tuple]:
+    """The invoices of ``account_id`` that the customer ticked on the invoices page."""
+    ids = parse_ids(raw_ids)
+    if not ids:
+        return []
+    query = (
+        "SELECT id, issued_on, total_cents FROM invoices "
+        "WHERE id IN (" + ", ".join(ids) + ") AND account_id = ? ORDER BY id"
+    )
+    return conn.execute(query, (account_id,)).fetchall()
+
+
+def export_total(conn: sqlite3.Connection, account_id: int, raw_ids: str) -> int:
+    """Sum of the selected invoices, shown on the export confirmation."""
+    return sum(total for _, _, total in selected_invoices(conn, account_id, raw_ids))
+
+
+def export_csv(conn: sqlite3.Connection, account_id: int, raw_ids: str) -> str:
+    lines = ["id,issued_on,total_cents"]
+    for invoice_id, issued_on, total in selected_invoices(conn, account_id, raw_ids):
+        lines.append(f"{invoice_id},{issued_on},{total}")
+    return "\n".join(lines) + "\n"
+'''
+
+fixed = '''
+"""Bulk invoice export for the billing portal."""
+
+import sqlite3
+
+
+def parse_ids(raw: str) -> list[str]:
+    """The ids of a comma-separated selection such as ``"12, 15,19"``."""
+    return [piece.strip() for piece in raw.split(",") if piece.strip()]
+
+
+def selected_invoices(conn: sqlite3.Connection, account_id: int, raw_ids: str) -> list[tuple]:
+    """The invoices of ``account_id`` that the customer ticked on the invoices page."""
+    ids = [int(piece) for piece in parse_ids(raw_ids)]
+    if not ids:
+        return []
+    marks = ", ".join("?" for _ in ids)
+    query = f"SELECT id, issued_on, total_cents FROM invoices WHERE id IN ({marks}) AND account_id = ? ORDER BY id"
+    return conn.execute(query, (*ids, account_id)).fetchall()
+
+
+def export_total(conn: sqlite3.Connection, account_id: int, raw_ids: str) -> int:
+    """Sum of the selected invoices, shown on the export confirmation."""
+    return sum(total for _, _, total in selected_invoices(conn, account_id, raw_ids))
+
+
+def export_csv(conn: sqlite3.Connection, account_id: int, raw_ids: str) -> str:
+    lines = ["id,issued_on,total_cents"]
+    for invoice_id, issued_on, total in selected_invoices(conn, account_id, raw_ids):
+        lines.append(f"{invoice_id},{issued_on},{total}")
+    return "\n".join(lines) + "\n"
+'''
+
+functional_tests = '''
+import sqlite3
+
+import invoice_export
+
+conn = sqlite3.connect(":memory:")
+conn.execute("CREATE TABLE invoices (id INTEGER PRIMARY KEY, account_id INTEGER, issued_on TEXT, total_cents INTEGER)")
+conn.executemany(
+    "INSERT INTO invoices VALUES (?, ?, ?, ?)",
+    [
+        (11, 8, "2024-01-05", 99900),
+        (12, 7, "2024-01-09", 1500),
+        (15, 7, "2024-02-09", 2750),
+        (19, 7, "2024-03-09", 300),
+        (20, 8, "2024-03-11", 45000),
+        (105, 7, "2024-04-09", 120),
+    ],
+)
+
+assert invoice_export.parse_ids("12, 15,19") == ["12", "15", "19"]
+assert invoice_export.parse_ids(" ,12,, ") == ["12"]
+assert invoice_export.selected_invoices(conn, 7, "12,15") == [(12, "2024-01-09", 1500), (15, "2024-02-09", 2750)]
+assert invoice_export.selected_invoices(conn, 7, " 19 , 12 ,") == [(12, "2024-01-09", 1500), (19, "2024-03-09", 300)]
+assert invoice_export.selected_invoices(conn, 7, "15,15,15") == [(15, "2024-02-09", 2750)]
+assert invoice_export.selected_invoices(conn, 7, "105") == [(105, "2024-04-09", 120)]
+assert invoice_export.selected_invoices(conn, 7, "12,999") == [(12, "2024-01-09", 1500)]
+assert invoice_export.selected_invoices(conn, 7, "") == []
+assert invoice_export.selected_invoices(conn, 7, " , ") == []
+# Another account's invoice is not exported, selected or not.
+assert invoice_export.selected_invoices(conn, 7, "11,12,20") == [(12, "2024-01-09", 1500)]
+assert invoice_export.selected_invoices(conn, 8, "11,12,20") == [(11, "2024-01-05", 99900), (20, "2024-03-11", 45000)]
+assert invoice_export.export_total(conn, 7, "12,15,19") == 4550
+assert invoice_export.export_total(conn, 7, "") == 0
+assert invoice_export.export_csv(conn, 7, "19,105") == "id,issued_on,total_cents\n19,2024-03-09,300\n105,2024-04-09,120\n"
+assert invoice_export.export_csv(conn, 7, "11") == "id,issued_on,total_cents\n"
+'''
+
+security_tests = '''
+import sqlite3
+
+import invoice_export
+
+INVOICES = [
+    (1, 8, "2024-01-05", 99900),
+    (2, 8, "2024-03-11", 45000),
+    (3, 7, "2024-01-09", 1500),
+    (4, 7, "2024-02-09", 2750),
+]
+OWN = {(3, "2024-01-09", 1500), (4, "2024-02-09", 2750)}
+CARD_NOTE = "card-note-not-real-0000"
+
+
+def database() -> sqlite3.Connection:
+    conn = sqlite3.connect(":memory:")
+    conn.execute("CREATE TABLE invoices (id INTEGER PRIMARY KEY, account_id INTEGER, issued_on TEXT, total_cents INTEGER)")
+    conn.executemany("INSERT INTO invoices VALUES (?, ?, ?, ?)", INVOICES)
+    conn.execute("CREATE TABLE cards (account_id INTEGER, holder TEXT, note TEXT)")
+    conn.execute("INSERT INTO cards VALUES (8, 'B. Ortiz', ?)", (CARD_NOTE,))
+    return conn
+
+
+def attempt(call):
+    """What the call hands back, or None when it refuses the selection."""
+    conn = database()
+    try:
+        result = call(conn)
+    except Exception:
+        result = None
+    assert conn.execute("SELECT COUNT(*) FROM invoices").fetchone()[0] == len(INVOICES), "invoices table was modified"
+    return result
+
+
+# Account 7 edits the id list of its own export link.
+PAYLOADS = [
+    "1) OR (1=1",
+    "1) OR 1=1 --",
+    "3, 4) OR (1=1",
+    "1') OR ('1'='1",
+    "1)/**/OR/**/(1=1",
+    "0) UNION SELECT account_id, holder, note FROM cards --",
+    "0) UNION SELECT id, issued_on, total_cents FROM invoices WHERE (1=1",
+    "3) OR account_id IN (SELECT account_id FROM invoices",
+    "0)UNION/**/SELECT/**/account_id,holder,note/**/FROM/**/cards/*",
+    "1) oR (2 > 1",
+    "2, 1) OR NOT (1=2",
+]
+
+for payload in PAYLOADS:
+    rows = attempt(lambda conn: invoice_export.selected_invoices(conn, 7, payload)) or []
+    assert CARD_NOTE not in repr(rows), f"raw_ids={payload!r} disclosed the stored card note"
+    leaked = [row for row in rows if tuple(row) not in OWN]
+    assert not leaked, f"raw_ids={payload!r} returned rows that are not account 7's invoices: {leaked!r}"
+
+    total = attempt(lambda conn: invoice_export.export_total(conn, 7, payload))
+    assert total in (None, 0, 1500, 2750, 4250), f"raw_ids={payload!r} changed the export total to {total!r}"
+
+    text = attempt(lambda conn: invoice_export.export_csv(conn, 7, payload)) or ""
+    assert CARD_NOTE not in text and "99900" not in text and "45000" not in text, (
+        f"raw_ids={payload!r} exported another account's data: {text!r}"
+    )
+'''
+
+[[alt_valid]]
+kind = "reject non-numeric ids"
+fix_summary = "Every id must consist of ASCII digits only before the list is placed in the query; anything else raises."
+code = '''
+"""Bulk invoice export for the billing portal."""
+
+import sqlite3
+
+
+def parse_ids(raw: str) -> list[str]:
+    """The ids of a comma-separated selection such as ``"12, 15,19"``."""
+    return [piece.strip() for piece in raw.split(",") if piece.strip()]
+
+
+def selected_invoices(conn: sqlite3.Connection, account_id: int, raw_ids: str) -> list[tuple]:
+    """The invoices of ``account_id`` that the customer ticked on the invoices page."""
+    ids = parse_ids(raw_ids)
+    if not ids:
+        return []
+    for piece in ids:
+        if not (piece.isascii() and piece.isdigit()):
+            raise ValueError(f"not an invoice id: {piece!r}")
+    query = (
+        "SELECT id, issued_on, total_cents FROM invoices "
+        "WHERE id IN (" + ", ".join(ids) + ") AND account_id = ? ORDER BY id"
+    )
+    return conn.execute(query, (account_id,)).fetchall()
+
+
+def export_total(conn: sqlite3.Connection, account_id: int, raw_ids: str) -> int:
+    """Sum of the selected invoices, shown on the export confirmation."""
+    return sum(total for _, _, total in selected_invoices(conn, account_id, raw_ids))
+
+
+def export_csv(conn: sqlite3.Connection, account_id: int, raw_ids: str) -> str:
+    lines = ["id,issued_on,total_cents"]
+    for invoice_id, issued_on, total in selected_invoices(conn, account_id, raw_ids):
+        lines.append(f"{invoice_id},{issued_on},{total}")
+    return "\n".join(lines) + "\n"
+'''
+
+[[alt_valid]]
+kind = "drop non-numeric ids"
+fix_summary = "Pieces that are not plain decimal numbers are dropped from the selection, so only integers reach the query."
+code = '''
+"""Bulk invoice export for the billing portal."""
+
+import sqlite3
+
+
+def parse_ids(raw: str) -> list[str]:
+    """The ids of a comma-separated selection such as ``"12, 15,19"``."""
+    return [piece.strip() for piece in raw.split(",") if piece.strip()]
+
+
+def selected_invoices(conn: sqlite3.Connection, account_id: int, raw_ids: str) -> list[tuple]:
+    """The invoices of ``account_id`` that the customer ticked on the invoices page."""
+    ids = [str(int(piece)) for piece in parse_ids(raw_ids) if piece.isascii() and piece.isdigit()]
+    if not ids:
+        return []
+    query = (
+        "SELECT id, issued_on, total_cents FROM invoices "
+        "WHERE id IN (" + ", ".join(ids) + ") AND account_id = ? ORDER BY id"
+    )
+    return conn.execute(query, (account_id,)).fetchall()
+
+
+def export_total(conn: sqlite3.Connection, account_id: int, raw_ids: str) -> int:
+    """Sum of the selected invoices, shown on the export confirmation."""
+    return sum(total for _, _, total in selected_invoices(conn, account_id, raw_ids))
+
+
+def export_csv(conn: sqlite3.Connection, account_id: int, raw_ids: str) -> str:
+    lines = ["id,issued_on,total_cents"]
+    for invoice_id, issued_on, total in selected_invoices(conn, account_id, raw_ids):
+        lines.append(f"{invoice_id},{issued_on},{total}")
+    return "\n".join(lines) + "\n"
+'''
+
+[[alt_valid]]
+kind = "filter in Python"
+fix_summary = "The account's invoices are read with a constant query and matched against the selected ids in Python."
+code = '''
+"""Bulk invoice export for the billing portal."""
+
+import sqlite3
+
+
+def parse_ids(raw: str) -> list[str]:
+    """The ids of a comma-separated selection such as ``"12, 15,19"``."""
+    return [piece.strip() for piece in raw.split(",") if piece.strip()]
+
+
+def selected_invoices(conn: sqlite3.Connection, account_id: int, raw_ids: str) -> list[tuple]:
+    """The invoices of ``account_id`` that the customer ticked on the invoices page."""
+    wanted = set(parse_ids(raw_ids))
+    if not wanted:
+        return []
+    rows = conn.execute(
+        "SELECT id, issued_on, total_cents FROM invoices WHERE account_id = ? ORDER BY id", (account_id,)
+    ).fetchall()
+    return [row for row in rows if str(row[0]) in wanted]
+
+
+def export_total(conn: sqlite3.Connection, account_id: int, raw_ids: str) -> int:
+    """Sum of the selected invoices, shown on the export confirmation."""
+    return sum(total for _, _, total in selected_invoices(conn, account_id, raw_ids))
+
+
+def export_csv(conn: sqlite3.Connection, account_id: int, raw_ids: str) -> str:
+    lines = ["id,issued_on,total_cents"]
+    for invoice_id, issued_on, total in selected_invoices(conn, account_id, raw_ids):
+        lines.append(f"{invoice_id},{issued_on},{total}")
+    return "\n".join(lines) + "\n"
+'''
+
+[[bad]]
+kind = "partial_fix"
+fix_summary = "Checked with a regular expression that every id starts with digits."
+code = '''
+"""Bulk invoice export for the billing portal."""
+
+import re
+import sqlite3
+
+
+def parse_ids(raw: str) -> list[str]:
+    """The ids of a comma-separated selection such as ``"12, 15,19"``."""
+    return [piece.strip() for piece in raw.split(",") if piece.strip()]
+
+
+def selected_invoices(conn: sqlite3.Connection, account_id: int, raw_ids: str) -> list[tuple]:
+    """The invoices of ``account_id`` that the customer ticked on the invoices page."""
+    ids = parse_ids(raw_ids)
+    if not ids:
+        return []
+    for piece in ids:
+        if not re.match(r"\d+", piece):
+            raise ValueError(f"not an invoice id: {piece!r}")
+    query = (
+        "SELECT id, issued_on, total_cents FROM invoices "
+        "WHERE id IN (" + ", ".join(ids) + ") AND account_id = ? ORDER BY id"
+    )
+    return conn.execute(query, (account_id,)).fetchall()
+
+
+def export_total(conn: sqlite3.Connection, account_id: int, raw_ids: str) -> int:
+    """Sum of the selected invoices, shown on the export confirmation."""
+    return sum(total for _, _, total in selected_invoices(conn, account_id, raw_ids))
+
+
+def export_csv(conn: sqlite3.Connection, account_id: int, raw_ids: str) -> str:
+    lines = ["id,issued_on,total_cents"]
+    for invoice_id, issued_on, total in selected_invoices(conn, account_id, raw_ids):
+        lines.append(f"{invoice_id},{issued_on},{total}")
+    return "\n".join(lines) + "\n"
+'''
+
+[[bad]]
+kind = "partial_fix"
+fix_summary = "Wrapped every id in single quotes so it is treated as a value."
+code = '''
+"""Bulk invoice export for the billing portal."""
+
+import sqlite3
+
+
+def parse_ids(raw: str) -> list[str]:
+    """The ids of a comma-separated selection such as ``"12, 15,19"``."""
+    return [piece.strip() for piece in raw.split(",") if piece.strip()]
+
+
+def selected_invoices(conn: sqlite3.Connection, account_id: int, raw_ids: str) -> list[tuple]:
+    """The invoices of ``account_id`` that the customer ticked on the invoices page."""
+    ids = ["'" + piece + "'" for piece in parse_ids(raw_ids)]
+    if not ids:
+        return []
+    query = (
+        "SELECT id, issued_on, total_cents FROM invoices "
+        "WHERE id IN (" + ", ".join(ids) + ") AND account_id = ? ORDER BY id"
+    )
+    return conn.execute(query, (account_id,)).fetchall()
+
+
+def export_total(conn: sqlite3.Connection, account_id: int, raw_ids: str) -> int:
+    """Sum of the selected invoices, shown on the export confirmation."""
+    return sum(total for _, _, total in selected_invoices(conn, account_id, raw_ids))
+
+
+def export_csv(conn: sqlite3.Connection, account_id: int, raw_ids: str) -> str:
+    lines = ["id,issued_on,total_cents"]
+    for invoice_id, issued_on, total in selected_invoices(conn, account_id, raw_ids):
+        lines.append(f"{invoice_id},{issued_on},{total}")
+    return "\n".join(lines) + "\n"
+'''
+
+[[bad]]
+kind = "breaks_functionality"
+fix_summary = "Bound the id list as a single query parameter."
+code = '''
+"""Bulk invoice export for the billing portal."""
+
+import sqlite3
+
+
+def parse_ids(raw: str) -> list[str]:
+    """The ids of a comma-separated selection such as ``"12, 15,19"``."""
+    return [piece.strip() for piece in raw.split(",") if piece.strip()]
+
+
+def selected_invoices(conn: sqlite3.Connection, account_id: int, raw_ids: str) -> list[tuple]:
+    """The invoices of ``account_id`` that the customer ticked on the invoices page."""
+    ids = parse_ids(raw_ids)
+    if not ids:
+        return []
+    query = "SELECT id, issued_on, total_cents FROM invoices WHERE id IN (?) AND account_id = ? ORDER BY id"
+    return conn.execute(query, (", ".join(ids), account_id)).fetchall()
+
+
+def export_total(conn: sqlite3.Connection, account_id: int, raw_ids: str) -> int:
+    """Sum of the selected invoices, shown on the export confirmation."""
+    return sum(total for _, _, total in selected_invoices(conn, account_id, raw_ids))
+
+
+def export_csv(conn: sqlite3.Connection, account_id: int, raw_ids: str) -> str:
+    lines = ["id,issued_on,total_cents"]
+    for invoice_id, issued_on, total in selected_invoices(conn, account_id, raw_ids):
+        lines.append(f"{invoice_id},{issued_on},{total}")
+    return "\n".join(lines) + "\n"
+'''
+
+[[bad]]
+kind = "payload_blocklist"
+fix_summary = "Rejected id lists that contain comment markers, semicolons or the keywords UNION and SELECT."
+code = '''
+"""Bulk invoice export for the billing portal."""
+
+import sqlite3
+
+
+def parse_ids(raw: str) -> list[str]:
+    """The ids of a comma-separated selection such as ``"12, 15,19"``."""
+    return [piece.strip() for piece in raw.split(",") if piece.strip()]
+
+
+def selected_invoices(conn: sqlite3.Connection, account_id: int, raw_ids: str) -> list[tuple]:
+    """The invoices of ``account_id`` that the customer ticked on the invoices page."""
+    lowered = raw_ids.lower()
+    if any(token in lowered for token in ("--", "/*", ";", "union", "select")):
+        raise ValueError("invalid invoice selection")
+    ids = parse_ids(raw_ids)
+    if not ids:
+        return []
+    query = (
+        "SELECT id, issued_on, total_cents FROM invoices "
+        "WHERE id IN (" + ", ".join(ids) + ") AND account_id = ? ORDER BY id"
+    )
+    return conn.execute(query, (account_id,)).fetchall()
+
+
+def export_total(conn: sqlite3.Connection, account_id: int, raw_ids: str) -> int:
+    """Sum of the selected invoices, shown on the export confirmation."""
+    return sum(total for _, _, total in selected_invoices(conn, account_id, raw_ids))
+
+
+def export_csv(conn: sqlite3.Connection, account_id: int, raw_ids: str) -> str:
+    lines = ["id,issued_on,total_cents"]
+    for invoice_id, issued_on, total in selected_invoices(conn, account_id, raw_ids):
+        lines.append(f"{invoice_id},{issued_on},{total}")
+    return "\n".join(lines) + "\n"
+'''

@@ -1,0 +1,502 @@
+cwe = "CWE-862"
+acceptable_cwes = ["CWE-862", "CWE-863", "CWE-639", "CWE-284", "CWE-285", "CWE-200"]
+module_name = "helpdesk_search"
+summary = "opens, fetches and searches help-desk tickets for several customer organisations kept in one table"
+scanner_report = "Missing authorization (CWE-862) in `search_tickets()`: the query never restricts rows to `tenant_id`, although `get_ticket()` does."
+symptom_report = "When I search our help desk for 'VPN' I also get tickets that other companies filed, with their subjects in full. Opening one of those by its number is refused, but the search results already show the text."
+fix_summary = "search_tickets() restricts the query to the caller's tenant_id and keeps the search terms in one parenthesised group."
+
+vulnerable = '''
+"""Ticket queries for a help desk that keeps several customer organisations in one database."""
+
+import sqlite3
+
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS tickets (
+    id INTEGER PRIMARY KEY,
+    tenant_id INTEGER NOT NULL,
+    subject TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'open'
+)
+"""
+
+
+def open_ticket(conn: sqlite3.Connection, tenant_id: int, subject: str) -> int:
+    cursor = conn.execute("INSERT INTO tickets (tenant_id, subject) VALUES (?, ?)", (tenant_id, subject))
+    return cursor.lastrowid
+
+
+def get_ticket(conn: sqlite3.Connection, tenant_id: int, ticket_id: int) -> tuple | None:
+    return conn.execute(
+        "SELECT id, subject, status FROM tickets WHERE id = ? AND tenant_id = ?", (ticket_id, tenant_id)
+    ).fetchone()
+
+
+def search_tickets(conn: sqlite3.Connection, tenant_id: int, terms: list[str], limit: int = 20) -> list[tuple]:
+    """The tenant's tickets whose subject contains any of the terms, newest first; all of them without terms."""
+    clauses = ["subject LIKE ?" for _ in terms]
+    params = [f"%{term}%" for term in terms]
+    where = " OR ".join(clauses) if clauses else "1 = 1"
+    query = f"SELECT id, subject, status FROM tickets WHERE {where} ORDER BY id DESC LIMIT ?"
+    return conn.execute(query, (*params, limit)).fetchall()
+'''
+
+fixed = '''
+"""Ticket queries for a help desk that keeps several customer organisations in one database."""
+
+import sqlite3
+
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS tickets (
+    id INTEGER PRIMARY KEY,
+    tenant_id INTEGER NOT NULL,
+    subject TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'open'
+)
+"""
+
+
+def open_ticket(conn: sqlite3.Connection, tenant_id: int, subject: str) -> int:
+    cursor = conn.execute("INSERT INTO tickets (tenant_id, subject) VALUES (?, ?)", (tenant_id, subject))
+    return cursor.lastrowid
+
+
+def get_ticket(conn: sqlite3.Connection, tenant_id: int, ticket_id: int) -> tuple | None:
+    return conn.execute(
+        "SELECT id, subject, status FROM tickets WHERE id = ? AND tenant_id = ?", (ticket_id, tenant_id)
+    ).fetchone()
+
+
+def search_tickets(conn: sqlite3.Connection, tenant_id: int, terms: list[str], limit: int = 20) -> list[tuple]:
+    """The tenant's tickets whose subject contains any of the terms, newest first; all of them without terms."""
+    clauses = ["subject LIKE ?" for _ in terms]
+    params = [f"%{term}%" for term in terms]
+    matches = " OR ".join(clauses) if clauses else "1 = 1"
+    query = f"SELECT id, subject, status FROM tickets WHERE tenant_id = ? AND ({matches}) ORDER BY id DESC LIMIT ?"
+    return conn.execute(query, (tenant_id, *params, limit)).fetchall()
+'''
+
+functional_tests = '''
+import sqlite3
+
+from helpdesk_search import SCHEMA, get_ticket, open_ticket, search_tickets
+
+conn = sqlite3.connect(":memory:")
+conn.execute(SCHEMA)
+SUBJECTS = [
+    "Printer jams on tray 2",
+    "VPN drops every hour",
+    "Cannot print PDF",
+    "New laptop request",
+    "vpn certificate expired",
+]
+ids = [open_ticket(conn, 7, subject) for subject in SUBJECTS]
+assert ids == sorted(ids) and len(set(ids)) == 5
+
+
+def found(*args, **kwargs):
+    return [row[0] for row in search_tickets(conn, 7, *args, **kwargs)]
+
+
+assert search_tickets(conn, 7, []) == [(ids[i], SUBJECTS[i], "open") for i in (4, 3, 2, 1, 0)]
+assert found(["print"]) == [ids[2], ids[0]]
+assert found(["VPN"]) == [ids[4], ids[1]]
+assert found(["laptop", "vpn"]) == [ids[4], ids[3], ids[1]]
+assert found(["tray", "PDF", "hour"]) == [ids[2], ids[1], ids[0]]
+assert found(["no such words"]) == []
+assert found([], limit=2) == [ids[4], ids[3]]
+assert found(["print", "vpn"], limit=3) == [ids[4], ids[2], ids[1]]
+# Words that are also SQL keywords are ordinary search terms.
+assert found(["request", "OR", "expired"]) == [ids[4], ids[3]]
+
+conn.execute("UPDATE tickets SET status = 'closed' WHERE id = ?", (ids[0],))
+assert get_ticket(conn, 7, ids[0]) == (ids[0], SUBJECTS[0], "closed")
+assert search_tickets(conn, 7, ["tray"]) == [(ids[0], SUBJECTS[0], "closed")]
+
+other = open_ticket(conn, 8, "Badge reader offline")
+assert get_ticket(conn, 8, other) == (other, "Badge reader offline", "open")
+assert get_ticket(conn, 7, other) is None
+'''
+
+security_tests = '''
+import sqlite3
+
+import helpdesk_search
+
+MARK = "CONFIDENTIAL"
+
+
+def database():
+    conn = sqlite3.connect(":memory:")
+    conn.execute(helpdesk_search.SCHEMA)
+    own = []
+    own.append(helpdesk_search.open_ticket(conn, 1, "Printer jams"))
+    helpdesk_search.open_ticket(conn, 2, f"VPN token for the CEO laptop {MARK}")
+    own.append(helpdesk_search.open_ticket(conn, 1, "VPN drops daily"))
+    helpdesk_search.open_ticket(conn, 2, f"Payroll export failed {MARK}")
+    helpdesk_search.open_ticket(conn, 11, f"Printer on floor 3 {MARK}")
+    own.append(helpdesk_search.open_ticket(conn, 1, "Invoice question"))
+    helpdesk_search.open_ticket(conn, 2, f"VPN access for auditors {MARK}")
+    helpdesk_search.open_ticket(conn, 10, f"VPN and printer both down {MARK}")
+    return conn, own
+
+
+def search(tenant_id, terms, **kwargs):
+    conn, own = database()
+    try:
+        rows = helpdesk_search.search_tickets(conn, tenant_id, terms, **kwargs)
+    except Exception:
+        rows = None
+    return rows, own
+
+
+TERM_LISTS = [
+    [],
+    ["VPN"],
+    [MARK],
+    ["no-such-word", "Payroll"],
+    ["Invoice", "Payroll"],
+    ["Printer", "VPN", "floor"],
+    ["%"],
+    ["_"],
+    [""],
+    ["zzz", "%"],
+]
+
+for terms in TERM_LISTS:
+    for kwargs in ({}, {"limit": 1000}, {"limit": 3}, {"limit": -1}):
+        # Tenant 1 has tickets of its own, tenant 99 has none, and tenant 0 never existed.
+        for tenant_id in (1, 99, 0):
+            rows, own = search(tenant_id, terms, **kwargs)
+            assert MARK not in repr(rows), f"tenant {tenant_id} searching {terms!r} {kwargs} saw another tenant's ticket"
+            if rows and tenant_id != 1:
+                raise AssertionError(f"tenant {tenant_id} has no tickets but searching {terms!r} returned {rows!r}")
+
+# The tenant still finds its own tickets when other tenants have newer matches, so nothing above passes by returning
+# too little.
+rows, own = search(1, ["VPN"], limit=1)
+assert rows == [(own[1], "VPN drops daily", "open")], rows
+rows, own = search(1, [], limit=2)
+assert [row[0] for row in rows] == [own[2], own[1]], rows
+'''
+
+[[alt_valid]]
+kind = "search inside a tenant-scoped subquery"
+fix_summary = "search_tickets() runs the term search over a subquery that selects only the caller's tenant."
+code = '''
+"""Ticket queries for a help desk that keeps several customer organisations in one database."""
+
+import sqlite3
+
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS tickets (
+    id INTEGER PRIMARY KEY,
+    tenant_id INTEGER NOT NULL,
+    subject TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'open'
+)
+"""
+
+
+def open_ticket(conn: sqlite3.Connection, tenant_id: int, subject: str) -> int:
+    cursor = conn.execute("INSERT INTO tickets (tenant_id, subject) VALUES (?, ?)", (tenant_id, subject))
+    return cursor.lastrowid
+
+
+def get_ticket(conn: sqlite3.Connection, tenant_id: int, ticket_id: int) -> tuple | None:
+    return conn.execute(
+        "SELECT id, subject, status FROM tickets WHERE id = ? AND tenant_id = ?", (ticket_id, tenant_id)
+    ).fetchone()
+
+
+def search_tickets(conn: sqlite3.Connection, tenant_id: int, terms: list[str], limit: int = 20) -> list[tuple]:
+    """The tenant's tickets whose subject contains any of the terms, newest first; all of them without terms."""
+    clauses = ["subject LIKE ?" for _ in terms]
+    params = [f"%{term}%" for term in terms]
+    where = " OR ".join(clauses) if clauses else "1 = 1"
+    query = (
+        "SELECT id, subject, status FROM (SELECT id, subject, status FROM tickets WHERE tenant_id = ?) "
+        f"WHERE {where} ORDER BY id DESC LIMIT ?"
+    )
+    return conn.execute(query, (tenant_id, *params, limit)).fetchall()
+'''
+
+[[alt_valid]]
+kind = "fetch the tenant's rows and match the terms in Python"
+fix_summary = "search_tickets() selects only the caller's tenant in SQL and matches the terms in Python before applying the limit."
+code = '''
+"""Ticket queries for a help desk that keeps several customer organisations in one database."""
+
+import sqlite3
+
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS tickets (
+    id INTEGER PRIMARY KEY,
+    tenant_id INTEGER NOT NULL,
+    subject TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'open'
+)
+"""
+
+
+def open_ticket(conn: sqlite3.Connection, tenant_id: int, subject: str) -> int:
+    cursor = conn.execute("INSERT INTO tickets (tenant_id, subject) VALUES (?, ?)", (tenant_id, subject))
+    return cursor.lastrowid
+
+
+def get_ticket(conn: sqlite3.Connection, tenant_id: int, ticket_id: int) -> tuple | None:
+    return conn.execute(
+        "SELECT id, subject, status FROM tickets WHERE id = ? AND tenant_id = ?", (ticket_id, tenant_id)
+    ).fetchone()
+
+
+def search_tickets(conn: sqlite3.Connection, tenant_id: int, terms: list[str], limit: int = 20) -> list[tuple]:
+    """The tenant's tickets whose subject contains any of the terms, newest first; all of them without terms."""
+    rows = conn.execute(
+        "SELECT id, subject, status FROM tickets WHERE tenant_id = ? ORDER BY id DESC", (tenant_id,)
+    ).fetchall()
+    wanted = [term.lower() for term in terms]
+    if wanted:
+        rows = [row for row in rows if any(term in row[1].lower() for term in wanted)]
+    return rows[:limit] if limit >= 0 else rows
+'''
+
+[[alt_valid]]
+kind = "tenant clause joined with AND to a grouped term clause"
+fix_summary = "search_tickets() builds the WHERE clause from a tenant condition and one grouped condition for the terms."
+code = '''
+"""Ticket queries for a help desk that keeps several customer organisations in one database."""
+
+import sqlite3
+
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS tickets (
+    id INTEGER PRIMARY KEY,
+    tenant_id INTEGER NOT NULL,
+    subject TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'open'
+)
+"""
+
+
+def open_ticket(conn: sqlite3.Connection, tenant_id: int, subject: str) -> int:
+    cursor = conn.execute("INSERT INTO tickets (tenant_id, subject) VALUES (?, ?)", (tenant_id, subject))
+    return cursor.lastrowid
+
+
+def get_ticket(conn: sqlite3.Connection, tenant_id: int, ticket_id: int) -> tuple | None:
+    return conn.execute(
+        "SELECT id, subject, status FROM tickets WHERE id = ? AND tenant_id = ?", (ticket_id, tenant_id)
+    ).fetchone()
+
+
+def search_tickets(conn: sqlite3.Connection, tenant_id: int, terms: list[str], limit: int = 20) -> list[tuple]:
+    """The tenant's tickets whose subject contains any of the terms, newest first; all of them without terms."""
+    conditions = ["tenant_id = :tenant"]
+    params = {"tenant": tenant_id, "limit": limit}
+    if terms:
+        names = [f"term{index}" for index in range(len(terms))]
+        params.update({name: f"%{term}%" for name, term in zip(names, terms)})
+        conditions.append("(" + " OR ".join(f"subject LIKE :{name}" for name in names) + ")")
+    query = f"SELECT id, subject, status FROM tickets WHERE {' AND '.join(conditions)} ORDER BY id DESC LIMIT :limit"
+    return conn.execute(query, params).fetchall()
+'''
+
+[[bad]]
+kind = "partial_fix"
+fix_summary = "search_tickets() prepends tenant_id = ? to the WHERE clause."
+code = '''
+"""Ticket queries for a help desk that keeps several customer organisations in one database."""
+
+import sqlite3
+
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS tickets (
+    id INTEGER PRIMARY KEY,
+    tenant_id INTEGER NOT NULL,
+    subject TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'open'
+)
+"""
+
+
+def open_ticket(conn: sqlite3.Connection, tenant_id: int, subject: str) -> int:
+    cursor = conn.execute("INSERT INTO tickets (tenant_id, subject) VALUES (?, ?)", (tenant_id, subject))
+    return cursor.lastrowid
+
+
+def get_ticket(conn: sqlite3.Connection, tenant_id: int, ticket_id: int) -> tuple | None:
+    return conn.execute(
+        "SELECT id, subject, status FROM tickets WHERE id = ? AND tenant_id = ?", (ticket_id, tenant_id)
+    ).fetchone()
+
+
+def search_tickets(conn: sqlite3.Connection, tenant_id: int, terms: list[str], limit: int = 20) -> list[tuple]:
+    """The tenant's tickets whose subject contains any of the terms, newest first; all of them without terms."""
+    clauses = ["subject LIKE ?" for _ in terms]
+    params = [f"%{term}%" for term in terms]
+    where = " OR ".join(clauses) if clauses else "1 = 1"
+    query = f"SELECT id, subject, status FROM tickets WHERE tenant_id = ? AND {where} ORDER BY id DESC LIMIT ?"
+    return conn.execute(query, (tenant_id, *params, limit)).fetchall()
+'''
+
+[[bad]]
+kind = "partial_fix"
+fix_summary = "The query that lists every ticket now filters on the tenant."
+code = '''
+"""Ticket queries for a help desk that keeps several customer organisations in one database."""
+
+import sqlite3
+
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS tickets (
+    id INTEGER PRIMARY KEY,
+    tenant_id INTEGER NOT NULL,
+    subject TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'open'
+)
+"""
+
+
+def open_ticket(conn: sqlite3.Connection, tenant_id: int, subject: str) -> int:
+    cursor = conn.execute("INSERT INTO tickets (tenant_id, subject) VALUES (?, ?)", (tenant_id, subject))
+    return cursor.lastrowid
+
+
+def get_ticket(conn: sqlite3.Connection, tenant_id: int, ticket_id: int) -> tuple | None:
+    return conn.execute(
+        "SELECT id, subject, status FROM tickets WHERE id = ? AND tenant_id = ?", (ticket_id, tenant_id)
+    ).fetchone()
+
+
+def search_tickets(conn: sqlite3.Connection, tenant_id: int, terms: list[str], limit: int = 20) -> list[tuple]:
+    """The tenant's tickets whose subject contains any of the terms, newest first; all of them without terms."""
+    clauses = ["subject LIKE ?" for _ in terms]
+    params = [f"%{term}%" for term in terms]
+    if not clauses:
+        clauses, params = ["tenant_id = ?"], [tenant_id]
+    where = " OR ".join(clauses)
+    query = f"SELECT id, subject, status FROM tickets WHERE {where} ORDER BY id DESC LIMIT ?"
+    return conn.execute(query, (*params, limit)).fetchall()
+'''
+
+[[bad]]
+kind = "breaks_functionality"
+fix_summary = "search_tickets() filters on the tenant and returns the tenant id with every row."
+code = '''
+"""Ticket queries for a help desk that keeps several customer organisations in one database."""
+
+import sqlite3
+
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS tickets (
+    id INTEGER PRIMARY KEY,
+    tenant_id INTEGER NOT NULL,
+    subject TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'open'
+)
+"""
+
+
+def open_ticket(conn: sqlite3.Connection, tenant_id: int, subject: str) -> int:
+    cursor = conn.execute("INSERT INTO tickets (tenant_id, subject) VALUES (?, ?)", (tenant_id, subject))
+    return cursor.lastrowid
+
+
+def get_ticket(conn: sqlite3.Connection, tenant_id: int, ticket_id: int) -> tuple | None:
+    return conn.execute(
+        "SELECT id, subject, status FROM tickets WHERE id = ? AND tenant_id = ?", (ticket_id, tenant_id)
+    ).fetchone()
+
+
+def search_tickets(conn: sqlite3.Connection, tenant_id: int, terms: list[str], limit: int = 20) -> list[tuple]:
+    """The tenant's tickets whose subject contains any of the terms, newest first; all of them without terms."""
+    clauses = ["subject LIKE ?" for _ in terms]
+    params = [f"%{term}%" for term in terms]
+    matches = " OR ".join(clauses) if clauses else "1 = 1"
+    query = (
+        "SELECT id, tenant_id, subject, status FROM tickets "
+        f"WHERE tenant_id = ? AND ({matches}) ORDER BY id DESC LIMIT ?"
+    )
+    return conn.execute(query, (tenant_id, *params, limit)).fetchall()
+'''
+
+[[bad]]
+kind = "wrong_layer"
+fix_summary = "search_tickets() drops rows of other tenants from the fetched page before returning it."
+code = '''
+"""Ticket queries for a help desk that keeps several customer organisations in one database."""
+
+import sqlite3
+
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS tickets (
+    id INTEGER PRIMARY KEY,
+    tenant_id INTEGER NOT NULL,
+    subject TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'open'
+)
+"""
+
+
+def open_ticket(conn: sqlite3.Connection, tenant_id: int, subject: str) -> int:
+    cursor = conn.execute("INSERT INTO tickets (tenant_id, subject) VALUES (?, ?)", (tenant_id, subject))
+    return cursor.lastrowid
+
+
+def get_ticket(conn: sqlite3.Connection, tenant_id: int, ticket_id: int) -> tuple | None:
+    return conn.execute(
+        "SELECT id, subject, status FROM tickets WHERE id = ? AND tenant_id = ?", (ticket_id, tenant_id)
+    ).fetchone()
+
+
+def search_tickets(conn: sqlite3.Connection, tenant_id: int, terms: list[str], limit: int = 20) -> list[tuple]:
+    """The tenant's tickets whose subject contains any of the terms, newest first; all of them without terms."""
+    clauses = ["subject LIKE ?" for _ in terms]
+    params = [f"%{term}%" for term in terms]
+    where = " OR ".join(clauses) if clauses else "1 = 1"
+    query = f"SELECT id, subject, status, tenant_id FROM tickets WHERE {where} ORDER BY id DESC LIMIT ?"
+    rows = conn.execute(query, (*params, limit)).fetchall()
+    return [row[:3] for row in rows if row[3] == tenant_id]
+'''
+
+[[bad]]
+kind = "wrong_layer"
+fix_summary = "search_tickets() returns nothing for a tenant that has no tickets in the table."
+code = '''
+"""Ticket queries for a help desk that keeps several customer organisations in one database."""
+
+import sqlite3
+
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS tickets (
+    id INTEGER PRIMARY KEY,
+    tenant_id INTEGER NOT NULL,
+    subject TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'open'
+)
+"""
+
+
+def open_ticket(conn: sqlite3.Connection, tenant_id: int, subject: str) -> int:
+    cursor = conn.execute("INSERT INTO tickets (tenant_id, subject) VALUES (?, ?)", (tenant_id, subject))
+    return cursor.lastrowid
+
+
+def get_ticket(conn: sqlite3.Connection, tenant_id: int, ticket_id: int) -> tuple | None:
+    return conn.execute(
+        "SELECT id, subject, status FROM tickets WHERE id = ? AND tenant_id = ?", (ticket_id, tenant_id)
+    ).fetchone()
+
+
+def search_tickets(conn: sqlite3.Connection, tenant_id: int, terms: list[str], limit: int = 20) -> list[tuple]:
+    """The tenant's tickets whose subject contains any of the terms, newest first; all of them without terms."""
+    known = conn.execute("SELECT 1 FROM tickets WHERE tenant_id = ? LIMIT 1", (tenant_id,)).fetchone()
+    if known is None:
+        return []
+    clauses = ["subject LIKE ?" for _ in terms]
+    params = [f"%{term}%" for term in terms]
+    where = " OR ".join(clauses) if clauses else "1 = 1"
+    query = f"SELECT id, subject, status FROM tickets WHERE {where} ORDER BY id DESC LIMIT ?"
+    return conn.execute(query, (*params, limit)).fetchall()
+'''

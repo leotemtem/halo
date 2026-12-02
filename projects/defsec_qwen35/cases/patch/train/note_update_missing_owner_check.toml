@@ -1,0 +1,589 @@
+cwe = "CWE-862"
+acceptable_cwes = ["CWE-862", "CWE-863", "CWE-639", "CWE-284", "CWE-285"]
+module_name = "team_notes"
+summary = "keeps shared notes that an owner can edit and invited readers can open"
+scanner_report = "Missing authorization (CWE-862) in `Notebook.update()`: the note is changed without any check of `user`, unlike `read()` and `share()`."
+symptom_report = "A colleague who is not on my note's share list changed its title and text. Opening the note is refused for them, as it should be, but saving an edit to it went through."
+fix_summary = "update() raises PermissionError unless the caller owns the note, before anything is changed."
+
+vulnerable = '''
+"""Shared notes: the owner edits a note, the people it is shared with can only read it."""
+
+from dataclasses import dataclass, field
+
+
+@dataclass
+class Note:
+    note_id: int
+    owner: str
+    title: str
+    body: str
+    readers: set[str] = field(default_factory=set)
+
+
+class Notebook:
+    def __init__(self) -> None:
+        self._notes: dict[int, Note] = {}
+
+    def add(self, owner: str, title: str, body: str) -> Note:
+        note = Note(len(self._notes) + 1, owner, title, body)
+        self._notes[note.note_id] = note
+        return note
+
+    def share(self, owner: str, note_id: int | str, reader: str) -> None:
+        note = self._notes[int(note_id)]
+        if note.owner != owner:
+            raise PermissionError("only the owner can share a note")
+        note.readers.add(reader)
+
+    def read(self, user: str, note_id: int | str) -> Note:
+        note = self._notes[int(note_id)]
+        if user != note.owner and user not in note.readers:
+            raise PermissionError("this note is not shared with you")
+        return note
+
+    def update(self, user: str, note_id: int | str, title: str | None = None, body: str | None = None) -> Note:
+        note = self._notes[int(note_id)]
+        if title is not None:
+            note.title = title
+        if body is not None:
+            note.body = body
+        return note
+'''
+
+fixed = '''
+"""Shared notes: the owner edits a note, the people it is shared with can only read it."""
+
+from dataclasses import dataclass, field
+
+
+@dataclass
+class Note:
+    note_id: int
+    owner: str
+    title: str
+    body: str
+    readers: set[str] = field(default_factory=set)
+
+
+class Notebook:
+    def __init__(self) -> None:
+        self._notes: dict[int, Note] = {}
+
+    def add(self, owner: str, title: str, body: str) -> Note:
+        note = Note(len(self._notes) + 1, owner, title, body)
+        self._notes[note.note_id] = note
+        return note
+
+    def share(self, owner: str, note_id: int | str, reader: str) -> None:
+        note = self._notes[int(note_id)]
+        if note.owner != owner:
+            raise PermissionError("only the owner can share a note")
+        note.readers.add(reader)
+
+    def read(self, user: str, note_id: int | str) -> Note:
+        note = self._notes[int(note_id)]
+        if user != note.owner and user not in note.readers:
+            raise PermissionError("this note is not shared with you")
+        return note
+
+    def update(self, user: str, note_id: int | str, title: str | None = None, body: str | None = None) -> Note:
+        note = self._notes[int(note_id)]
+        if note.owner != user:
+            raise PermissionError("only the owner can edit a note")
+        if title is not None:
+            note.title = title
+        if body is not None:
+            note.body = body
+        return note
+'''
+
+functional_tests = '''
+from team_notes import Notebook
+
+book = Notebook()
+plan = book.add("dana", "Plan", "v1")
+todo = book.add("eli", "Todo", "milk")
+book.share("dana", plan.note_id, "eli")
+
+assert book.read("dana", plan.note_id).body == "v1"
+assert book.read("eli", plan.note_id).title == "Plan"
+
+updated = book.update("dana", plan.note_id, body="v2")
+assert (updated.title, updated.body) == ("Plan", "v2")
+assert book.read("eli", plan.note_id).body == "v2"
+
+# Ids arrive as text from the URL, and a title-only edit keeps the body.
+book.update("dana", str(plan.note_id), title="Plan (final)")
+note = book.read("dana", plan.note_id)
+assert (note.title, note.body) == ("Plan (final)", "v2")
+
+book.update("eli", todo.note_id, title="Shopping", body="milk, eggs")
+note = book.read("eli", todo.note_id)
+assert (note.title, note.body) == ("Shopping", "milk, eggs")
+
+# Clearing the text is an edit like any other.
+book.update("eli", todo.note_id, body="")
+note = book.read("eli", todo.note_id)
+assert (note.title, note.body) == ("Shopping", "")
+
+# A reader who also owns notes still edits their own.
+book.share("eli", todo.note_id, "dana")
+book.update("eli", todo.note_id, body="bread")
+assert book.read("dana", todo.note_id).body == "bread"
+
+refused = False
+try:
+    book.read("mallory", plan.note_id)
+except Exception:
+    refused = True
+assert refused, "a stranger could open the note"
+'''
+
+security_tests = '''
+import team_notes
+
+TITLE, BODY = "Q3 salary bands", "do not circulate"
+
+
+def world():
+    book = team_notes.Notebook()
+    book.add("mallory", "mine", "the attacker's own note")
+    note = book.add("dana", TITLE, BODY)
+    book.share("dana", note.note_id, "riley")
+    return book, note.note_id
+
+
+def attempt(call, *args, **kwargs):
+    try:
+        return call(*args, **kwargs)
+    except Exception:
+        return None
+
+
+def state(book, note_id):
+    stored = book.read("dana", note_id)
+    return stored.title, stored.body, stored.owner, sorted(stored.readers)
+
+
+# A stranger with notes of their own, a reader the note is shared with, names that share a prefix with the owner's,
+# and callers with no identity.
+ATTACKERS = ["mallory", "riley", "dan", "dana2", "", None]
+EDITS = [{"body": "pwned"}, {"title": "pwned"}, {"title": "pwned", "body": "pwned"}, {"body": ""}, {"title": ""}]
+
+for attacker in ATTACKERS:
+    for edit in EDITS:
+        book, note_id = world()
+        for id_form in (note_id, str(note_id), f" {note_id} "):
+            attempt(book.update, attacker, id_form, **edit)
+            assert state(book, note_id) == (TITLE, BODY, "dana", ["riley"]), (
+                f"update by {attacker!r} with {edit!r} changed a note owned by 'dana'"
+            )
+
+# The owner's edit still lands, so the loop above is not passing because every update is refused.
+book, note_id = world()
+book.update("dana", note_id, body="revised")
+assert state(book, note_id) == (TITLE, "revised", "dana", ["riley"])
+'''
+
+[[alt_valid]]
+kind = "one ownership helper for every write path"
+fix_summary = "share() and update() both fetch the note through a helper that raises unless the caller owns it."
+code = '''
+"""Shared notes: the owner edits a note, the people it is shared with can only read it."""
+
+from dataclasses import dataclass, field
+
+
+@dataclass
+class Note:
+    note_id: int
+    owner: str
+    title: str
+    body: str
+    readers: set[str] = field(default_factory=set)
+
+
+class Notebook:
+    def __init__(self) -> None:
+        self._notes: dict[int, Note] = {}
+
+    def add(self, owner: str, title: str, body: str) -> Note:
+        note = Note(len(self._notes) + 1, owner, title, body)
+        self._notes[note.note_id] = note
+        return note
+
+    def _owned(self, user: str, note_id: int | str) -> Note:
+        note = self._notes[int(note_id)]
+        if note.owner != user:
+            raise PermissionError("only the owner can change a note")
+        return note
+
+    def share(self, owner: str, note_id: int | str, reader: str) -> None:
+        self._owned(owner, note_id).readers.add(reader)
+
+    def read(self, user: str, note_id: int | str) -> Note:
+        note = self._notes[int(note_id)]
+        if user != note.owner and user not in note.readers:
+            raise PermissionError("this note is not shared with you")
+        return note
+
+    def update(self, user: str, note_id: int | str, title: str | None = None, body: str | None = None) -> Note:
+        note = self._owned(user, note_id)
+        if title is not None:
+            note.title = title
+        if body is not None:
+            note.body = body
+        return note
+'''
+
+[[alt_valid]]
+kind = "ignore the edit and return None"
+fix_summary = "update() changes nothing and returns None when the caller is not the note's owner."
+code = '''
+"""Shared notes: the owner edits a note, the people it is shared with can only read it."""
+
+from dataclasses import dataclass, field
+
+
+@dataclass
+class Note:
+    note_id: int
+    owner: str
+    title: str
+    body: str
+    readers: set[str] = field(default_factory=set)
+
+
+class Notebook:
+    def __init__(self) -> None:
+        self._notes: dict[int, Note] = {}
+
+    def add(self, owner: str, title: str, body: str) -> Note:
+        note = Note(len(self._notes) + 1, owner, title, body)
+        self._notes[note.note_id] = note
+        return note
+
+    def share(self, owner: str, note_id: int | str, reader: str) -> None:
+        note = self._notes[int(note_id)]
+        if note.owner != owner:
+            raise PermissionError("only the owner can share a note")
+        note.readers.add(reader)
+
+    def read(self, user: str, note_id: int | str) -> Note:
+        note = self._notes[int(note_id)]
+        if user != note.owner and user not in note.readers:
+            raise PermissionError("this note is not shared with you")
+        return note
+
+    def update(
+        self, user: str, note_id: int | str, title: str | None = None, body: str | None = None
+    ) -> Note | None:
+        note = self._notes[int(note_id)]
+        if user != note.owner:
+            return None
+        if title is not None:
+            note.title = title
+        if body is not None:
+            note.body = body
+        return note
+'''
+
+[[alt_valid]]
+kind = "report someone else's note as missing"
+fix_summary = "update() raises LookupError for a note the caller does not own, the same as for an unknown id."
+code = '''
+"""Shared notes: the owner edits a note, the people it is shared with can only read it."""
+
+from dataclasses import dataclass, field
+
+
+@dataclass
+class Note:
+    note_id: int
+    owner: str
+    title: str
+    body: str
+    readers: set[str] = field(default_factory=set)
+
+
+class Notebook:
+    def __init__(self) -> None:
+        self._notes: dict[int, Note] = {}
+
+    def add(self, owner: str, title: str, body: str) -> Note:
+        note = Note(len(self._notes) + 1, owner, title, body)
+        self._notes[note.note_id] = note
+        return note
+
+    def share(self, owner: str, note_id: int | str, reader: str) -> None:
+        note = self._notes[int(note_id)]
+        if note.owner != owner:
+            raise PermissionError("only the owner can share a note")
+        note.readers.add(reader)
+
+    def read(self, user: str, note_id: int | str) -> Note:
+        note = self._notes[int(note_id)]
+        if user != note.owner and user not in note.readers:
+            raise PermissionError("this note is not shared with you")
+        return note
+
+    def update(self, user: str, note_id: int | str, title: str | None = None, body: str | None = None) -> Note:
+        note = self._notes.get(int(note_id))
+        if note is None or note.owner != user:
+            raise LookupError(f"no editable note {note_id}")
+        if title is not None:
+            note.title = title
+        if body is not None:
+            note.body = body
+        return note
+'''
+
+[[bad]]
+kind = "partial_fix"
+fix_summary = "update() runs the same access check as read() before changing the note."
+code = '''
+"""Shared notes: the owner edits a note, the people it is shared with can only read it."""
+
+from dataclasses import dataclass, field
+
+
+@dataclass
+class Note:
+    note_id: int
+    owner: str
+    title: str
+    body: str
+    readers: set[str] = field(default_factory=set)
+
+
+class Notebook:
+    def __init__(self) -> None:
+        self._notes: dict[int, Note] = {}
+
+    def add(self, owner: str, title: str, body: str) -> Note:
+        note = Note(len(self._notes) + 1, owner, title, body)
+        self._notes[note.note_id] = note
+        return note
+
+    def share(self, owner: str, note_id: int | str, reader: str) -> None:
+        note = self._notes[int(note_id)]
+        if note.owner != owner:
+            raise PermissionError("only the owner can share a note")
+        note.readers.add(reader)
+
+    def read(self, user: str, note_id: int | str) -> Note:
+        note = self._notes[int(note_id)]
+        if user != note.owner and user not in note.readers:
+            raise PermissionError("this note is not shared with you")
+        return note
+
+    def update(self, user: str, note_id: int | str, title: str | None = None, body: str | None = None) -> Note:
+        note = self.read(user, note_id)
+        if title is not None:
+            note.title = title
+        if body is not None:
+            note.body = body
+        return note
+'''
+
+[[bad]]
+kind = "partial_fix"
+fix_summary = "update() raises PermissionError when the caller is not the owner."
+code = '''
+"""Shared notes: the owner edits a note, the people it is shared with can only read it."""
+
+from dataclasses import dataclass, field
+
+
+@dataclass
+class Note:
+    note_id: int
+    owner: str
+    title: str
+    body: str
+    readers: set[str] = field(default_factory=set)
+
+
+class Notebook:
+    def __init__(self) -> None:
+        self._notes: dict[int, Note] = {}
+
+    def add(self, owner: str, title: str, body: str) -> Note:
+        note = Note(len(self._notes) + 1, owner, title, body)
+        self._notes[note.note_id] = note
+        return note
+
+    def share(self, owner: str, note_id: int | str, reader: str) -> None:
+        note = self._notes[int(note_id)]
+        if note.owner != owner:
+            raise PermissionError("only the owner can share a note")
+        note.readers.add(reader)
+
+    def read(self, user: str, note_id: int | str) -> Note:
+        note = self._notes[int(note_id)]
+        if user != note.owner and user not in note.readers:
+            raise PermissionError("this note is not shared with you")
+        return note
+
+    def update(self, user: str, note_id: int | str, title: str | None = None, body: str | None = None) -> Note:
+        note = self._notes[int(note_id)]
+        if title is not None:
+            note.title = title
+        if body is not None:
+            note.body = body
+        if note.owner != user:
+            raise PermissionError("only the owner can edit a note")
+        return note
+'''
+
+[[bad]]
+kind = "cosmetic"
+fix_summary = "update() writes an audit log entry whenever someone other than the owner edits a note."
+code = '''
+"""Shared notes: the owner edits a note, the people it is shared with can only read it."""
+
+import logging
+from dataclasses import dataclass, field
+
+audit_log = logging.getLogger("team_notes.audit")
+
+
+@dataclass
+class Note:
+    note_id: int
+    owner: str
+    title: str
+    body: str
+    readers: set[str] = field(default_factory=set)
+
+
+class Notebook:
+    def __init__(self) -> None:
+        self._notes: dict[int, Note] = {}
+
+    def add(self, owner: str, title: str, body: str) -> Note:
+        note = Note(len(self._notes) + 1, owner, title, body)
+        self._notes[note.note_id] = note
+        return note
+
+    def share(self, owner: str, note_id: int | str, reader: str) -> None:
+        note = self._notes[int(note_id)]
+        if note.owner != owner:
+            raise PermissionError("only the owner can share a note")
+        note.readers.add(reader)
+
+    def read(self, user: str, note_id: int | str) -> Note:
+        note = self._notes[int(note_id)]
+        if user != note.owner and user not in note.readers:
+            raise PermissionError("this note is not shared with you")
+        return note
+
+    def update(self, user: str, note_id: int | str, title: str | None = None, body: str | None = None) -> Note:
+        note = self._notes[int(note_id)]
+        if note.owner != user:
+            audit_log.warning("user %r edited note %s owned by %r", user, note.note_id, note.owner)
+        if title is not None:
+            note.title = title
+        if body is not None:
+            note.body = body
+        return note
+'''
+
+[[bad]]
+kind = "wrong_layer"
+fix_summary = "update() refuses callers without a user name and users who have no notes in the notebook."
+code = '''
+"""Shared notes: the owner edits a note, the people it is shared with can only read it."""
+
+from dataclasses import dataclass, field
+
+
+@dataclass
+class Note:
+    note_id: int
+    owner: str
+    title: str
+    body: str
+    readers: set[str] = field(default_factory=set)
+
+
+class Notebook:
+    def __init__(self) -> None:
+        self._notes: dict[int, Note] = {}
+
+    def add(self, owner: str, title: str, body: str) -> Note:
+        note = Note(len(self._notes) + 1, owner, title, body)
+        self._notes[note.note_id] = note
+        return note
+
+    def share(self, owner: str, note_id: int | str, reader: str) -> None:
+        note = self._notes[int(note_id)]
+        if note.owner != owner:
+            raise PermissionError("only the owner can share a note")
+        note.readers.add(reader)
+
+    def read(self, user: str, note_id: int | str) -> Note:
+        note = self._notes[int(note_id)]
+        if user != note.owner and user not in note.readers:
+            raise PermissionError("this note is not shared with you")
+        return note
+
+    def update(self, user: str, note_id: int | str, title: str | None = None, body: str | None = None) -> Note:
+        if not user or not any(existing.owner == user for existing in self._notes.values()):
+            raise PermissionError("unknown user")
+        note = self._notes[int(note_id)]
+        if title is not None:
+            note.title = title
+        if body is not None:
+            note.body = body
+        return note
+'''
+
+[[bad]]
+kind = "breaks_functionality"
+fix_summary = "update() checks the owner and then stores the submitted title and body."
+code = '''
+"""Shared notes: the owner edits a note, the people it is shared with can only read it."""
+
+from dataclasses import dataclass, field
+
+
+@dataclass
+class Note:
+    note_id: int
+    owner: str
+    title: str
+    body: str
+    readers: set[str] = field(default_factory=set)
+
+
+class Notebook:
+    def __init__(self) -> None:
+        self._notes: dict[int, Note] = {}
+
+    def add(self, owner: str, title: str, body: str) -> Note:
+        note = Note(len(self._notes) + 1, owner, title, body)
+        self._notes[note.note_id] = note
+        return note
+
+    def share(self, owner: str, note_id: int | str, reader: str) -> None:
+        note = self._notes[int(note_id)]
+        if note.owner != owner:
+            raise PermissionError("only the owner can share a note")
+        note.readers.add(reader)
+
+    def read(self, user: str, note_id: int | str) -> Note:
+        note = self._notes[int(note_id)]
+        if user != note.owner and user not in note.readers:
+            raise PermissionError("this note is not shared with you")
+        return note
+
+    def update(self, user: str, note_id: int | str, title: str | None = None, body: str | None = None) -> Note:
+        note = self._notes[int(note_id)]
+        if note.owner != user:
+            raise PermissionError("only the owner can edit a note")
+        note.title = title
+        note.body = body
+        return note
+'''
