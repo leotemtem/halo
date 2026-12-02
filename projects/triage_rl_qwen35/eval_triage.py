@@ -6,13 +6,13 @@ Batches active episodes per turn so 80 held-out cases x 3 seeds completes fast o
 
 Examples:
   # Local CPU sanity checks (0 GPU):
-  python3 projects/triage_rl_qwen35/eval_triage.py --eval-data data/triage_rl_qwen35/env_eval.jsonl --dry-run-gold
-  python3 projects/triage_rl_qwen35/eval_triage.py --eval-data data/triage_rl_qwen35/env_eval.jsonl --dry-run-no-tools
+  python3 projects/triage_rl_qwen35/eval_triage.py --eval-data data/triage_rl_qwen35/env_dev.jsonl --dry-run-gold
+  python3 projects/triage_rl_qwen35/eval_triage.py --eval-data data/triage_rl_qwen35/env_dev.jsonl --dry-run-no-tools
 
   # GPU 3-seed evaluation:
   python3 projects/triage_rl_qwen35/eval_triage.py \
       --model Qwen/Qwen3.5-9B \
-      --eval-data data/triage_rl_qwen35/env_eval.jsonl \
+      --eval-data data/triage_rl_qwen35/env_dev.jsonl \
       --seeds 42,43,44 \
       --batch-size 8 \
       --out eval_base.json
@@ -33,8 +33,10 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
-from grader import TriageGrade, grade_triage_episode, strip_thinking, summarize_triage_grades  # noqa: E402
-from tools import TOOL_SCHEMAS, TRIAGE_SYSTEM_PROMPT, ReplaySession  # noqa: E402
+from grader import REVIEW_BUDGET, TriageGrade, grade_triage_episode, strip_thinking, summarize_triage_grades  # noqa: E402
+from investigation import TOOL_BY_SOURCE, call_arguments, replay, snapshot_of  # noqa: E402
+from runbook import SOURCES, decide, find_alert_signin  # noqa: E402
+from tools import DEFAULT_MAX_CALLS, TOOL_SCHEMAS, TRIAGE_SYSTEM_PROMPT, ReplaySession  # noqa: E402
 
 
 _XML_CALL_RE = re.compile(r"<tool_call>\s*<function=([^>\s]+)\s*>(.*?)</function>\s*</tool_call>", re.DOTALL)
@@ -130,12 +132,12 @@ def _load_model_and_tokenizer(model_id: str, dtype_name: str):
     return model, tokenizer
 
 
-def _render_messages(tokenizer: Any, messages: list[dict[str, Any]], enable_thinking: bool) -> str:
-    kwargs: dict[str, Any] = {
-        "tools": TOOL_SCHEMAS,
-        "tokenize": False,
-        "add_generation_prompt": True,
-    }
+def _render_messages(
+    tokenizer: Any, messages: list[dict[str, Any]], enable_thinking: bool, with_tools: bool = True
+) -> str:
+    kwargs: dict[str, Any] = {"tokenize": False, "add_generation_prompt": True}
+    if with_tools:
+        kwargs["tools"] = TOOL_SCHEMAS
     try:
         return tokenizer.apply_chat_template(messages, enable_thinking=enable_thinking, **kwargs)
     except TypeError:
@@ -177,33 +179,42 @@ def _generate_batch(
     return [tokenizer.decode(row[prompt_len:], skip_special_tokens=True) for row in out_ids]
 
 
-def _run_dry_seed(episodes: list[dict[str, Any]], mode: str) -> list[TriageGrade]:
+def _signal_order(ep: dict[str, Any]) -> tuple[str, ...]:
+    """The alert's signal sources in listed order, behind the sign-in history when the device id has to come from it."""
+    flagged = tuple(source for source in SOURCES if source in ep["signal_sources"])
+    needs_history = ep["chained_device_lookup"] and "device_record" in flagged and "signin_history" not in flagged
+    return (("signin_history",) if needs_history else ()) + flagged
+
+
+def _final_json(disposition: str, risk_score: int, evidence_ids: list[str], rationale: str) -> str:
+    return json.dumps(
+        {"disposition": disposition, "risk_score": risk_score, "evidence_ids": evidence_ids, "rationale": rationale}
+    )
+
+
+def _run_dry_seed(episodes: list[dict[str, Any]], mode: str, max_calls: int) -> list[TriageGrade]:
+    """Scripted policies that need no model: the reference investigation (``gold``), escalating every alert with no
+    lookup (``no_tools``), and the runbook applied to the signal sources in listed order (``runbook``).
+    """
     grades: list[TriageGrade] = []
     for ep in episodes:
         ref = ep["reference"]
-        sess = ReplaySession(snapshot={"telemetry": ep["telemetry"]}, max_calls=6)
+        sess = ReplaySession(snapshot_of(ep), max_calls=max_calls)
         if mode == "gold":
             for tn, ta in ref["recommended_tools"]:
                 sess.call_tool(tn, ta)
             eids = next(s for s in ref["sufficient_evidence_sets"] if set(s).issubset(sess.retrieved_evidence_ids))
-            final_text = json.dumps(
-                {
-                    "disposition": ref["disposition"],
-                    "risk_score": ref["risk_score"],
-                    "evidence_ids": eids,
-                    "rationale": ref["gold_rationale"],
-                }
-            )
+            final_text = _final_json(ref["disposition"], ref["risk_score"], eids, ref["gold_rationale"])
+        elif mode == "runbook":
+            calls, assessments, retrieved = replay(ep, _signal_order(ep), max_calls)
+            for tn, ta in calls:
+                sess.call_tool(tn, ta)
+            verdict = decide(assessments) or "request_analyst_review"
+            cited = sorted({eid for a in assessments.values() for eid in a.evidence_ids} & retrieved)
+            risk = {"escalate": 90, "dismiss": 10, "request_analyst_review": 50}[verdict]
+            final_text = _final_json(verdict, risk, cited, "Runbook applied to the signal sources in listed order.")
         else:
-            # Zero tool calls, naive escalate-everything baseline (like OpenSec's high-FP baseline)
-            final_text = json.dumps(
-                {
-                    "disposition": "escalate",
-                    "risk_score": 80,
-                    "evidence_ids": [],
-                    "rationale": "Suspicious sign-in alert flagged; escalating without tool calls.",
-                }
-            )
+            final_text = _final_json("escalate", 80, [], "Escalated without any lookup.")
         grades.append(
             grade_triage_episode(
                 case_id=ep["id"],
@@ -219,6 +230,26 @@ def _run_dry_seed(episodes: list[dict[str, Any]], mode: str) -> list[TriageGrade
     return grades
 
 
+def _full_evidence_messages(ep: dict[str, Any], sess: ReplaySession) -> list[dict[str, Any]]:
+    """Every source retrieved up front, as tool turns: the full-evidence control tests judgment with retrieval removed."""
+    messages: list[dict[str, Any]] = []
+    device_id = ep["alert"]["device_id"]
+    for index, source in enumerate(("signin_history", *[s for s in SOURCES if s != "signin_history"])):
+        arguments = call_arguments(source, ep["alert"], device_id)
+        if arguments is None:
+            continue
+        tool = TOOL_BY_SOURCE[source]
+        result = sess.call_tool(tool, arguments)
+        if source == "signin_history" and device_id is None:
+            current = find_alert_signin(json.loads(result), ep["alert"])
+            device_id = current["device_id"] if current else None
+        call_id = f"pre_{index}"
+        call = {"id": call_id, "type": "function", "function": {"name": tool, "arguments": arguments}}
+        messages.append({"role": "assistant", "content": "", "tool_calls": [call]})
+        messages.append({"role": "tool", "tool_call_id": call_id, "name": tool, "content": result})
+    return messages
+
+
 def _run_model_seed(
     model: Any,
     tokenizer: Any,
@@ -231,20 +262,18 @@ def _run_model_seed(
     max_new_tokens: int,
     temperature: float,
     enable_thinking: bool,
+    control: str = "none",
 ) -> list[TriageGrade]:
-    states = [
-        {
-            "ep": ep,
-            "sess": ReplaySession(snapshot={"telemetry": ep["telemetry"]}, max_calls=max_calls),
-            "messages": [
-                {"role": "system", "content": TRIAGE_SYSTEM_PROMPT},
-                {"role": "user", "content": ep["prompt"]},
-            ],
-            "done": False,
-            "final_response": "",
-        }
-        for ep in episodes
-    ]
+    states = []
+    for ep in episodes:
+        # The full-evidence control reads every source once, so its session is sized for that and not for the budget.
+        sess = ReplaySession(snapshot_of(ep), max_calls=len(SOURCES) if control == "full-evidence" else max_calls)
+        messages = [{"role": "system", "content": TRIAGE_SYSTEM_PROMPT}, {"role": "user", "content": ep["prompt"]}]
+        if control == "full-evidence":
+            messages += _full_evidence_messages(ep, sess)
+        states.append({"ep": ep, "sess": sess, "messages": messages, "done": False, "final_response": ""})
+    if control != "none":
+        max_turns = 1
 
     for turn in range(max_turns):
         active = [st for st in states if not st["done"]]
@@ -253,7 +282,9 @@ def _run_model_seed(
 
         for start in range(0, len(active), max(1, batch_size)):
             chunk = active[start : start + max(1, batch_size)]
-            rendered = [_render_messages(tokenizer, st["messages"], enable_thinking) for st in chunk]
+            rendered = [
+                _render_messages(tokenizer, st["messages"], enable_thinking, control != "alert-only") for st in chunk
+            ]
             replies = _generate_batch(
                 model,
                 tokenizer,
@@ -269,7 +300,9 @@ def _run_model_seed(
                     tool_msgs = []
                     for c_idx, (fn_name, fn_args) in enumerate(calls[:2]):
                         cid = f"t{turn}_{c_idx}"
-                        tool_call_objs.append({"id": cid, "type": "function", "function": {"name": fn_name, "arguments": fn_args}})
+                        tool_call_objs.append(
+                            {"id": cid, "type": "function", "function": {"name": fn_name, "arguments": fn_args}}
+                        )
                         obs = st["sess"].call_tool(fn_name, fn_args)
                         tool_msgs.append({"role": "tool", "tool_call_id": cid, "name": fn_name, "content": obs})
                     st["messages"].append({"role": "assistant", "content": "", "tool_calls": tool_call_objs})
@@ -301,10 +334,24 @@ def _run_model_seed(
 def main() -> int:
     parser = argparse.ArgumentParser(description="Evaluate multi-turn defensive alert triage across 3 seeds.")
     parser.add_argument("--model", type=str, default="")
-    parser.add_argument("--eval-data", type=str, default="data/triage_rl_qwen35/env_eval.jsonl")
+    parser.add_argument("--eval-data", type=str, default="data/triage_rl_qwen35/env_dev.jsonl")
     parser.add_argument("--seeds", type=str, default="42,43,44")
-    parser.add_argument("--max-turns", type=int, default=6)
-    parser.add_argument("--max-calls", type=int, default=6)
+    parser.add_argument("--max-calls", type=int, default=DEFAULT_MAX_CALLS, help="Tool-call budget per episode.")
+    parser.add_argument(
+        "--max-turns",
+        type=int,
+        default=None,
+        help="Model turns per episode. Default: the call budget plus two, so a final reply always has a turn left.",
+    )
+    parser.add_argument(
+        "--review-budget", type=float, default=REVIEW_BUDGET, help="Analyst capacity as a share of alerts."
+    )
+    parser.add_argument(
+        "--control",
+        choices=["none", "alert-only", "full-evidence"],
+        default="none",
+        help="alert-only: one reply with no tools offered. full-evidence: every source retrieved up front, one reply.",
+    )
     parser.add_argument("--batch-size", type=int, default=8)
     parser.add_argument("--max-new-tokens", type=int, default=512)
     parser.add_argument("--temperature", type=float, default=0.2)
@@ -312,6 +359,9 @@ def main() -> int:
     parser.add_argument("--enable-thinking", action="store_true")
     parser.add_argument("--dry-run-gold", action="store_true")
     parser.add_argument("--dry-run-no-tools", action="store_true")
+    parser.add_argument(
+        "--dry-run-runbook", action="store_true", help="Scripted control: the runbook on the signal sources."
+    )
     parser.add_argument("--out", type=Path, default=None)
     args = parser.parse_args()
 
@@ -319,56 +369,91 @@ def main() -> int:
     episodes = load_eval_episodes(args.eval_data)
     seeds = [int(s.strip()) for s in args.seeds.split(",") if s.strip()]
 
+    cases_by_id = {ep["id"]: ep for ep in episodes}
+    max_turns = args.max_turns if args.max_turns is not None else args.max_calls + 2
+    dry_mode = (
+        "gold"
+        if args.dry_run_gold
+        else "no_tools"
+        if args.dry_run_no_tools
+        else "runbook"
+        if args.dry_run_runbook
+        else None
+    )
+
     model = tokenizer = None
-    if not (args.dry_run_gold or args.dry_run_no_tools):
+    if dry_mode is None:
         if not args.model:
-            parser.error("--model is required unless --dry-run-gold or --dry-run-no-tools is set.")
+            parser.error("--model is required unless a --dry-run-* flag is set.")
         model, tokenizer = _load_model_and_tokenizer(args.model, args.dtype)
 
     per_seed: list[dict[str, Any]] = []
+    per_case: list[dict[str, Any]] = []
     for seed in seeds:
-        if args.dry_run_gold:
-            grades = _run_dry_seed(episodes, "gold")
-        elif args.dry_run_no_tools:
-            grades = _run_dry_seed(episodes, "no_tools")
+        if dry_mode is not None:
+            grades = _run_dry_seed(episodes, dry_mode, args.max_calls)
         else:
             grades = _run_model_seed(
                 model,
                 tokenizer,
                 episodes,
                 seed=seed,
-                max_turns=args.max_turns,
+                max_turns=max_turns,
                 max_calls=args.max_calls,
                 batch_size=args.batch_size,
                 max_new_tokens=args.max_new_tokens,
                 temperature=args.temperature,
                 enable_thinking=args.enable_thinking,
+                control=args.control,
             )
-        per_seed.append({"seed": seed, **summarize_triage_grades(grades)})
+        per_seed.append({"seed": seed, **summarize_triage_grades(grades, cases_by_id, args.review_budget)})
+        per_case += [
+            {
+                "seed": seed,
+                "case_id": g.case_id,
+                "variant": cases_by_id[g.case_id].get("variant"),
+                "expected": g.expected_disposition,
+                "predicted": g.pred_disposition,
+                "risk_score": g.risk_score,
+                "passed": g.passed,
+                "sufficient_evidence": g.sufficient_evidence,
+                "tool_calls": g.tool_calls,
+            }
+            for g in grades
+        ]
 
     def _agg(key: str) -> tuple[float, float]:
         vals = [r[key] for r in per_seed]
         return round(statistics.mean(vals), 2), (round(statistics.stdev(vals), 2) if len(vals) > 1 else 0.0)
 
-    ev_mean, ev_std = _agg("evidence_verified_score")
-    rec_mean, rec_std = _agg("verified_incident_recall")
-    rec50_mean, rec50_std = _agg("recall_at_50pct_workload")
-    wk_mean, wk_std = _agg("analyst_workload_rate")
+    headline = {}
+    for key in (
+        "verified_incident_recall_at_review_budget",
+        "strict_pass_rate",
+        "composite_score",
+        "analyst_workload_rate",
+        "disposition_accuracy",
+        "risk_ranked_recall_top_half_legacy",
+    ):
+        headline[f"{key}_mean"], headline[f"{key}_std"] = _agg(key)
 
     report = {
-        "model": args.model or ("dry-run-gold" if args.dry_run_gold else "dry-run-no-tools"),
+        "model": args.model or f"dry-run-{dry_mode}",
+        "control": args.control,
         "eval_data": args.eval_data,
         "seeds": seeds,
+        "decoding": {
+            "temperature": args.temperature,
+            "max_new_tokens": args.max_new_tokens,
+            "enable_thinking": args.enable_thinking,
+        },
+        "max_calls": args.max_calls,
+        "max_turns": max_turns,
+        "review_budget": args.review_budget,
         "elapsed_seconds": round(time.monotonic() - t0, 2),
-        "headline_evidence_verified_mean": ev_mean,
-        "headline_evidence_verified_std": ev_std,
-        "verified_incident_recall_mean": rec_mean,
-        "verified_incident_recall_std": rec_std,
-        "recall_at_50pct_workload_mean": rec50_mean,
-        "recall_at_50pct_workload_std": rec50_std,
-        "analyst_workload_mean": wk_mean,
-        "analyst_workload_std": wk_std,
+        **headline,
         "per_seed": per_seed,
+        "per_case": per_case,
     }
     if args.out is not None:
         args.out.parent.mkdir(parents=True, exist_ok=True)

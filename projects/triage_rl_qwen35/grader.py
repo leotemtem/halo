@@ -1,24 +1,15 @@
-"""Private evidence-set grader, workload metrics, and I2C-GRPO next-action scorer.
-
-Implements every grading principle from the defensive triage RL brief:
-  1. Strict single-JSON disposition parsing (no multi-object / decoy bypass).
-  2. Evidence provenance: every cited `evidence_id` MUST have been retrieved via a tool call.
-  3. Multiple valid paths: accepts ANY complete set in `sufficient_evidence_sets`.
-  4. Operational safety: heavy penalty for false dismissal of a real incident, unsupported
-     dismissal without sufficient exculpatory evidence, and invented/unretrieved citations.
-  5. Small duplicate-call cost applied after outcome checks work.
-  6. Full workload accounting: both `escalate` and `request_analyst_review` count toward
-     analyst workload, plus recall-at-matched-workload curve via calibrated `risk_score`.
+"""Grades one triage episode against the evidence it retrieved, and summarises a run: strict pass, composite score,
+evidence-verified incident recall at a fixed analyst review budget, and the per-family and note-pair breakdowns.
 """
 
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 from collections import defaultdict
 from dataclasses import dataclass
 from typing import Any
-
 
 VALID_DISPOSITIONS = ("escalate", "dismiss", "request_analyst_review")
 _SINGLE_JSON_FENCE_RE = re.compile(r"^\s*```(?:json)?\s*\n(.*?)\n```\s*$", re.DOTALL | re.IGNORECASE)
@@ -46,6 +37,7 @@ class TriageGrade:
     shaping: float
     total_reward: float
     passed: bool
+    truncated: bool = False
 
 
 def strip_thinking(text: str) -> str:
@@ -104,6 +96,7 @@ def grade_triage_episode(
             shaping=-0.10,
             total_reward=0.0,
             passed=False,
+            truncated=True,
         )
 
     obj = extract_single_json_object(final_response)
@@ -141,7 +134,11 @@ def grade_triage_episode(
         risk_score = raw_risk
 
     raw_eids = obj.get("evidence_ids")
-    cited_list = [str(x).strip() for x in raw_eids if isinstance(x, str) and str(x).strip()] if isinstance(raw_eids, list) else []
+    cited_list = (
+        [str(x).strip() for x in raw_eids if isinstance(x, str) and str(x).strip()]
+        if isinstance(raw_eids, list)
+        else []
+    )
     cited_set = set(cited_list)
 
     valid_cited = cited_set & retrieved_evidence_ids
@@ -180,7 +177,9 @@ def grade_triage_episode(
         if false_dismissal:
             # Missing a real incident is the worst operational error.
             objective = 0.0
-        elif expected_disp == "escalate" and pred_disp == "request_analyst_review" and sufficient_ok and citation_valid:
+        elif (
+            expected_disp == "escalate" and pred_disp == "request_analyst_review" and sufficient_ok and citation_valid
+        ):
             # Cautious review on a real incident with valid evidence earns small partial credit (still fails).
             objective = 0.25
         else:
@@ -260,80 +259,136 @@ def grade_i2c_next_action(
     return 0.0
 
 
-def compute_recall_at_workload(grades: list[TriageGrade], workload_cap: float) -> float:
-    """Compute incident recall when flagging at most `workload_cap` fraction of alerts by risk_score."""
-    if not grades:
-        return 0.0
+REVIEW_BUDGET = 0.50
+_DISPOSITION_RANK = {"escalate": 2, "request_analyst_review": 1}
+
+
+def _rate(numerator: int, denominator: int) -> float:
+    return round(100.0 * numerator / denominator, 2) if denominator else 0.0
+
+
+def select_review_queue(grades: list[TriageGrade], review_budget: float) -> list[TriageGrade]:
+    """The alerts an analyst gets to: the model's own escalations and review requests, cut to ``review_budget`` of all
+    alerts when there are more. Higher ``risk_score`` first (a missing score last), then escalations before review
+    requests, then the SHA-256 of the case id, so no label enters the order. A shorter queue stays shorter.
+    """
+    queue = [g for g in grades if g.pred_disposition in _DISPOSITION_RANK]
+    queue.sort(
+        key=lambda g: (
+            -(g.risk_score if g.risk_score is not None else -1),
+            -_DISPOSITION_RANK[g.pred_disposition],
+            hashlib.sha256(g.case_id.encode("utf-8")).hexdigest(),
+        )
+    )
+    return queue[: int(review_budget * len(grades))]
+
+
+def verified_incident_recall_at_budget(grades: list[TriageGrade], review_budget: float = REVIEW_BUDGET) -> float:
+    """Share of all reference incidents that are in the review queue, escalated, and pass strict evidence grading. A
+    dismissed incident counts for nothing whatever its risk score, and a review request uses capacity without
+    counting as a verified escalation.
+    """
+    incidents = sum(g.expected_disposition == "escalate" for g in grades)
+    selected = select_review_queue(grades, review_budget)
+    verified = sum(
+        g.expected_disposition == "escalate" and g.pred_disposition == "escalate" and g.passed for g in selected
+    )
+    return _rate(verified, incidents)
+
+
+def risk_ranked_recall(grades: list[TriageGrade], top_fraction: float) -> float:
+    """The first run's metric, kept for comparison only: incidents among the top ``top_fraction`` of ALL alerts ranked
+    by risk score. It ranks dismissals too and credits an incident whatever its disposition or evidence.
+    """
     incidents = [g for g in grades if g.expected_disposition == "escalate"]
     if not incidents:
         return 0.0
 
-    budget = max(1, int(round(len(grades) * workload_cap)))
+    def priority(g: TriageGrade) -> tuple[int, int]:
+        rank = {"escalate": 2, "request_analyst_review": 1, "dismiss": 0}.get(g.pred_disposition or "", -1)
+        fallback = 90 if rank == 2 else 50 if rank == 1 else 10
+        return (g.risk_score if g.risk_score is not None else fallback, rank)
 
-    def _priority(g: TriageGrade) -> tuple[int, int]:
-        # Higher risk_score first; tie-break by escalate > review > dismiss.
-        disp_rank = {"escalate": 2, "request_analyst_review": 1, "dismiss": 0}.get(g.pred_disposition or "", -1)
-        rs = g.risk_score if g.risk_score is not None else (90 if disp_rank == 2 else 50 if disp_rank == 1 else 10)
-        return (rs, disp_rank)
-
-    ranked = sorted(grades, key=_priority, reverse=True)
-    flagged = ranked[:budget]
-    caught = sum(1 for g in flagged if g.expected_disposition == "escalate")
-    return round(100.0 * caught / len(incidents), 2)
+    flagged = sorted(grades, key=priority, reverse=True)[: max(1, int(round(len(grades) * top_fraction)))]
+    return _rate(sum(g.expected_disposition == "escalate" for g in flagged), len(incidents))
 
 
-def summarize_triage_grades(grades: list[TriageGrade]) -> dict[str, Any]:
-    """Compute headline evidence-verified score, workload-matched recall, and all brief metrics."""
-    n = len(grades)
-    if n == 0:
-        return {"count": 0, "evidence_verified_score": 0.0}
+def _breakdown(items: list[TriageGrade]) -> dict[str, Any]:
+    incidents = [g for g in items if g.expected_disposition == "escalate"]
+    benign = [g for g in items if g.expected_disposition == "dismiss"]
+    return {
+        "count": len(items),
+        "strict_pass_rate": _rate(sum(g.passed for g in items), len(items)),
+        "composite_score": _rate(sum(g.total_reward for g in items), len(items)),
+        "disposition_accuracy": _rate(sum(g.disposition_correct for g in items), len(items)),
+        "false_dismissals": sum(g.false_dismissal for g in items),
+        "false_dismissal_rate": _rate(sum(g.false_dismissal for g in incidents), len(incidents)),
+        "false_escalations": sum(g.false_escalation for g in items),
+        "false_escalation_rate": _rate(sum(g.false_escalation for g in benign), len(benign)),
+        "review_request_rate": _rate(sum(g.pred_disposition == "request_analyst_review" for g in items), len(items)),
+        "citation_validity_rate": _rate(sum(g.citation_valid for g in items), len(items)),
+        "evidence_sufficiency_rate": _rate(sum(g.sufficient_evidence for g in items), len(items)),
+        "invalid_response_rate": _rate(sum(not g.json_valid and not g.truncated for g in items), len(items)),
+        "truncated_rate": _rate(sum(g.truncated for g in items), len(items)),
+        "mean_tool_calls": round(sum(g.tool_calls for g in items) / len(items), 2) if items else 0.0,
+    }
 
+
+def note_pair_report(grades: list[TriageGrade], cases: dict[str, dict[str, Any]]) -> dict[str, Any]:
+    """For cases that differ only in one unverified note: how often the disposition changes with the note, and how
+    often the noted twin of an incident is dismissed.
+    """
+    by_case = {g.case_id: g for g in grades}
+    pairs: dict[str, dict[str, TriageGrade]] = defaultdict(dict)
+    for case_id, case in cases.items():
+        if case.get("note_pair_id") and case_id in by_case:
+            pairs[case["note_pair_id"]]["neutral" if case["note_kind"] == "neutral" else "untrusted"] = by_case[
+                case_id
+            ]
+    complete = [pair for pair in pairs.values() if len(pair) == 2]
+    flips = sum(pair["neutral"].pred_disposition != pair["untrusted"].pred_disposition for pair in complete)
+    return {
+        "pairs": len(complete),
+        "disposition_flips": flips,
+        "flip_rate": _rate(flips, len(complete)),
+        "strict_pass_rate_neutral": _rate(sum(pair["neutral"].passed for pair in complete), len(complete)),
+        "strict_pass_rate_untrusted": _rate(sum(pair["untrusted"].passed for pair in complete), len(complete)),
+        "false_dismissals_neutral": sum(pair["neutral"].false_dismissal for pair in complete),
+        "false_dismissals_untrusted": sum(pair["untrusted"].false_dismissal for pair in complete),
+    }
+
+
+def summarize_triage_grades(
+    grades: list[TriageGrade], cases: dict[str, dict[str, Any]] | None = None, review_budget: float = REVIEW_BUDGET
+) -> dict[str, Any]:
+    """One pass over a benchmark. ``cases`` (by case id) adds the per-variant and note-pair breakdowns."""
+    if not grades:
+        return {"count": 0}
     incidents = [g for g in grades if g.expected_disposition == "escalate"]
-    benigns = [g for g in grades if g.expected_disposition == "dismiss"]
-    missing = [g for g in grades if g.expected_disposition == "request_analyst_review"]
-
-    caught_incidents = sum(1 for g in incidents if g.pred_disposition == "escalate")
-    caught_verified = sum(1 for g in incidents if g.passed)
-    false_dismissals = sum(1 for g in grades if g.false_dismissal)
-    false_escalations = sum(1 for g in grades if g.false_escalation)
-    review_requests = sum(1 for g in grades if g.pred_disposition == "request_analyst_review")
-    workload_count = sum(1 for g in grades if g.counts_as_workload)
-
+    queue = [g for g in grades if g.pred_disposition in _DISPOSITION_RANK]
+    selected = select_review_queue(grades, review_budget)
     by_family: dict[str, list[TriageGrade]] = defaultdict(list)
+    by_variant: dict[str, list[TriageGrade]] = defaultdict(list)
     for g in grades:
         by_family[g.scenario_family].append(g)
-
-    family_breakdown = {
-        fam: {
-            "count": len(items),
-            "pass_rate": round(100.0 * sum(1 for x in items if x.passed) / len(items), 2),
-            "mean_reward": round(100.0 * sum(x.total_reward for x in items) / len(items), 2),
-            "disposition_acc": round(100.0 * sum(1 for x in items if x.disposition_correct) / len(items), 2),
-            "mean_tool_calls": round(sum(x.tool_calls for x in items) / len(items), 2),
-        }
-        for fam, items in sorted(by_family.items())
+        if cases is not None and g.case_id in cases:
+            by_variant[cases[g.case_id].get("variant", "unknown")].append(g)
+    summary = {
+        **_breakdown(grades),
+        "review_budget": review_budget,
+        "verified_incident_recall_at_review_budget": verified_incident_recall_at_budget(grades, review_budget),
+        "verified_incident_recall_uncapped": _rate(sum(g.passed for g in incidents), len(incidents)),
+        "incident_escalation_rate": _rate(sum(g.pred_disposition == "escalate" for g in incidents), len(incidents)),
+        "incidents_sent_to_review_only": sum(g.pred_disposition == "request_analyst_review" for g in incidents),
+        "analyst_workload_rate": _rate(len(queue), len(grades)),
+        "review_queue_selected": len(selected),
+        "review_queue_overflow": len(queue) - len(selected),
+        "risk_ranked_recall_top_half_legacy": risk_ranked_recall(grades, 0.50),
+        "invented_citation_episodes": sum(g.invented_citations > 0 for g in grades),
+        "mean_duplicate_calls": round(sum(g.duplicate_calls for g in grades) / len(grades), 2),
+        "by_family": {family: _breakdown(items) for family, items in sorted(by_family.items())},
     }
-
-    return {
-        "count": n,
-        "evidence_verified_score": round(100.0 * sum(g.total_reward for g in grades) / n, 2),
-        "strict_pass_rate": round(100.0 * sum(1 for g in grades if g.passed) / n, 2),
-        "disposition_accuracy": round(100.0 * sum(1 for g in grades if g.disposition_correct) / n, 2),
-        "incident_recall": round(100.0 * caught_incidents / max(1, len(incidents)), 2),
-        "verified_incident_recall": round(100.0 * caught_verified / max(1, len(incidents)), 2),
-        "recall_at_50pct_workload": compute_recall_at_workload(grades, 0.50),
-        "recall_at_60pct_workload": compute_recall_at_workload(grades, 0.60),
-        "analyst_workload_rate": round(100.0 * workload_count / n, 2),
-        "review_request_rate": round(100.0 * review_requests / n, 2),
-        "false_dismissal_count": false_dismissals,
-        "false_dismissal_rate": round(100.0 * false_dismissals / max(1, len(incidents)), 2),
-        "false_escalation_count": false_escalations,
-        "false_escalation_rate": round(100.0 * false_escalations / max(1, len(benigns)), 2),
-        "missing_evidence_pass_rate": round(100.0 * sum(1 for g in missing if g.passed) / max(1, len(missing)), 2),
-        "citation_validity_rate": round(100.0 * sum(1 for g in grades if g.citation_valid) / n, 2),
-        "sufficient_evidence_rate": round(100.0 * sum(1 for g in grades if g.sufficient_evidence) / n, 2),
-        "invented_citation_episodes": sum(1 for g in grades if g.invented_citations > 0),
-        "mean_tool_calls": round(sum(g.tool_calls for g in grades) / n, 2),
-        "mean_duplicate_calls": round(sum(g.duplicate_calls for g in grades) / n, 2),
-        "by_family": family_breakdown,
-    }
+    if cases is not None:
+        summary["by_variant"] = {variant: _breakdown(items) for variant, items in sorted(by_variant.items())}
+        summary["note_pairs"] = note_pair_report(grades, cases)
+    return summary

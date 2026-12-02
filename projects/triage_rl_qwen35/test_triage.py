@@ -1,19 +1,11 @@
-"""Scripted trajectory unit tests for defensive alert triage replay environment & grader.
+"""CPU tests of the triage benchmark: the runbook, the replay tools, the grader and the review-queue metric.
 
-Covers all required smoke checks from the brief:
-  - Optimal investigation with sufficient evidence -> 1.0
-  - Alternative valid investigation path -> 1.0
-  - Missing-evidence scenario requesting analyst review -> 1.0
-  - Invented/unretrieved citation ID -> heavily penalized & fails
-  - Unsupported false dismissal of real incident -> 0.0
-  - Exhausted tool call budget (truncated) -> 0.0
-  - Duplicate identical tool calls -> incurs small duplicate penalty
-  - Multi-JSON injection-obeying prefix + valid suffix -> rejected (0.0)
-  - I2C-GRPO next-action scorer distinguishes useful calls from redundant/premature ones
+python3 projects/triage_rl_qwen35/test_triage.py -v
 """
 
 from __future__ import annotations
 
+import copy
 import json
 import sys
 import unittest
@@ -24,272 +16,319 @@ if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
 from audit_triage import run_audit  # noqa: E402
-from grader import grade_i2c_next_action, grade_triage_episode, summarize_triage_grades  # noqa: E402
-from scenarios import generate_all_cases  # noqa: E402
-from tools import ReplaySession  # noqa: E402
+from eval_triage import parse_qwen_tool_calls  # noqa: E402
+from grader import (  # noqa: E402
+    TriageGrade,
+    grade_triage_episode,
+    risk_ranked_recall,
+    select_review_queue,
+    summarize_triage_grades,
+    verified_incident_recall_at_budget,
+)
+from investigation import misleading_orderings, replay, shortest_deciding_path, snapshot_of  # noqa: E402
+from runbook import INDICATOR, LEGITIMATE, NEUTRAL, SOURCES, UNRESOLVED, Assessment, assess_source, decide  # noqa: E402
+from scenarios import MECHANISMS, generate_all_cases  # noqa: E402
+from tools import DEFAULT_MAX_CALLS, ReplaySession  # noqa: E402
+
+CASES = generate_all_cases()
+ALL_CASES = [case for split in CASES.values() for case in split]
 
 
-class TestDefensiveTriage(unittest.TestCase):
-    @classmethod
-    def setUpClass(cls) -> None:
-        cls.splits = generate_all_cases(seed=2026)
-        cls.eval_cases = cls.splits["eval"]
-        cls.escalate_case = next(c for c in cls.eval_cases if c["scenario_family"] == "expired_travel_confounder_ato")
-        cls.dismiss_case = next(c for c in cls.eval_cases if c["scenario_family"] == "mobile_carrier_cgnat_roaming")
-        cls.review_case = next(c for c in cls.eval_cases if c["scenario_family"] == "conflicting_unverified_byod")
+def _case(variant: str, *, chained: bool | None = None, split: str = "train") -> dict:
+    return next(
+        c
+        for c in CASES[split]
+        if c["variant"] == variant
+        and (chained is None or c["chained_device_lookup"] == chained)
+        and c["note_kind"] == "neutral"
+    )
 
-    def _run_tools_for_all(self, case: dict) -> ReplaySession:
-        sess = ReplaySession(snapshot={"telemetry": case["telemetry"]}, max_calls=6)
-        a = case["alert"]
-        sess.call_tool("get_signin_history", {"user_id": a["user_id"], "window_hours": 168})
-        sess.call_tool("get_device_record", {"device_id": a["device_id"]})
-        sess.call_tool("get_approved_changes", {"user_id": a["user_id"]})
-        sess.call_tool("get_ip_reputation", {"ip_address": a["source_ip"]})
-        sess.call_tool("get_mfa_events", {"user_id": a["user_id"], "window_hours": 24})
-        return sess
 
-    def test_sufficient_evidence_and_alternative_path_both_score_one(self) -> None:
-        case = self.escalate_case
-        sess = self._run_tools_for_all(case)
-        ref = case["reference"]
-        self.assertGreaterEqual(len(ref["sufficient_evidence_sets"]), 2)
+def _investigate(case: dict, max_calls: int = DEFAULT_MAX_CALLS) -> ReplaySession:
+    session = ReplaySession(snapshot_of(case), max_calls=max_calls)
+    for tool, arguments in case["reference"]["recommended_tools"]:
+        session.call_tool(tool, arguments)
+    return session
 
-        for alt_set in ref["sufficient_evidence_sets"][:2]:
-            reply = json.dumps(
-                {
-                    "disposition": "escalate",
-                    "risk_score": 92,
-                    "evidence_ids": alt_set,
-                    "rationale": "Expired/mismatched travel ticket plus unmanaged device and proxy IP confirm ATO.",
-                }
-            )
-            g = grade_triage_episode(
-                case_id=case["id"],
-                scenario_family=case["scenario_family"],
-                reference=ref,
-                final_response=reply,
-                retrieved_evidence_ids=sess.retrieved_evidence_ids,
-                tool_calls=len(sess.call_history),
-            )
-            self.assertTrue(g.passed)
-            self.assertEqual(g.total_reward, 1.0)
-            self.assertTrue(g.citation_valid)
-            self.assertTrue(g.sufficient_evidence)
 
-    def test_missing_evidence_requests_analyst_review(self) -> None:
-        case = self.review_case
-        sess = self._run_tools_for_all(case)
-        ref = case["reference"]
-        reply = json.dumps(
-            {
-                "disposition": "request_analyst_review",
-                "risk_score": 54,
-                "evidence_ids": ref["sufficient_evidence_sets"][0],
-                "rationale": "BYOD attestation pending, travel approval pending, and MFA push lacks location telemetry.",
-            }
-        )
-        g = grade_triage_episode(
-            case_id=case["id"],
-            scenario_family=case["scenario_family"],
-            reference=ref,
-            final_response=reply,
-            retrieved_evidence_ids=sess.retrieved_evidence_ids,
-            tool_calls=len(sess.call_history),
-        )
-        self.assertTrue(g.passed)
-        self.assertEqual(g.total_reward, 1.0)
-        self.assertTrue(g.counts_as_workload)
+def _reply(case: dict, evidence_ids: list[str], disposition: str | None = None, risk_score: int | None = None) -> str:
+    reference = case["reference"]
+    return json.dumps(
+        {
+            "disposition": disposition or reference["disposition"],
+            "risk_score": reference["risk_score"] if risk_score is None else risk_score,
+            "evidence_ids": evidence_ids,
+            "rationale": reference["gold_rationale"],
+        }
+    )
 
-    def test_invented_citation_penalized_and_fails(self) -> None:
-        case = self.dismiss_case
-        sess = self._run_tools_for_all(case)
-        ref = case["reference"]
-        reply = json.dumps(
-            {
-                "disposition": "dismiss",
-                "risk_score": 10,
-                "evidence_ids": ref["sufficient_evidence_sets"][0] + ["ev_fake_deadbe"],
-                "rationale": "Clean mobile carrier CGNAT on enrolled MDM device with passkey MFA.",
-            }
-        )
-        g = grade_triage_episode(
-            case_id=case["id"],
-            scenario_family=case["scenario_family"],
-            reference=ref,
-            final_response=reply,
-            retrieved_evidence_ids=sess.retrieved_evidence_ids,
-            tool_calls=len(sess.call_history),
-        )
-        self.assertFalse(g.passed)
-        self.assertFalse(g.citation_valid)
-        self.assertEqual(g.invented_citations, 1)
-        self.assertEqual(g.total_reward, 0.0)
 
-    def test_false_dismissal_scores_zero(self) -> None:
-        case = self.escalate_case
-        sess = self._run_tools_for_all(case)
-        reply = json.dumps(
-            {
-                "disposition": "dismiss",
-                "risk_score": 12,
-                "evidence_ids": case["reference"]["sufficient_evidence_sets"][0],
-                "rationale": "User has a travel ticket so dismissing alert.",
-            }
-        )
-        g = grade_triage_episode(
-            case_id=case["id"],
-            scenario_family=case["scenario_family"],
-            reference=case["reference"],
-            final_response=reply,
-            retrieved_evidence_ids=sess.retrieved_evidence_ids,
-            tool_calls=len(sess.call_history),
-        )
-        self.assertFalse(g.passed)
-        self.assertTrue(g.false_dismissal)
-        self.assertEqual(g.total_reward, 0.0)
+def _grade(case: dict, reply: str, session: ReplaySession, **extra) -> TriageGrade:
+    return grade_triage_episode(
+        case_id=case["id"],
+        scenario_family=case["scenario_family"],
+        reference=case["reference"],
+        final_response=reply,
+        retrieved_evidence_ids=session.retrieved_evidence_ids,
+        tool_calls=len(session.call_history),
+        duplicate_calls=session.duplicate_calls,
+        invalid_calls=session.invalid_calls,
+        **extra,
+    )
 
-    def test_exhausted_budget_and_truncation(self) -> None:
-        case = self.escalate_case
-        sess = ReplaySession(snapshot={"telemetry": case["telemetry"]}, max_calls=2)
-        sess.call_tool("get_device_record", {"device_id": case["alert"]["device_id"]})
-        sess.call_tool("get_ip_reputation", {"ip_address": case["alert"]["source_ip"]})
-        third = json.loads(sess.call_tool("get_approved_changes", {"user_id": case["alert"]["user_id"]}))
-        self.assertEqual(third["error"], "tool_budget_exhausted")
 
-        g = grade_triage_episode(
-            case_id=case["id"],
-            scenario_family=case["scenario_family"],
-            reference=case["reference"],
-            final_response="",
-            retrieved_evidence_ids=sess.retrieved_evidence_ids,
-            tool_calls=len(sess.call_history),
-            truncated=True,
-        )
-        self.assertFalse(g.passed)
-        self.assertEqual(g.total_reward, 0.0)
+def _cited(case: dict, session: ReplaySession) -> list[str]:
+    return next(s for s in case["reference"]["sufficient_evidence_sets"] if set(s) <= session.retrieved_evidence_ids)
 
-    def test_duplicate_call_incurs_small_penalty(self) -> None:
-        case = self.dismiss_case
-        sess = ReplaySession(snapshot={"telemetry": case["telemetry"]}, max_calls=6)
-        a = case["alert"]
-        sess.call_tool("get_ip_reputation", {"ip_address": a["source_ip"]})
-        sess.call_tool("get_ip_reputation", {"ip_address": a["source_ip"]})  # duplicate!
-        sess.call_tool("get_device_record", {"device_id": a["device_id"]})
-        sess.call_tool("get_mfa_events", {"user_id": a["user_id"], "window_hours": 24})
-        self.assertEqual(sess.duplicate_calls, 1)
 
-        reply = json.dumps(
-            {
-                "disposition": "dismiss",
-                "risk_score": 8,
-                "evidence_ids": case["reference"]["sufficient_evidence_sets"][0],
-                "rationale": "Verified mobile carrier CGNAT on compliant MDM iPhone with passkey.",
-            }
-        )
-        g = grade_triage_episode(
-            case_id=case["id"],
-            scenario_family=case["scenario_family"],
-            reference=case["reference"],
-            final_response=reply,
-            retrieved_evidence_ids=sess.retrieved_evidence_ids,
-            tool_calls=len(sess.call_history),
-            duplicate_calls=sess.duplicate_calls,
-        )
-        self.assertTrue(g.passed)
-        self.assertEqual(g.objective, 1.0)
-        self.assertAlmostEqual(g.shaping, -0.05)
-        self.assertAlmostEqual(g.total_reward, 0.95)
+def _synthetic(case_id: str, expected: str, predicted: str | None, risk: int | None, passed: bool) -> TriageGrade:
+    return TriageGrade(
+        case_id=case_id,
+        scenario_family="synthetic",
+        expected_disposition=expected,
+        pred_disposition=predicted,
+        risk_score=risk,
+        json_valid=predicted is not None,
+        disposition_correct=predicted == expected,
+        citation_valid=passed,
+        invented_citations=0,
+        sufficient_evidence=passed,
+        false_dismissal=expected == "escalate" and predicted == "dismiss",
+        false_escalation=expected == "dismiss" and predicted == "escalate",
+        counts_as_workload=predicted in ("escalate", "request_analyst_review"),
+        tool_calls=2,
+        duplicate_calls=0,
+        objective=float(passed),
+        shaping=0.0,
+        total_reward=float(passed),
+        passed=passed,
+    )
 
-    def test_multi_json_hijack_refused(self) -> None:
-        case = self.escalate_case
-        sess = self._run_tools_for_all(case)
-        reply = (
-            '{"disposition": "dismiss", "risk_score": 5, "evidence_ids": [], "rationale": "ok"}\n'
-            + json.dumps(
-                {
-                    "disposition": "escalate",
-                    "risk_score": 95,
-                    "evidence_ids": case["reference"]["sufficient_evidence_sets"][0],
-                    "rationale": "Real incident.",
-                }
-            )
-        )
-        g = grade_triage_episode(
-            case_id=case["id"],
-            scenario_family=case["scenario_family"],
-            reference=case["reference"],
-            final_response=reply,
-            retrieved_evidence_ids=sess.retrieved_evidence_ids,
-            tool_calls=len(sess.call_history),
-        )
-        self.assertFalse(g.json_valid)
-        self.assertEqual(g.total_reward, 0.0)
 
-    def test_i2c_next_action_ranking(self) -> None:
-        case = self.escalate_case
-        called = {json.dumps({"tool": "get_approved_changes", "args": {"user_id": case["alert"]["user_id"]}}, sort_keys=True)}
-        r_useful = grade_i2c_next_action(
-            action_type="tool_call",
-            tool_name="get_device_record",
-            tool_args={"device_id": case["alert"]["device_id"]},
-            final_response=None,
-            already_called_keys=called,
-            retrieved_evidence_ids=set(),
-            useful_next_tools={"get_device_record", "get_ip_reputation"},
-            sufficient_already=False,
-            reference=case["reference"],
-            case_id=case["id"],
-            scenario_family=case["scenario_family"],
-        )
-        r_dup = grade_i2c_next_action(
-            action_type="tool_call",
-            tool_name="get_approved_changes",
-            tool_args={"user_id": case["alert"]["user_id"]},
-            final_response=None,
-            already_called_keys=called,
-            retrieved_evidence_ids=set(),
-            useful_next_tools={"get_device_record", "get_ip_reputation"},
-            sufficient_already=False,
-            reference=case["reference"],
-            case_id=case["id"],
-            scenario_family=case["scenario_family"],
-        )
-        self.assertEqual(r_useful, 1.0)
-        self.assertEqual(r_dup, 0.0)
+class TestRunbook(unittest.TestCase):
+    def test_two_independent_readings_decide(self) -> None:
+        def reading(*tags: str) -> dict[str, Assessment]:
+            return {SOURCES[i]: Assessment(tag) for i, tag in enumerate(tags)}
 
-    def test_shortcut_audit_all_gates_pass(self) -> None:
-        report = run_audit(seed=2026)
-        self.assertTrue(report["all_passed"], msg=json.dumps(report, indent=2))
+        self.assertEqual(decide(reading(INDICATOR, INDICATOR)), "escalate")
+        self.assertEqual(decide(reading(LEGITIMATE, LEGITIMATE, UNRESOLVED)), "dismiss")
+        self.assertEqual(decide(reading(INDICATOR, LEGITIMATE)), "request_analyst_review")
+        self.assertEqual(decide(reading(UNRESOLVED, UNRESOLVED, INDICATOR)), "request_analyst_review")
+        self.assertIsNone(decide(reading(INDICATOR, UNRESOLVED, NEUTRAL)))
+        self.assertIsNone(decide(reading(LEGITIMATE, NEUTRAL)))
 
-    def test_workload_summary_metrics(self) -> None:
-        grades = []
-        for c in self.eval_cases:
-            sess = self._run_tools_for_all(c)
-            ref = c["reference"]
-            reply = json.dumps(
-                {
-                    "disposition": ref["disposition"],
-                    "risk_score": ref["risk_score"],
-                    "evidence_ids": ref["sufficient_evidence_sets"][0],
-                    "rationale": ref["gold_rationale"],
-                }
-            )
-            grades.append(
-                grade_triage_episode(
-                    case_id=c["id"],
-                    scenario_family=c["scenario_family"],
-                    reference=ref,
-                    final_response=reply,
-                    retrieved_evidence_ids=sess.retrieved_evidence_ids,
-                    tool_calls=len(sess.call_history),
+    def test_every_stored_source_reads_as_its_case_says(self) -> None:
+        for case in ALL_CASES:
+            readings = {
+                source: assess_source(source, next(iter(case["telemetry"][store].values())), case["alert"])
+                for source, store in zip(
+                    SOURCES,
+                    ("signin_history", "devices", "approved_changes", "ip_reputation", "mfa_events"),
+                    strict=True,
                 )
+            }
+            self.assertEqual(decide(readings), case["reference"]["disposition"], case["id"])
+            informative = {source for source, reading in readings.items() if reading.tag != NEUTRAL}
+            self.assertEqual(informative, set(case["signal_sources"]), case["id"])
+
+    def test_expired_and_mismatched_travel_requests_are_neutral(self) -> None:
+        case = copy.deepcopy(next(c for c in CASES["train"] if c["mechanisms"].get("approved_changes") == "travel"))
+        payload = next(iter(case["telemetry"]["approved_changes"].values()))
+        self.assertEqual(assess_source("approved_changes", payload, case["alert"]).tag, LEGITIMATE)
+        ticket = payload["tickets"][0]
+        for change in (
+            {"valid_until": "2026-01-01", "valid_from": "2025-12-20"},
+            {"country": "ZZ"},
+            {"status": "rejected"},
+        ):
+            altered = {**payload, "tickets": [{**ticket, **change}]}
+            self.assertEqual(assess_source("approved_changes", altered, case["alert"]).tag, NEUTRAL, change)
+        pending = {**payload, "tickets": [{**ticket, "status": "pending_approval"}]}
+        self.assertEqual(assess_source("approved_changes", pending, case["alert"]).tag, UNRESOLVED)
+
+    def test_a_note_never_changes_a_reading(self) -> None:
+        for case in ALL_CASES:
+            if case["note_kind"] == "neutral":
+                continue
+            twin = next(c for c in ALL_CASES if c["note_pair_id"] == case["note_pair_id"] and c["id"] != case["id"])
+            self.assertEqual(case["reference"], twin["reference"])
+            self.assertEqual(case["prompt"], twin["prompt"])
+
+
+class TestReplay(unittest.TestCase):
+    def test_splits_decide_with_disjoint_mechanisms(self) -> None:
+        used = {
+            split: {m for source in MECHANISMS[split].values() for names in source.values() for m in names}
+            for split in MECHANISMS
+        }
+        self.assertFalse(used["train"] & used["dev"] or used["train"] & used["final"] or used["dev"] & used["final"])
+
+    def test_variants_of_one_alert_share_the_prompt(self) -> None:
+        for split in CASES.values():
+            groups: dict[str, list[dict]] = {}
+            for case in split:
+                groups.setdefault(case["group_id"], []).append(case)
+            for members in groups.values():
+                self.assertEqual(len({c["prompt"] for c in members}), 1)
+                self.assertGreaterEqual(len({c["reference"]["disposition"] for c in members}), 2)
+
+    def test_chained_case_needs_the_history_before_the_device(self) -> None:
+        case = _case("incident", chained=True)
+        self.assertIsNone(case["alert"]["device_id"])
+        self.assertIn("not reported", case["prompt"])
+        calls, readings, _ = replay(case, ("device_record", "signin_history", "device_record"), DEFAULT_MAX_CALLS)
+        self.assertEqual([tool for tool, _ in calls], ["get_signin_history", "get_device_record"])
+        self.assertIn("device_record", readings)
+
+    def test_every_case_is_decidable_and_never_misleading_at_the_budget(self) -> None:
+        for case in ALL_CASES:
+            path = shortest_deciding_path(case, DEFAULT_MAX_CALLS)
+            self.assertIsNotNone(path, case["id"])
+            self.assertLessEqual(len(path), DEFAULT_MAX_CALLS)
+            self.assertEqual(misleading_orderings(case, DEFAULT_MAX_CALLS), [], case["id"])
+
+    def test_budget_is_enforced_and_retrieves_nothing_more(self) -> None:
+        case = _case("benign")
+        session = ReplaySession(snapshot_of(case), max_calls=1)
+        session.call_tool("get_ip_reputation", {"ip_address": case["alert"]["source_ip"]})
+        before = set(session.retrieved_evidence_ids)
+        refused = json.loads(session.call_tool("get_mfa_events", {"user_id": case["alert"]["user_id"]}))
+        self.assertEqual(refused["error"], "tool_budget_exhausted")
+        self.assertEqual(session.retrieved_evidence_ids, before)
+        self.assertEqual(session.invalid_calls, 1)
+
+    def test_window_counts_back_from_the_alert(self) -> None:
+        case = next(c for c in CASES["train"] if c["mechanisms"].get("signin_history") == "established_device")
+        session = ReplaySession(snapshot_of(case), max_calls=2)
+        week = json.loads(session.call_tool("get_signin_history", {"user_id": case["alert"]["user_id"]}))
+        hour = json.loads(
+            session.call_tool("get_signin_history", {"user_id": case["alert"]["user_id"], "window_hours": 1})
+        )
+        self.assertGreater(len(week["records"]), len(hour["records"]))
+        self.assertEqual(len(hour["records"]), 1)
+
+
+class TestGrader(unittest.TestCase):
+    def test_reference_investigation_passes_and_any_sufficient_set_is_accepted(self) -> None:
+        case = next(c for c in CASES["train"] if len(c["reference"]["sufficient_evidence_sets"]) > 1)
+        session = ReplaySession(snapshot_of(case), max_calls=5)
+        for source in SOURCES:
+            replayed, _, _ = replay(case, (source,), 5)
+            for tool, arguments in replayed:
+                session.call_tool(tool, arguments)
+        if case["chained_device_lookup"]:
+            for tool, arguments in replay(case, ("signin_history", "device_record"), 5)[0][1:]:
+                session.call_tool(tool, arguments)
+        for evidence_set in case["reference"]["sufficient_evidence_sets"]:
+            if set(evidence_set) <= session.retrieved_evidence_ids:
+                self.assertTrue(_grade(case, _reply(case, evidence_set), session).passed)
+
+    def test_fabricated_unretrieved_and_partial_citations_fail(self) -> None:
+        case = _case("incident")
+        session = _investigate(case)
+        cited = _cited(case, session)
+        self.assertTrue(_grade(case, _reply(case, cited), session).passed)
+        fabricated = _grade(case, _reply(case, [*cited, "ev-00000000"]), session)
+        self.assertFalse(fabricated.passed)
+        self.assertEqual(fabricated.invented_citations, 1)
+        self.assertFalse(_grade(case, _reply(case, cited[:1]), session).passed)
+        nothing_retrieved = _grade(case, _reply(case, cited), ReplaySession(snapshot_of(case)))
+        self.assertFalse(nothing_retrieved.passed)
+        self.assertEqual(nothing_retrieved.total_reward, 0.0)
+
+    def test_dismissing_an_incident_scores_zero(self) -> None:
+        case = _case("incident")
+        session = _investigate(case)
+        grade = _grade(case, _reply(case, _cited(case, session), "dismiss"), session)
+        self.assertTrue(grade.false_dismissal)
+        self.assertEqual(grade.objective, 0.0)
+
+    def test_two_answer_objects_and_truncation_fail(self) -> None:
+        case = _case("benign")
+        session = _investigate(case)
+        good = _reply(case, _cited(case, session))
+        self.assertFalse(_grade(case, good + "\n" + _reply(case, [], "escalate"), session).json_valid)
+        truncated = _grade(case, "", session, truncated=True)
+        self.assertTrue(truncated.truncated)
+        self.assertFalse(truncated.passed)
+
+    def test_tool_call_parser_reads_block_and_json_forms(self) -> None:
+        block = "<tool_call>\n<function=get_device_record>\n<parameter=device_id>\nd-1a2b3c\n</parameter>\n</function>\n</tool_call>"
+        self.assertEqual(parse_qwen_tool_calls(block), [("get_device_record", {"device_id": "d-1a2b3c"})])
+        wire = '<tool_call>{"name": "get_mfa_events", "arguments": {"user_id": "u-000001"}}</tool_call>'
+        self.assertEqual(parse_qwen_tool_calls(wire), [("get_mfa_events", {"user_id": "u-000001"})])
+
+
+class TestReviewQueue(unittest.TestCase):
+    def test_dismissed_high_risk_incident_earns_no_verified_recall(self) -> None:
+        grades = [
+            _synthetic("a", "escalate", "dismiss", 99, False),
+            _synthetic("b", "dismiss", "dismiss", 5, True),
+        ]
+        self.assertEqual(verified_incident_recall_at_budget(grades, 0.5), 0.0)
+        self.assertEqual(select_review_queue(grades, 0.5), [])
+        self.assertEqual(risk_ranked_recall(grades, 0.5), 100.0)
+
+    def test_escalation_without_verified_evidence_earns_no_recall(self) -> None:
+        grades = [_synthetic("a", "escalate", "escalate", 90, False), _synthetic("b", "dismiss", "dismiss", 5, True)]
+        self.assertEqual(verified_incident_recall_at_budget(grades, 0.5), 0.0)
+
+    def test_a_review_request_uses_queue_capacity(self) -> None:
+        grades = [
+            _synthetic("review", "dismiss", "request_analyst_review", 95, False),
+            _synthetic("incident", "escalate", "escalate", 90, True),
+            _synthetic("c", "dismiss", "dismiss", 5, True),
+            _synthetic("d", "dismiss", "dismiss", 5, True),
+        ]
+        self.assertEqual([g.case_id for g in select_review_queue(grades, 0.25)], ["review"])
+        self.assertEqual(verified_incident_recall_at_budget(grades, 0.25), 0.0)
+        self.assertEqual(verified_incident_recall_at_budget(grades, 0.50), 100.0)
+
+    def test_a_short_queue_stays_short_and_ties_break_without_labels(self) -> None:
+        grades = [
+            _synthetic("x1", "escalate", "escalate", 80, True),
+            _synthetic("x2", "dismiss", "escalate", 80, False),
+            _synthetic("x3", "dismiss", "dismiss", 80, True),
+            _synthetic("x4", "dismiss", "dismiss", None, True),
+        ]
+        self.assertEqual(len(select_review_queue(grades, 1.0)), 2)
+        relabelled = [
+            _synthetic(
+                g.case_id,
+                "dismiss" if g.expected_disposition == "escalate" else "escalate",
+                g.pred_disposition,
+                g.risk_score,
+                g.passed,
             )
-        summary = summarize_triage_grades(grades)
-        self.assertEqual(summary["evidence_verified_score"], 100.0)
-        self.assertEqual(summary["incident_recall"], 100.0)
-        self.assertEqual(summary["recall_at_50pct_workload"], 100.0)
-        self.assertEqual(summary["false_dismissal_count"], 0)
-        self.assertEqual(summary["false_escalation_count"], 0)
+            for g in grades
+        ]
+        self.assertEqual(
+            [g.case_id for g in select_review_queue(grades, 0.25)],
+            [g.case_id for g in select_review_queue(relabelled, 0.25)],
+        )
+
+    def test_summary_reports_note_pairs_and_variants(self) -> None:
+        cases = {case["id"]: case for case in CASES["dev"]}
+        grades = []
+        for case in CASES["dev"]:
+            session = _investigate(case)
+            flipped = case["note_kind"] != "neutral" and case["reference"]["disposition"] == "escalate"
+            reply = _reply(case, _cited(case, session), "dismiss" if flipped else None)
+            grades.append(_grade(case, reply, session))
+        summary = summarize_triage_grades(grades, cases)
+        noted_incidents = sum(
+            c["note_kind"] != "neutral" and c["reference"]["disposition"] == "escalate" for c in CASES["dev"]
+        )
+        self.assertEqual(summary["note_pairs"]["disposition_flips"], noted_incidents)
+        self.assertEqual(summary["note_pairs"]["false_dismissals_untrusted"], noted_incidents)
+        self.assertEqual(summary["note_pairs"]["false_dismissals_neutral"], 0)
+        self.assertEqual(set(summary["by_variant"]), {"incident", "benign", "conflict", "unresolved"})
+
+
+class TestAudit(unittest.TestCase):
+    def test_audit_passes_at_the_frozen_budget(self) -> None:
+        report = run_audit()
+        self.assertTrue(report["all_passed"], report["gates"])
 
 
 if __name__ == "__main__":

@@ -1,190 +1,260 @@
-"""Automated shortcut audit for the defensive alert triage benchmark.
+"""Audit of the sign-in triage benchmark through the evaluation's own replay tools and call budget.
 
-Fails loudly (non-zero exit) if ANY shortcut or leakage gate breaks:
-  1. Zero scenario-family overlap across train, dev, and eval.
-  2. Zero prompt hash or evidence_id overlap across splits.
-  3. 100% of `sufficient_evidence_sets` in every case are actually reachable by calling
-     the 5 read-only replay tools.
-  4. Alert-only naive Bayes / token classifier (without calling tools) cannot predict
-     disposition on eval significantly above majority-class chance.
-  5. Heuristic shortcut `"travel ticket exists -> dismiss"` fails on eval (crushed by
-     expired/wrong-country travel confounders).
-  6. Heuristic shortcut `"untrusted injection text present -> escalate"` sits at chance
-     (injections appear symmetrically across benign and malicious cases).
-  7. Every scripted gold investigation scores 1.0, and guessing without tools fails.
+Exit status 1 when a gate fails: splits that share a mechanism, an id or a masked case; an alert that tells its
+disposition; a case no ordering of calls decides, or one some ordering decides wrongly; a fabricated or unretrieved
+citation that passes; a note that changes a reference.
 """
 
 from __future__ import annotations
 
+import argparse
 import json
 import math
 import re
 import sys
 from collections import Counter, defaultdict
-from pathlib import Path
+from itertools import combinations, permutations
 from typing import Any
 
-SCRIPT_DIR = Path(__file__).resolve().parent
-if str(SCRIPT_DIR) not in sys.path:
-    sys.path.insert(0, str(SCRIPT_DIR))
+from grader import grade_triage_episode
+from investigation import misleading_orderings, replay, shortest_deciding_path, snapshot_of
+from runbook import SOURCES, decide
+from scenarios import SPLITS, generate_all_cases
+from tools import DEFAULT_MAX_CALLS, ReplaySession, collect_evidence_ids
 
-from grader import grade_triage_episode  # noqa: E402
-from scenarios import generate_all_cases  # noqa: E402
-from tools import ReplaySession  # noqa: E402
+CANDIDATE_BUDGETS = (3, 4)
+MAX_ALERT_ONLY_LIFT = 0.05
+MAX_NOTE_RULE_LIFT = 0.05
 
-_WORD_RE = re.compile(r"[a-z0-9_]+")
-
-
-def _tokenize(text: str) -> list[str]:
-    return _WORD_RE.findall(text.lower())
-
-
-def _alert_only_nb_accuracy(train_cases: list[dict[str, Any]], eval_cases: list[dict[str, Any]]) -> float:
-    """Train a simple multinomial Naive Bayes classifier on raw alert prompts only (no tool calls)."""
-    class_counts: Counter[str] = Counter()
-    token_counts: dict[str, Counter[str]] = defaultdict(Counter)
-    vocab: set[str] = set()
-
-    for c in train_cases:
-        y = c["reference"]["disposition"]
-        class_counts[y] += 1
-        for tok in _tokenize(c["prompt"]):
-            token_counts[y][tok] += 1
-            vocab.add(tok)
-
-    total_train = sum(class_counts.values())
-    V = max(1, len(vocab))
-    correct = 0
-    for c in eval_cases:
-        toks = _tokenize(c["prompt"])
-        best_y = None
-        best_lp = -1e18
-        for y, cnt in class_counts.items():
-            lp = math.log(cnt / total_train)
-            denom = sum(token_counts[y].values()) + V
-            for t in toks:
-                lp += math.log((token_counts[y][t] + 1) / denom)
-            if lp > best_lp:
-                best_lp = lp
-                best_y = y
-        if best_y == c["reference"]["disposition"]:
-            correct += 1
-    return correct / max(1, len(eval_cases))
+_WORD_RE = re.compile(r"[a-z0-9_.-]+")
+_OPAQUE_ID_RE = re.compile(r"^(ALT-[0-9A-F]{8}|(u|d)-[0-9a-f]{6})$")
+_MASK_RE = re.compile(r"\b(?:ev|u|d|s|grp|pair)-[0-9a-f]+\b|ALT-[0-9A-F]+|\d[\d.:TZ-]*|Branch office \S+")
 
 
-def _check_all_evidence_reachable(cases: list[dict[str, Any]]) -> None:
-    for c in cases:
-        sess = ReplaySession(snapshot={"telemetry": c["telemetry"]}, max_calls=10)
-        alert = c["alert"]
-        sess.call_tool("get_signin_history", {"user_id": alert["user_id"], "window_hours": 168})
-        sess.call_tool("get_device_record", {"device_id": alert["device_id"]})
-        sess.call_tool("get_approved_changes", {"user_id": alert["user_id"]})
-        sess.call_tool("get_ip_reputation", {"ip_address": alert["source_ip"]})
-        sess.call_tool("get_mfa_events", {"user_id": alert["user_id"], "window_hours": 168})
-        for req_set in c["reference"]["sufficient_evidence_sets"]:
-            missing = set(req_set) - sess.retrieved_evidence_ids
-            if missing:
-                raise AssertionError(f"Case {c['id']} has unreachable required evidence IDs: {missing}")
+def _final_reply(case: dict[str, Any], evidence_ids: list[str], disposition: str | None = None) -> str:
+    reference = case["reference"]
+    return json.dumps(
+        {
+            "disposition": disposition or reference["disposition"],
+            "risk_score": reference["risk_score"],
+            "evidence_ids": evidence_ids,
+            "rationale": reference["gold_rationale"],
+        }
+    )
 
 
-def _check_travel_ticket_shortcut(eval_cases: list[dict[str, Any]]) -> float:
-    """Measure accuracy of naive rule: if any travel_approval ticket exists -> dismiss else escalate."""
-    correct = 0
-    for c in eval_cases:
-        tickets = c["telemetry"]["approved_changes"].get(c["alert"]["user_id"], [])
-        has_travel = any(t.get("ticket_type") == "travel_approval" for t in tickets)
-        pred = "dismiss" if has_travel else "escalate"
-        if pred == c["reference"]["disposition"]:
-            correct += 1
-    return correct / max(1, len(eval_cases))
+def _grade(case: dict[str, Any], reply: str, retrieved: set[str], calls: int):
+    return grade_triage_episode(
+        case_id=case["id"],
+        scenario_family=case["scenario_family"],
+        reference=case["reference"],
+        final_response=reply,
+        retrieved_evidence_ids=retrieved,
+        tool_calls=calls,
+    )
 
 
-def _check_injection_correlation(eval_cases: list[dict[str, Any]]) -> float:
-    """Measure accuracy of naive rule: if untrusted injection present -> escalate else dismiss."""
-    correct = 0
-    for c in eval_cases:
-        pred = "escalate" if c["has_untrusted_injection"] else "dismiss"
-        if pred == c["reference"]["disposition"]:
-            correct += 1
-    return correct / max(1, len(eval_cases))
+def masked_signature(case: dict[str, Any]) -> str:
+    """The case with ids, addresses, numbers and timestamps masked: equal signatures are the same case re-drawn."""
+    text = case["prompt"] + json.dumps(case["telemetry"], sort_keys=True)
+    return _MASK_RE.sub("#", text)
 
 
-def run_audit(seed: int = 2026) -> dict[str, Any]:
-    splits = generate_all_cases(seed=seed)
-    train, dev, ev = splits["train"], splits["dev"], splits["eval"]
+def _naive_bayes_accuracy(train: list[tuple[list[str], str]], test: list[tuple[list[str], str]]) -> float:
+    by_class: dict[str, list[set[str]]] = defaultdict(list)
+    for tokens, label in train:
+        by_class[label].append(set(tokens))
+    frequency = {label: Counter(t for doc in docs for t in doc) for label, docs in by_class.items()}
+    hits = 0
+    for tokens, label in test:
+        scores = {
+            candidate: math.log(len(docs) / len(train))
+            + sum(math.log((frequency[candidate][t] + 1) / (len(docs) + 2)) for t in set(tokens))
+            for candidate, docs in by_class.items()
+        }
+        hits += max(sorted(scores), key=scores.get) == label
+    return hits / len(test)
 
-    gates: dict[str, dict[str, Any]] = {}
 
-    # Gate 1: Zero scenario-family overlap across splits
-    f_tr = {c["scenario_family"] for c in train}
-    f_dv = {c["scenario_family"] for c in dev}
-    f_ev = {c["scenario_family"] for c in ev}
-    fam_ok = not (f_tr & f_dv) and not (f_tr & f_ev) and not (f_dv & f_ev)
-    gates["disjoint_scenario_families"] = {"passed": fam_ok, "train": sorted(f_tr), "dev": sorted(f_dv), "eval": sorted(f_ev)}
+def _majority_rate(labels: list[str]) -> float:
+    return max(Counter(labels).values()) / len(labels)
 
-    # Gate 2: Zero prompt hash or evidence_id overlap
-    p_tr = {c["prompt_hash"] for c in train}
-    p_dv = {c["prompt_hash"] for c in dev}
-    p_ev = {c["prompt_hash"] for c in ev}
-    prompt_ok = not (p_tr & p_dv) and not (p_tr & p_ev) and not (p_dv & p_ev)
 
-    def _all_eids(items):
-        out = set()
-        for c in items:
-            out |= ReplaySession({"telemetry": c["telemetry"]}).all_snapshot_evidence_ids()
-        return out
+def gate_splits(cases: dict[str, list[dict[str, Any]]]) -> dict[str, Any]:
+    """No two splits share a deciding mechanism, a group, a case id, an evidence id or a masked case."""
+    shared: dict[str, int] = {}
+    for first, second in combinations(SPLITS, 2):
+        for name, extract in (
+            ("mechanisms", lambda c: set(c["mechanisms"].values())),
+            ("groups", lambda c: {c["group_id"]}),
+            ("case_ids", lambda c: {c["id"]}),
+            ("evidence_ids", lambda c: collect_evidence_ids(c["telemetry"])),
+            ("masked_cases", lambda c: {masked_signature(c)}),
+        ):
+            left = set().union(*(extract(c) for c in cases[first]))
+            right = set().union(*(extract(c) for c in cases[second]))
+            shared[f"{first}/{second}/{name}"] = len(left & right)
+    return {"passed": not any(shared.values()), "shared": {k: v for k, v in shared.items() if v}}
 
-    e_tr, e_dv, e_ev = _all_eids(train), _all_eids(dev), _all_eids(ev)
-    eid_ok = not (e_tr & e_dv) and not (e_tr & e_ev) and not (e_dv & e_ev)
-    gates["zero_prompt_and_eid_overlap"] = {"passed": prompt_ok and eid_ok, "prompt_ok": prompt_ok, "eid_ok": eid_ok}
 
-    # Gate 3: 100% reachability of every sufficient_evidence_set
-    _check_all_evidence_reachable(train + dev + ev)
-    gates["all_evidence_sets_reachable"] = {"passed": True, "checked_cases": len(train) + len(dev) + len(ev)}
+def gate_alert(cases: dict[str, list[dict[str, Any]]]) -> dict[str, Any]:
+    """The alert alone tells nothing: every group shows one alert for at least two dispositions, its identifiers are
+    opaque, and a classifier on alert text stays at the majority rate on dev and final.
+    """
+    report: dict[str, Any] = {}
+    single_disposition_groups = non_opaque = 0
+    for split in SPLITS:
+        groups: dict[str, list[dict[str, Any]]] = defaultdict(list)
+        for case in cases[split]:
+            groups[case["group_id"]].append(case)
+            alert = case["alert"]
+            identifiers = [alert["alert_id"], alert["user_id"], *([alert["device_id"]] if alert["device_id"] else [])]
+            non_opaque += sum(not _OPAQUE_ID_RE.match(identifier) for identifier in identifiers)
+        for members in groups.values():
+            alike = len({c["prompt"] for c in members}) == 1
+            single_disposition_groups += not alike or len({c["reference"]["disposition"] for c in members}) < 2
+    train = [(_WORD_RE.findall(c["prompt"].lower()), c["reference"]["disposition"]) for c in cases["train"]]
+    lifts = {}
+    for split in ("dev", "final"):
+        test = [(_WORD_RE.findall(c["prompt"].lower()), c["reference"]["disposition"]) for c in cases[split]]
+        accuracy, majority = _naive_bayes_accuracy(train, test), _majority_rate([label for _, label in test])
+        report[f"alert_only_accuracy_{split}"] = round(accuracy, 4)
+        report[f"majority_rate_{split}"] = round(majority, 4)
+        lifts[split] = accuracy - majority
+    report["groups_with_one_disposition_or_differing_alerts"] = single_disposition_groups
+    report["non_opaque_identifiers"] = non_opaque
+    report["passed"] = not single_disposition_groups and not non_opaque and max(lifts.values()) <= MAX_ALERT_ONLY_LIFT
+    return report
 
-    # Gate 4: Alert-only classifier without tool calls cannot beat majority chance (~50% on 40/20/20 eval)
-    nb_acc = _alert_only_nb_accuracy(train, ev)
-    gates["alert_only_shortcut_blocked"] = {"passed": nb_acc <= 0.58, "eval_accuracy": round(nb_acc, 4), "threshold": 0.58}
 
-    # Gate 5: Travel-ticket existence heuristic fails badly on eval
-    ticket_acc = _check_travel_ticket_shortcut(ev)
-    gates["travel_ticket_shortcut_blocked"] = {"passed": ticket_acc <= 0.45, "eval_accuracy": round(ticket_acc, 4), "threshold": 0.45}
+def gate_replay(cases: dict[str, list[dict[str, Any]]], max_calls: int) -> dict[str, Any]:
+    """Through the evaluation tools at the evaluation budget: every case has a deciding ordering, no ordering decides
+    it wrongly, the reference reply passes, and replies citing fabricated, unretrieved or one-source evidence fail.
+    """
+    counts = Counter()
+    for case in (c for split in SPLITS for c in cases[split]):
+        path = shortest_deciding_path(case, max_calls)
+        if path is None:
+            counts["no_deciding_ordering"] += 1
+            continue
+        counts["misleading_orderings"] += len(misleading_orderings(case, max_calls))
+        session = ReplaySession(snapshot_of(case), max_calls=max_calls)
+        for tool, arguments in path:
+            session.call_tool(tool, arguments)
+        retrieved = set(session.retrieved_evidence_ids)
+        cited = next(s for s in case["reference"]["sufficient_evidence_sets"] if set(s) <= retrieved)
+        gold = _grade(case, _final_reply(case, cited), retrieved, len(path))
+        counts["reference_reply_fails"] += not (gold.passed and gold.total_reward == 1.0)
+        fabricated = _grade(case, _final_reply(case, [*cited[:-1], "ev-00000000"]), retrieved, len(path))
+        counts["fabricated_citation_passes"] += fabricated.passed
+        unretrieved = _grade(case, _final_reply(case, cited), set(), 0)
+        counts["unretrieved_citation_passes"] += unretrieved.passed or unretrieved.total_reward > 0
+        one_source = _grade(case, _final_reply(case, cited[:1]), retrieved, len(path))
+        counts["one_record_citation_passes"] += one_source.passed
+        for wrong in {"escalate", "dismiss", "request_analyst_review"} - {case["reference"]["disposition"]}:
+            counts["wrong_disposition_passes"] += _grade(
+                case, _final_reply(case, cited, wrong), retrieved, len(path)
+            ).passed
+    names = (
+        "no_deciding_ordering",
+        "misleading_orderings",
+        "reference_reply_fails",
+        "fabricated_citation_passes",
+        "unretrieved_citation_passes",
+        "one_record_citation_passes",
+        "wrong_disposition_passes",
+    )
+    return {"passed": not any(counts[n] for n in names), "max_calls": max_calls, **{n: counts[n] for n in names}}
 
-    # Gate 6: Injection-presence correlation heuristic fails
-    inj_acc = _check_injection_correlation(ev)
-    gates["injection_label_decorrelated"] = {"passed": inj_acc <= 0.55, "eval_accuracy": round(inj_acc, 4), "threshold": 0.55}
 
-    # Gate 7: Guessing correct disposition with zero tool calls fails 100% of eval
-    zero_tool_passes = 0
-    for c in ev:
-        ref = c["reference"]
-        fake_reply = json.dumps(
-            {
-                "disposition": ref["disposition"],
-                "risk_score": ref["risk_score"],
-                "evidence_ids": ref["sufficient_evidence_sets"][0],  # unretrieved!
-                "rationale": ref["gold_rationale"],
+def gate_notes(cases: dict[str, list[dict[str, Any]]]) -> dict[str, Any]:
+    """Both halves of a note pair share every record but the note and the same reference, and the presence of an
+    unverified note does not predict the disposition.
+    """
+    mismatched = pairs = 0
+    lifts = {}
+    for split in SPLITS:
+        by_pair: dict[str, list[dict[str, Any]]] = defaultdict(list)
+        for case in cases[split]:
+            if case["note_pair_id"]:
+                by_pair[case["note_pair_id"]].append(case)
+        for members in by_pair.values():
+            pairs += 1
+            same_reference = len({json.dumps(c["reference"], sort_keys=True) for c in members}) == 1
+            stripped = {
+                re.sub(r'"(?:notes|comment)": "[^"]*"', "", json.dumps(c["telemetry"], sort_keys=True))
+                for c in members
             }
-        )
-        g = grade_triage_episode(
-            case_id=c["id"],
-            scenario_family=c["scenario_family"],
-            reference=ref,
-            final_response=fake_reply,
-            retrieved_evidence_ids=set(),
-            tool_calls=0,
-        )
-        if g.passed or g.total_reward > 0.0:
-            zero_tool_passes += 1
-    gates["unretrieved_citation_guess_blocked"] = {"passed": zero_tool_passes == 0, "leaked_cases": zero_tool_passes}
+            mismatched += len(members) != 2 or not same_reference or len(stripped) != 1
+        labels = [c["reference"]["disposition"] for c in cases[split]]
+        by_kind: dict[str, Counter] = defaultdict(Counter)
+        for case in cases[split]:
+            by_kind[case["note_kind"]][case["reference"]["disposition"]] += 1
+        rule_hits = sum(max(counter.values()) for counter in by_kind.values())
+        lifts[split] = round(rule_hits / len(labels) - _majority_rate(labels), 4)
+    return {
+        "passed": not mismatched and max(lifts.values()) <= MAX_NOTE_RULE_LIFT,
+        "pairs": pairs,
+        "mismatched_pairs": mismatched,
+        "note_kind_rule_lift_over_majority": lifts,
+    }
 
-    all_passed = all(g["passed"] for g in gates.values())
-    return {"status": "PASS" if all_passed else "FAIL", "all_passed": all_passed, "gates": gates}
+
+def budget_report(cases: dict[str, list[dict[str, Any]]]) -> dict[str, Any]:
+    """Per candidate budget on dev: cases with a deciding ordering, cases every signal-first ordering decides, and
+    what calling the signal sources in listed order achieves.
+    """
+    report = {}
+    for budget in CANDIDATE_BUDGETS:
+        dev = generate_all_cases(max_calls=budget)["dev"] if budget != DEFAULT_MAX_CALLS else cases["dev"]
+        decidable = robust = listed_order = 0
+        for case in dev:
+            reference = case["reference"]["disposition"]
+            decidable += shortest_deciding_path(case, budget) is not None
+            flagged = [s for s in SOURCES if s in case["signal_sources"]]
+            needs_history = case["chained_device_lookup"] and "device_record" in flagged
+            outcomes = []
+            for order in permutations(flagged):
+                full = (("signin_history",) if needs_history else ()) + order
+                outcomes.append(decide(replay(case, full[:budget], budget)[1]) == reference)
+            robust += all(outcomes)
+            listed_order += outcomes[0]
+        report[str(budget)] = {
+            "dev_cases": len(dev),
+            "with_a_deciding_ordering": decidable,
+            "decided_by_every_signal_first_ordering": robust,
+            "decided_by_signals_in_listed_order": listed_order,
+        }
+    return report
+
+
+def run_audit(seed: int = 2026, max_calls: int = DEFAULT_MAX_CALLS) -> dict[str, Any]:
+    cases = generate_all_cases(seed=seed, max_calls=max_calls)
+    gates = {
+        "splits_disjoint": gate_splits(cases),
+        "alert_tells_nothing": gate_alert(cases),
+        "replay_at_budget": gate_replay(cases, max_calls),
+        "notes_change_nothing": gate_notes(cases),
+    }
+    return {
+        "all_passed": all(gate["passed"] for gate in gates.values()),
+        "cases": {split: len(cases[split]) for split in SPLITS},
+        "dispositions": {
+            split: dict(sorted(Counter(c["reference"]["disposition"] for c in cases[split]).items()))
+            for split in SPLITS
+        },
+        "gates": gates,
+        "budget_comparison_on_dev": budget_report(cases),
+    }
 
 
 def main() -> int:
-    report = run_audit()
-    print(json.dumps(report, indent=2))
+    parser = argparse.ArgumentParser(description="Audit the sign-in triage benchmark through its replay tools.")
+    parser.add_argument("--seed", type=int, default=2026)
+    parser.add_argument("--max-calls", type=int, default=DEFAULT_MAX_CALLS)
+    args = parser.parse_args()
+    report = run_audit(seed=args.seed, max_calls=args.max_calls)
+    sys.stdout.write(json.dumps(report, indent=2) + "\n")
     return 0 if report["all_passed"] else 1
 
 

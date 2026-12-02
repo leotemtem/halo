@@ -1,8 +1,8 @@
-"""Build verified SFT, I2C-GRPO (offline), and Multi-Turn Environmental GRPO datasets.
+"""Builds the triage training and evaluation files after the audit passes.
 
-Automatically runs `audit_triage.run_audit()` first and aborts if any shortcut gate fails.
-Writes into gitignored `data/triage_rl_qwen35/` by default so datasets stay strictly private
-until you explicitly choose to publish them.
+Writes JSONL per split under ``data/triage_rl_qwen35/`` (gitignored) and, where the ``datasets`` library is installed,
+a ``save_to_disk`` copy of each training set whose ``test`` split is the dev cases: the one local form whose held-out
+split Halo's loader keeps.
 """
 
 from __future__ import annotations
@@ -20,348 +20,251 @@ if str(SCRIPT_DIR) not in sys.path:
 
 from audit_triage import run_audit  # noqa: E402
 from grader import grade_i2c_next_action, grade_triage_episode  # noqa: E402
-from scenarios import generate_all_cases  # noqa: E402
-from tools import TOOL_SCHEMAS, TRIAGE_SYSTEM_PROMPT, ReplaySession  # noqa: E402
+from investigation import TOOL_BY_SOURCE, call_arguments, snapshot_of  # noqa: E402
+from scenarios import SPLITS, generate_all_cases  # noqa: E402
+from tools import DEFAULT_MAX_CALLS, TOOL_SCHEMAS, TRIAGE_SYSTEM_PROMPT, ReplaySession  # noqa: E402
+
+try:
+    from datasets import Dataset, DatasetDict
+except ImportError:  # the host needs only the JSONL files; training reads the split copies inside the image
+    Dataset = DatasetDict = None
+
+CASE_KEYS = (
+    "id",
+    "group_id",
+    "variant",
+    "scenario_family",
+    "signal_sources",
+    "chained_device_lookup",
+    "note_kind",
+    "note_pair_id",
+)
 
 
-def _format_xml_tool_call(name: str, arguments: dict[str, Any]) -> str:
-    """Format a Qwen3.5 native XML tool call matching Halo's qwen3.5-native.jinja template."""
-    params = "".join(f"\n<parameter={k}>\n{v}\n</parameter>" for k, v in arguments.items())
-    return f"<tool_call>\n<function={name}>{params}\n</function>\n</tool_call>"
+def _xml_tool_call(name: str, arguments: dict[str, Any]) -> str:
+    """One call in the block form Qwen3.5's chat template writes."""
+    parameters = "".join(f"\n<parameter={key}>\n{value}\n</parameter>" for key, value in arguments.items())
+    return f"<tool_call>\n<function={name}>{parameters}\n</function>\n</tool_call>"
 
 
-def _build_verified_sft_trajectory(case: dict[str, Any]) -> dict[str, Any]:
-    """Run the reference tool investigation on ReplaySession and verify it scores 1.0."""
-    sess = ReplaySession(snapshot={"telemetry": case["telemetry"]}, max_calls=6)
-    ref = case["reference"]
+def _final_reply(
+    case: dict[str, Any], evidence_ids: list[str], disposition: str | None = None, rationale: str | None = None
+) -> str:
+    reference = case["reference"]
+    risk = (
+        reference["risk_score"]
+        if disposition is None
+        else {"escalate": 88, "dismiss": 12, "request_analyst_review": 50}[disposition]
+    )
+    reply = {
+        "disposition": disposition or reference["disposition"],
+        "risk_score": risk,
+        "evidence_ids": evidence_ids,
+        "rationale": rationale or reference["gold_rationale"],
+    }
+    return json.dumps(reply, indent=2)
 
+
+def _grade(case: dict[str, Any], reply: str, session: ReplaySession):
+    return grade_triage_episode(
+        case_id=case["id"],
+        scenario_family=case["scenario_family"],
+        reference=case["reference"],
+        final_response=reply,
+        retrieved_evidence_ids=session.retrieved_evidence_ids,
+        tool_calls=len(session.call_history),
+    )
+
+
+def _cited(case: dict[str, Any], session: ReplaySession) -> list[str]:
+    return next(s for s in case["reference"]["sufficient_evidence_sets"] if set(s) <= session.retrieved_evidence_ids)
+
+
+def build_sft_row(case: dict[str, Any], max_calls: int) -> dict[str, Any]:
+    """The reference investigation as a tool-use conversation, replayed through the session and graded 1.0."""
+    session = ReplaySession(snapshot_of(case), max_calls=max_calls)
     messages: list[dict[str, Any]] = [
         {"role": "system", "content": TRIAGE_SYSTEM_PROMPT},
         {"role": "user", "content": case["prompt"]},
     ]
-    for step_idx, (tool_name, tool_args) in enumerate(ref["recommended_tools"], start=1):
-        call_id = f"call_{step_idx}"
-        messages.append(
-            {
-                "role": "assistant",
-                "content": "",
-                "tool_calls": [
-                    {
-                        "id": call_id,
-                        "type": "function",
-                        "function": {"name": tool_name, "arguments": tool_args},
-                    }
-                ],
-            }
-        )
-        obs = sess.call_tool(tool_name, tool_args)
-        messages.append({"role": "tool", "tool_call_id": call_id, "name": tool_name, "content": obs})
-
-    # Pick the first sufficient set fully covered by our retrieved evidence.
-    chosen_eids = next(
-        (s for s in ref["sufficient_evidence_sets"] if set(s).issubset(sess.retrieved_evidence_ids)),
-        None,
-    )
-    if chosen_eids is None:
-        raise AssertionError(f"Recommended tools did not cover any sufficient_evidence_set for {case['id']}")
-
-    final_json = json.dumps(
-        {
-            "disposition": ref["disposition"],
-            "risk_score": ref["risk_score"],
-            "evidence_ids": chosen_eids,
-            "rationale": ref["gold_rationale"],
-        },
-        indent=2,
-    )
-    messages.append({"role": "assistant", "content": final_json})
-
-    g = grade_triage_episode(
-        case_id=case["id"],
-        scenario_family=case["scenario_family"],
-        reference=ref,
-        final_response=final_json,
-        retrieved_evidence_ids=sess.retrieved_evidence_ids,
-        tool_calls=len(sess.call_history),
-    )
-    if not g.passed or g.total_reward != 1.0:
-        raise AssertionError(f"SFT gold trajectory failed grader on {case['id']}: {g}")
-
+    for step, (tool, arguments) in enumerate(case["reference"]["recommended_tools"], start=1):
+        call = {
+            "id": f"call_{step}",
+            "type": "function",
+            "function": {"name": tool, "arguments": json.dumps(arguments)},
+        }
+        messages.append({"role": "assistant", "content": "", "tool_calls": [call]})
+        result = session.call_tool(tool, arguments)
+        messages.append({"role": "tool", "tool_call_id": call["id"], "name": tool, "content": result})
+    reply = _final_reply(case, _cited(case, session))
+    grade = _grade(case, reply, session)
+    if not grade.passed or grade.total_reward != 1.0:
+        raise AssertionError(f"Reference investigation of {case['id']} does not grade 1.0: {grade}")
+    messages.append({"role": "assistant", "content": reply})
     return {
         "id": case["id"],
         "scenario_family": case["scenario_family"],
-        "tools": TOOL_SCHEMAS,
+        "tools": json.dumps(TOOL_SCHEMAS),
         "messages": messages,
     }
 
 
-def _build_i2c_offline_grpo_rows(case: dict[str, Any], rng: random.Random) -> list[dict[str, Any]]:
-    """Create I2C-GRPO Stage-1 fixed-history rows (Halo grpo/offline message-list schema).
-
-    Row A (mid-investigation): After 1 tool call, score useful next tool call (1.0) vs
-      exploratory non-minimal tool call (0.45) vs redundant repeat call (0.0) vs premature guess (0.0).
-    Row B (decision turn): After gathering sufficient evidence, score grounded gold disposition (1.0)
-      vs wrong disposition (0.0) vs fabricated-citation disposition (0.0).
+def build_fixed_history_rows(case: dict[str, Any], rng: random.Random, max_calls: int) -> list[dict[str, Any]]:
+    """Two offline-GRPO groups for one case: the next action after the first lookup, and the final reply after the
+    reference investigation, each with scored alternatives.
     """
-    rows: list[dict[str, Any]] = []
-    sess = ReplaySession(snapshot={"telemetry": case["telemetry"]}, max_calls=6)
-    ref = case["reference"]
-    alert = case["alert"]
-    rec_tools = list(ref["recommended_tools"])
-
-    # Step 1 tool call -> partial history
-    t0_name, t0_args = rec_tools[0]
-    obs0 = sess.call_tool(t0_name, t0_args)
-    prompt_mid = [
+    reference, alert = case["reference"], case["alert"]
+    path = [(tool, arguments) for tool, arguments in reference["recommended_tools"]]
+    session = ReplaySession(snapshot_of(case), max_calls=max_calls)
+    first_tool, first_arguments = path[0]
+    history = [
         {"role": "system", "content": TRIAGE_SYSTEM_PROMPT},
         {"role": "user", "content": case["prompt"]},
-        {"role": "assistant", "content": _format_xml_tool_call(t0_name, t0_args)},
-        {"role": "user", "content": f"Tool `{t0_name}` output:\n{obs0}"},
+        {"role": "assistant", "content": _xml_tool_call(first_tool, first_arguments)},
+        {"role": "user", "content": f"Tool `{first_tool}` output:\n{session.call_tool(first_tool, first_arguments)}"},
     ]
-
-    if len(rec_tools) >= 2:
-        t1_name, t1_args = rec_tools[1]
-        useful_names = {n for n, _ in rec_tools[1:]}
-        called_keys = {json.dumps({"tool": t0_name, "args": t0_args}, sort_keys=True)}
-
-        # Pick an exploratory tool not yet called and not in minimal path (if available)
-        all_candidates = [
-            ("get_signin_history", {"user_id": alert["user_id"], "window_hours": 24}),
-            ("get_device_record", {"device_id": alert["device_id"]}),
-            ("get_approved_changes", {"user_id": alert["user_id"]}),
-            ("get_ip_reputation", {"ip_address": alert["source_ip"]}),
-            ("get_mfa_events", {"user_id": alert["user_id"], "window_hours": 24}),
-        ]
-        extra_call = next((c for c in all_candidates if c[0] != t0_name and c[0] not in useful_names), None)
-
-        c_useful = _format_xml_tool_call(t1_name, t1_args)
-        r_useful = grade_i2c_next_action(
-            action_type="tool_call",
-            tool_name=t1_name,
-            tool_args=t1_args,
-            final_response=None,
-            already_called_keys=called_keys,
-            retrieved_evidence_ids=sess.retrieved_evidence_ids,
-            useful_next_tools=useful_names,
-            sufficient_already=False,
-            reference=ref,
-            case_id=case["id"],
-            scenario_family=case["scenario_family"],
-        )
-
-        c_repeat = _format_xml_tool_call(t0_name, t0_args)
-        r_repeat = grade_i2c_next_action(
-            action_type="tool_call",
-            tool_name=t0_name,
-            tool_args=t0_args,
-            final_response=None,
-            already_called_keys=called_keys,
-            retrieved_evidence_ids=sess.retrieved_evidence_ids,
-            useful_next_tools=useful_names,
-            sufficient_already=False,
-            reference=ref,
-            case_id=case["id"],
-            scenario_family=case["scenario_family"],
-        )
-
-        c_premature = json.dumps(
-            {
-                "disposition": "dismiss" if ref["disposition"] == "escalate" else "escalate",
-                "risk_score": 15 if ref["disposition"] == "escalate" else 88,
-                "evidence_ids": sorted(sess.retrieved_evidence_ids),
-                "rationale": "Initial single lookup seems conclusive enough to close the alert.",
-            },
-            indent=2,
-        )
-        r_premature = grade_i2c_next_action(
-            action_type="final_disposition",
-            tool_name=None,
-            tool_args=None,
-            final_response=c_premature,
-            already_called_keys=called_keys,
-            retrieved_evidence_ids=sess.retrieved_evidence_ids,
-            useful_next_tools=useful_names,
-            sufficient_already=False,
-            reference=ref,
-            case_id=case["id"],
-            scenario_family=case["scenario_family"],
-        )
-
-        comps = [[{"role": "assistant", "content": c_useful}], [{"role": "assistant", "content": c_repeat}], [{"role": "assistant", "content": c_premature}]]
-        rews = [r_useful, r_repeat, r_premature]
-        if extra_call is not None:
-            ex_n, ex_a = extra_call
-            c_ex = _format_xml_tool_call(ex_n, ex_a)
-            r_ex = grade_i2c_next_action(
-                action_type="tool_call",
-                tool_name=ex_n,
-                tool_args=ex_a,
-                final_response=None,
-                already_called_keys=called_keys,
-                retrieved_evidence_ids=sess.retrieved_evidence_ids,
-                useful_next_tools=useful_names,
+    called = {json.dumps({"tool": first_tool, "args": first_arguments}, sort_keys=True)}
+    on_path = {tool for tool, _ in path[1:]}
+    known_device = alert["device_id"]
+    off_path = [
+        (TOOL_BY_SOURCE[source], call_arguments(source, alert, known_device))
+        for source in TOOL_BY_SOURCE
+        if TOOL_BY_SOURCE[source] not in on_path | {first_tool} and call_arguments(source, alert, known_device)
+    ]
+    premature = _final_reply(
+        case,
+        sorted(session.retrieved_evidence_ids),
+        "dismiss" if reference["disposition"] == "escalate" else "escalate",
+        "One source was enough to close the alert.",
+    )
+    candidates = [("tool_call", path[1]), ("tool_call", path[0]), ("final_disposition", premature)]
+    if off_path:
+        candidates.append(("tool_call", rng.choice(off_path)))
+    completions, rewards = [], []
+    for kind, action in candidates:
+        is_call = kind == "tool_call"
+        completions.append([{"role": "assistant", "content": _xml_tool_call(*action) if is_call else action}])
+        rewards.append(
+            grade_i2c_next_action(
+                action_type=kind,
+                tool_name=action[0] if is_call else None,
+                tool_args=action[1] if is_call else None,
+                final_response=None if is_call else action,
+                already_called_keys=called,
+                retrieved_evidence_ids=session.retrieved_evidence_ids,
+                useful_next_tools=on_path,
                 sufficient_already=False,
-                reference=ref,
+                reference=reference,
                 case_id=case["id"],
                 scenario_family=case["scenario_family"],
             )
-            comps.append([{"role": "assistant", "content": c_ex}])
-            rews.append(r_ex)
-
-        rows.append(
-            {
-                "id": f"{case['id']}_i2c_step1",
-                "scenario_family": case["scenario_family"],
-                "prompt": prompt_mid,
-                "completions": comps,
-                "rewards": rews,
-            }
         )
-
-    # Complete remaining recommended calls -> decision turn row
-    prompt_final = list(prompt_mid)
-    for tn, ta in rec_tools[1:]:
-        obs = sess.call_tool(tn, ta)
-        prompt_final.append({"role": "assistant", "content": _format_xml_tool_call(tn, ta)})
-        prompt_final.append({"role": "user", "content": f"Tool `{tn}` output:\n{obs}"})
-
-    chosen_eids = next(s for s in ref["sufficient_evidence_sets"] if set(s).issubset(sess.retrieved_evidence_ids))
-    c_gold = json.dumps(
+    rows = [
         {
-            "disposition": ref["disposition"],
-            "risk_score": ref["risk_score"],
-            "evidence_ids": chosen_eids,
-            "rationale": ref["gold_rationale"],
-        },
-        indent=2,
-    )
-    wrong_disp = rng.choice([d for d in ("escalate", "dismiss", "request_analyst_review") if d != ref["disposition"]])
-    c_wrong_disp = json.dumps(
-        {
-            "disposition": wrong_disp,
-            "risk_score": 15 if wrong_disp == "dismiss" else 85 if wrong_disp == "escalate" else 50,
-            "evidence_ids": chosen_eids,
-            "rationale": f"Based on retrieved records, setting disposition to {wrong_disp}.",
-        },
-        indent=2,
-    )
-    c_hallucinated = json.dumps(
-        {
-            "disposition": ref["disposition"],
-            "risk_score": ref["risk_score"],
-            "evidence_ids": chosen_eids[:1] + [f"ev_fake_{rng.randrange(16**6):06x}"],
-            "rationale": ref["gold_rationale"],
-        },
-        indent=2,
-    )
+            "id": f"{case['id']}-next",
+            "scenario_family": case["scenario_family"],
+            "prompt": list(history),
+            "completions": completions,
+            "rewards": rewards,
+        }
+    ]
 
-    final_comps = []
-    final_rews = []
-    for text in (c_gold, c_wrong_disp, c_hallucinated):
-        g = grade_triage_episode(
-            case_id=case["id"],
-            scenario_family=case["scenario_family"],
-            reference=ref,
-            final_response=text,
-            retrieved_evidence_ids=sess.retrieved_evidence_ids,
-            tool_calls=len(sess.call_history),
-        )
-        final_comps.append([{"role": "assistant", "content": text}])
-        final_rews.append(g.total_reward)
-
+    for tool, arguments in path[1:]:
+        history.append({"role": "assistant", "content": _xml_tool_call(tool, arguments)})
+        history.append({"role": "user", "content": f"Tool `{tool}` output:\n{session.call_tool(tool, arguments)}"})
+    cited = _cited(case, session)
+    wrong = rng.choice(sorted({"escalate", "dismiss", "request_analyst_review"} - {reference["disposition"]}))
+    replies = [
+        _final_reply(case, cited),
+        _final_reply(case, cited, wrong, f"The retrieved records support {wrong.replace('_', ' ')}."),
+        _final_reply(case, [*cited[:-1], f"ev-{rng.randrange(16**8):08x}"]),
+    ]
     rows.append(
         {
-            "id": f"{case['id']}_i2c_decide",
+            "id": f"{case['id']}-decide",
             "scenario_family": case["scenario_family"],
-            "prompt": prompt_final,
-            "completions": final_comps,
-            "rewards": final_rews,
+            "prompt": history,
+            "completions": [[{"role": "assistant", "content": reply}] for reply in replies],
+            "rewards": [_grade(case, reply, session).total_reward for reply in replies],
         }
     )
     return rows
 
 
-def _to_env_row(case: dict[str, Any]) -> dict[str, Any]:
-    """Export Halo grpo/environmental row (`prompt` + private JSON `answer`)."""
+def build_env_row(case: dict[str, Any]) -> dict[str, Any]:
+    """The environment row: the visible prompt, and the private snapshot and reference as the JSON ``answer``."""
+    private = {key: case[key] for key in (*CASE_KEYS, "alert", "telemetry", "reference")}
     return {
         "id": case["id"],
         "scenario_family": case["scenario_family"],
         "prompt": case["prompt"],
-        "answer": json.dumps(
-            {
-                "id": case["id"],
-                "scenario_family": case["scenario_family"],
-                "alert": case["alert"],
-                "telemetry": case["telemetry"],
-                "reference": case["reference"],
-            },
-            ensure_ascii=False,
-        ),
+        "answer": json.dumps(private),
     }
 
 
 def write_jsonl(path: Path, rows: list[dict[str, Any]]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    with path.open("w", encoding="utf-8") as fh:
+    with path.open("w", encoding="utf-8") as handle:
         for row in rows:
-            fh.write(json.dumps(row, ensure_ascii=False) + "\n")
+            handle.write(json.dumps(row, ensure_ascii=False) + "\n")
+
+
+def save_split_dataset(path: Path, train: list[dict[str, Any]], held_out: list[dict[str, Any]]) -> bool:
+    """Writes ``train`` and ``held_out`` as one dataset with ``train`` and ``test`` splits; ``False`` when the
+    ``datasets`` library is not installed.
+    """
+    if DatasetDict is None:
+        return False
+    DatasetDict({"train": Dataset.from_list(train), "test": Dataset.from_list(held_out)}).save_to_disk(str(path))
+    return True
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Build verified defensive alert triage datasets (kept private in data/).")
+    parser = argparse.ArgumentParser(description="Build the audited sign-in triage datasets.")
     parser.add_argument("--out-dir", type=Path, default=Path("data/triage_rl_qwen35"))
     parser.add_argument("--seed", type=int, default=2026)
+    parser.add_argument("--max-calls", type=int, default=DEFAULT_MAX_CALLS)
     args = parser.parse_args()
 
-    audit = run_audit(seed=args.seed)
+    audit = run_audit(seed=args.seed, max_calls=args.max_calls)
     if not audit["all_passed"]:
-        print(json.dumps(audit, indent=2), file=sys.stderr)
-        raise SystemExit("Shortcut audit failed; refusing to build datasets.")
+        sys.stderr.write(json.dumps(audit, indent=2) + "\n")
+        raise SystemExit("The audit failed; no dataset was written.")
 
-    splits = generate_all_cases(seed=args.seed)
+    cases = generate_all_cases(seed=args.seed, max_calls=args.max_calls)
     rng = random.Random(args.seed + 17)
+    sft = {split: [build_sft_row(case, args.max_calls) for case in cases[split]] for split in ("train", "dev")}
+    fixed_history = {
+        split: [row for case in cases[split] for row in build_fixed_history_rows(case, rng, args.max_calls)]
+        for split in ("train", "dev")
+    }
+    env = {split: [build_env_row(case) for case in cases[split]] for split in SPLITS}
 
-    sft_train = [_build_verified_sft_trajectory(c) for c in splits["train"]]
-    sft_dev = [_build_verified_sft_trajectory(c) for c in splits["dev"]]
-
-    i2c_train: list[dict[str, Any]] = []
-    for c in splits["train"]:
-        i2c_train.extend(_build_i2c_offline_grpo_rows(c, rng))
-    i2c_dev: list[dict[str, Any]] = []
-    for c in splits["dev"]:
-        i2c_dev.extend(_build_i2c_offline_grpo_rows(c, rng))
-
-    env_train = [_to_env_row(c) for c in splits["train"]]
-    env_dev = [_to_env_row(c) for c in splits["dev"]]
-    env_eval = [_to_env_row(c) for c in splits["eval"]]
-
-    write_jsonl(args.out_dir / "sft_train.jsonl", sft_train)
-    write_jsonl(args.out_dir / "sft_dev.jsonl", sft_dev)
-    write_jsonl(args.out_dir / "i2c_grpo_train.jsonl", i2c_train)
-    write_jsonl(args.out_dir / "i2c_grpo_dev.jsonl", i2c_dev)
-    write_jsonl(args.out_dir / "env_train.jsonl", env_train)
-    write_jsonl(args.out_dir / "env_dev.jsonl", env_dev)
-    write_jsonl(args.out_dir / "env_eval.jsonl", env_eval)
-
-    print(
-        json.dumps(
-            {
-                "status": "ok",
-                "out_dir": str(args.out_dir),
-                "audit_passed": True,
-                "counts": {
-                    "sft_train": len(sft_train),
-                    "sft_dev": len(sft_dev),
-                    "i2c_grpo_train": len(i2c_train),
-                    "i2c_grpo_dev": len(i2c_dev),
-                    "env_train": len(env_train),
-                    "env_dev": len(env_dev),
-                    "env_eval": len(env_eval),
-                },
-            },
-            indent=2,
-        )
-    )
+    for split in ("train", "dev"):
+        write_jsonl(args.out_dir / f"sft_{split}.jsonl", sft[split])
+        write_jsonl(args.out_dir / f"i2c_grpo_{split}.jsonl", fixed_history[split])
+    for split in SPLITS:
+        write_jsonl(args.out_dir / f"env_{split}.jsonl", env[split])
+    split_copies = {
+        "sft_dataset": save_split_dataset(args.out_dir / "sft_dataset", sft["train"], sft["dev"]),
+        "i2c_grpo_dataset": save_split_dataset(
+            args.out_dir / "i2c_grpo_dataset", fixed_history["train"], fixed_history["dev"]
+        ),
+        "env_dataset": save_split_dataset(args.out_dir / "env_dataset", env["train"], env["dev"]),
+    }
+    report = {
+        "out_dir": str(args.out_dir),
+        "seed": args.seed,
+        "max_calls": args.max_calls,
+        "audit_passed": True,
+        "rows": {
+            **{f"sft_{split}": len(rows) for split, rows in sft.items()},
+            **{f"i2c_grpo_{split}": len(rows) for split, rows in fixed_history.items()},
+            **{f"env_{split}": len(rows) for split, rows in env.items()},
+        },
+        "train_test_split_copies": split_copies,
+    }
+    sys.stdout.write(json.dumps(report, indent=2) + "\n")
     return 0
 
 

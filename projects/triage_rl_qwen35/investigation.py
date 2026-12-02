@@ -1,0 +1,85 @@
+"""Replays investigations of one case through the evaluation tools: which calls are possible from what the analyst
+knows, what each ordering retrieves, and the shortest ordering that decides the alert.
+"""
+
+from __future__ import annotations
+
+import json
+from collections.abc import Iterator
+from itertools import permutations
+from typing import Any
+
+from runbook import SOURCES, Assessment, assess_source, decide, find_alert_signin
+from tools import ReplaySession
+
+TOOL_BY_SOURCE = {
+    "signin_history": "get_signin_history",
+    "device_record": "get_device_record",
+    "approved_changes": "get_approved_changes",
+    "ip_reputation": "get_ip_reputation",
+    "mfa_events": "get_mfa_events",
+}
+
+
+def snapshot_of(case: dict[str, Any]) -> dict[str, Any]:
+    return {"alert": case["alert"], "telemetry": case["telemetry"]}
+
+
+def call_arguments(source: str, alert: dict[str, Any], device_id: str | None) -> dict[str, Any] | None:
+    """Arguments for ``source`` from identifiers the analyst holds, or ``None`` while the device id is unknown."""
+    if source == "device_record":
+        return {"device_id": device_id} if device_id else None
+    if source == "ip_reputation":
+        return {"ip_address": alert["source_ip"]}
+    return {"user_id": alert["user_id"]}
+
+
+def replay(
+    case: dict[str, Any], order: tuple[str, ...], max_calls: int
+) -> tuple[list, dict[str, Assessment], set[str]]:
+    """Runs ``order`` through a fresh session. Returns the calls made, each retrieved source's reading and the
+    evidence ids retrieved; a device lookup before the device id is known, and any call past the budget, is skipped.
+    """
+    alert = case["alert"]
+    session = ReplaySession(snapshot_of(case), max_calls=max_calls)
+    device_id = alert["device_id"]
+    calls, assessments = [], {}
+    for source in order:
+        arguments = call_arguments(source, alert, device_id)
+        if arguments is None or len(calls) == max_calls:
+            continue
+        payload = json.loads(session.call_tool(TOOL_BY_SOURCE[source], arguments))
+        calls.append((TOOL_BY_SOURCE[source], arguments))
+        assessments[source] = assess_source(source, payload, alert)
+        if source == "signin_history" and device_id is None:
+            current = find_alert_signin(payload, alert)
+            device_id = current["device_id"] if current else None
+    return calls, assessments, set(session.retrieved_evidence_ids)
+
+
+def orderings(max_calls: int) -> Iterator[tuple[str, ...]]:
+    for length in range(1, max_calls + 1):
+        yield from permutations(SOURCES, length)
+
+
+def shortest_deciding_path(case: dict[str, Any], max_calls: int) -> list[tuple[str, dict[str, Any]]] | None:
+    """The fewest calls whose retrieved records support the reference disposition, signal sources tried first."""
+    reference = case["reference"]["disposition"]
+    flagged = [s for s in SOURCES if s in case["signal_sources"]]
+    preferred = sorted(orderings(max_calls), key=lambda order: (len(order), [s not in flagged for s in order]))
+    for order in preferred:
+        calls, assessments, _ = replay(case, order, max_calls)
+        if len(calls) == len(order) and decide(assessments) == reference:
+            return calls
+    return None
+
+
+def misleading_orderings(case: dict[str, Any], max_calls: int) -> list[tuple[str, ...]]:
+    """Orderings within the budget whose records support a disposition other than the reference."""
+    reference = case["reference"]["disposition"]
+    wrong = []
+    for order in orderings(max_calls):
+        _, assessments, _ = replay(case, order, max_calls)
+        if decide(assessments) not in (None, reference):
+            wrong.append(order)
+    return wrong
