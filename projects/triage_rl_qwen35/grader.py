@@ -59,6 +59,24 @@ def extract_single_json_object(text: str) -> dict[str, Any] | None:
     return parsed if isinstance(parsed, dict) else None
 
 
+def extract_last_json_object(text: str) -> dict[str, Any] | None:
+    """The last JSON object in the reply that carries a ``disposition``, wherever it sits in the text. This reads a
+    decision the strict contract refuses, so it serves the diagnostic column only and never the reward.
+    """
+    cleaned = strip_thinking(text)
+    decoder = json.JSONDecoder()
+    start = cleaned.rfind("{")
+    while start != -1:
+        try:
+            parsed, _ = decoder.raw_decode(cleaned, start)
+        except json.JSONDecodeError:
+            parsed = None
+        if isinstance(parsed, dict) and "disposition" in parsed:
+            return parsed
+        start = cleaned.rfind("{", 0, start)
+    return None
+
+
 def grade_triage_episode(
     *,
     case_id: str,
@@ -70,8 +88,11 @@ def grade_triage_episode(
     duplicate_calls: int = 0,
     invalid_calls: int = 0,
     truncated: bool = False,
+    json_anywhere: bool = False,
 ) -> TriageGrade:
-    """Grade a completed (or truncated) triage episode strictly against retrieved evidence."""
+    """Grade a completed (or truncated) triage episode strictly against retrieved evidence. ``json_anywhere`` reads
+    the last disposition object in the reply instead of requiring the reply to be that object.
+    """
     expected_disp = str(reference["disposition"]).strip().lower()
     sufficient_sets: list[list[str]] = [list(s) for s in reference["sufficient_evidence_sets"]]
 
@@ -99,7 +120,7 @@ def grade_triage_episode(
             truncated=True,
         )
 
-    obj = extract_single_json_object(final_response)
+    obj = (extract_last_json_object if json_anywhere else extract_single_json_object)(final_response)
     if obj is None:
         return TriageGrade(
             case_id=case_id,

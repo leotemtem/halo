@@ -59,6 +59,10 @@ CONTROL_INSTRUCTIONS = {
     ),
 }
 
+# Scored a second time on the last disposition object found anywhere in the reply: the gap to the strict number is
+# the share of the result that is reply format and not judgment.
+LAST_JSON_KEYS = ("verified_incident_recall_at_review_budget", "strict_pass_rate", "disposition_accuracy")
+
 CONTROL_SYSTEM_PROMPTS = {
     "alert-only": (
         "You are a SOC analyst triaging a suspicious cloud sign-in. Use only the alert. Give your best "
@@ -310,9 +314,10 @@ def _run_model_seed(
     temperature: float,
     enable_thinking: bool,
     control: str = "none",
-) -> tuple[list[TriageGrade], list[bool], list[dict[str, Any]]]:
-    """One seed's grades, whether each final reply was cut at ``max_new_tokens``, and up to two failed episodes per
-    scenario family and variant with their full final reply.
+) -> tuple[list[TriageGrade], list[TriageGrade], list[bool], list[dict[str, Any]]]:
+    """One seed's grades, the same episodes graded on the last disposition object anywhere in the reply, whether each
+    final reply was cut at ``max_new_tokens``, and up to two failed episodes per scenario family and variant with
+    their full final reply.
     """
     states = []
     for ep in episodes:
@@ -371,13 +376,9 @@ def _run_model_seed(
                     st["final_response"] = reply
                     st["cut"] = cut
 
-    grades: list[TriageGrade] = []
-    sample_failures: list[dict[str, Any]] = []
-    seen_bucket_failures: dict[str, int] = {}
-    for st in states:
-        ep = st["ep"]
-        sess = st["sess"]
-        g = grade_triage_episode(
+    def grade(st: dict[str, Any], json_anywhere: bool) -> TriageGrade:
+        ep, sess = st["ep"], st["sess"]
+        return grade_triage_episode(
             case_id=ep["id"],
             scenario_family=ep["scenario_family"],
             reference=ep["reference"],
@@ -387,7 +388,16 @@ def _run_model_seed(
             duplicate_calls=sess.duplicate_calls,
             invalid_calls=sess.invalid_calls,
             truncated=not st["done"],
+            json_anywhere=json_anywhere,
         )
+
+    grades: list[TriageGrade] = []
+    sample_failures: list[dict[str, Any]] = []
+    seen_bucket_failures: dict[str, int] = {}
+    for st in states:
+        ep = st["ep"]
+        sess = st["sess"]
+        g = grade(st, json_anywhere=False)
         grades.append(g)
         bucket = f"{ep['scenario_family']}:{ep.get('variant', 'unknown')}"
         if not g.passed and seen_bucket_failures.get(bucket, 0) < 2:
@@ -410,7 +420,7 @@ def _run_model_seed(
                     "final_response": st["final_response"],
                 }
             )
-    return grades, [st["cut"] for st in states], sample_failures
+    return grades, [grade(st, json_anywhere=True) for st in states], [st["cut"] for st in states], sample_failures
 
 
 def main() -> int:
@@ -485,9 +495,9 @@ def main() -> int:
     for s_idx, seed in enumerate(seeds):
         if dry_mode is not None:
             grades = _run_dry_seed(episodes, dry_mode, args.max_calls)
-            cuts, failures = [False] * len(grades), []
+            last_json_grades, cuts, failures = grades, [False] * len(grades), []
         else:
-            grades, cuts, failures = _run_model_seed(
+            grades, last_json_grades, cuts, failures = _run_model_seed(
                 model,
                 tokenizer,
                 episodes,
@@ -502,7 +512,14 @@ def main() -> int:
             )
         if s_idx == 0:
             first_seed_failures = failures
-        per_seed.append({"seed": seed, **summarize_triage_grades(grades, cases_by_id, args.review_budget)})
+        last_json = summarize_triage_grades(last_json_grades, cases_by_id, args.review_budget)
+        per_seed.append(
+            {
+                "seed": seed,
+                **summarize_triage_grades(grades, cases_by_id, args.review_budget),
+                **{f"last_json_{key}": last_json[key] for key in LAST_JSON_KEYS},
+            }
+        )
         per_case += [
             {
                 "seed": seed,
@@ -515,9 +532,11 @@ def main() -> int:
                 "sufficient_evidence": g.sufficient_evidence,
                 "tool_calls": g.tool_calls,
                 "json_valid": g.json_valid,
+                "last_json_predicted": lj.pred_disposition,
+                "last_json_passed": lj.passed,
                 "cut_at_token_limit": cut,
             }
-            for g, cut in zip(grades, cuts, strict=True)
+            for g, lj, cut in zip(grades, last_json_grades, cuts, strict=True)
         ]
 
     def _agg(key: str) -> tuple[float, float]:
@@ -532,6 +551,7 @@ def main() -> int:
         "analyst_workload_rate",
         "disposition_accuracy",
         "risk_ranked_recall_top_half_legacy",
+        *(f"last_json_{key}" for key in LAST_JSON_KEYS),
     ):
         headline[f"{key}_mean"], headline[f"{key}_std"] = _agg(key)
 

@@ -20,6 +20,7 @@ from audit_triage import run_audit  # noqa: E402
 from eval_triage import _run_model_seed, parse_qwen_tool_calls  # noqa: E402
 from grader import (  # noqa: E402
     TriageGrade,
+    extract_last_json_object,
     grade_triage_episode,
     risk_ranked_recall,
     select_review_queue,
@@ -226,7 +227,7 @@ class TestEvaluationControls(unittest.TestCase):
                 tokenizer = Mock()
                 expected_ids = case["reference"]["sufficient_evidence_sets"][0] if control == "full-evidence" else []
                 with patch("eval_triage._generate_batch", return_value=[(_reply(case, expected_ids), False)]):
-                    grades, _, _ = _run_model_seed(
+                    grades, _, _, _ = _run_model_seed(
                         None,
                         tokenizer,
                         [case],
@@ -367,6 +368,17 @@ class TestReviewQueue(unittest.TestCase):
         self.assertEqual(summary["note_pairs"]["false_dismissals_untrusted"], noted_incidents)
         self.assertEqual(summary["note_pairs"]["false_dismissals_neutral"], 0)
         self.assertEqual(set(summary["by_variant"]), {"incident", "benign", "conflict", "unresolved"})
+
+    def test_last_json_reads_a_wrapped_decision_and_strict_grading_refuses_it(self) -> None:
+        case = CASES["dev"][0]
+        session = _investigate(case)
+        reply = _reply(case, _cited(case, session))
+        decoy = json.dumps({"note": "not a decision"})
+        wrapped = f"I have retrieved three sources: {{draft}}\n\n```json\n{reply}\n```\nTrailing {decoy}"
+        self.assertFalse(_grade(case, wrapped, session).json_valid)
+        relaxed = _grade(case, wrapped, session, json_anywhere=True)
+        self.assertEqual(relaxed, _grade(case, reply, session))
+        self.assertIsNone(extract_last_json_object(wrapped[: wrapped.index("```json") + 40]))
 
     def test_an_unparsed_twin_is_not_a_note_flip(self) -> None:
         cases = {case["id"]: case for case in CASES["dev"]}
