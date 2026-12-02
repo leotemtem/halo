@@ -30,7 +30,7 @@ python3 "$project/build_triage_data.py" --out-dir data/triage_rl_qwen35
 exec torchrun --nproc_per_node=1 "$project/train_env_grpo.py" \
     "$project/configs/env-grpo-qwen3.5-9b-triage.yaml" \
     --model_name_or_path="$inputs/model" --rollout_server_url="$rollout_url" \
-    --rollout_connection_timeout=480 --max_steps="$steps" --warmup_steps=0 \
+    --rollout_connection_timeout=480 --rollout_actor_budget=4 --max_steps="$steps" --warmup_steps=0 \
     --save_steps="$steps" --output_dir="$output" --seed="$seed" --report_to=none
 """
 
