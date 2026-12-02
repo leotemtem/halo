@@ -420,7 +420,18 @@ def _run_model_seed(
                     "final_response": st["final_response"],
                 }
             )
-    return grades, [grade(st, json_anywhere=True) for st in states], [st["cut"] for st in states], sample_failures
+    traces = [
+        {
+            "cut_at_token_limit": st["cut"],
+            # Retrieval apart from citation: the session holds a deciding set, whether or not the reply cites it.
+            "retrieved_sufficient": any(
+                set(ids) <= st["sess"].retrieved_evidence_ids
+                for ids in st["ep"]["reference"]["sufficient_evidence_sets"]
+            ),
+        }
+        for st in states
+    ]
+    return grades, [grade(st, json_anywhere=True) for st in states], traces, sample_failures
 
 
 def main() -> int:
@@ -495,9 +506,10 @@ def main() -> int:
     for s_idx, seed in enumerate(seeds):
         if dry_mode is not None:
             grades = _run_dry_seed(episodes, dry_mode, args.max_calls)
-            last_json_grades, cuts, failures = grades, [False] * len(grades), []
+            last_json_grades, failures = grades, []
+            traces = [{"cut_at_token_limit": False, "retrieved_sufficient": None} for _ in grades]
         else:
-            grades, last_json_grades, cuts, failures = _run_model_seed(
+            grades, last_json_grades, traces, failures = _run_model_seed(
                 model,
                 tokenizer,
                 episodes,
@@ -534,9 +546,9 @@ def main() -> int:
                 "json_valid": g.json_valid,
                 "last_json_predicted": lj.pred_disposition,
                 "last_json_passed": lj.passed,
-                "cut_at_token_limit": cut,
+                **trace,
             }
-            for g, lj, cut in zip(grades, last_json_grades, cuts, strict=True)
+            for g, lj, trace in zip(grades, last_json_grades, traces, strict=True)
         ]
 
     def _agg(key: str) -> tuple[float, float]:
@@ -575,6 +587,11 @@ def main() -> int:
         **headline,
         "invalid_response_rate": round(100 * sum(not c["json_valid"] for c in per_case) / len(per_case), 2),
         "cut_at_token_limit_rate": round(100 * sum(c["cut_at_token_limit"] for c in per_case) / len(per_case), 2),
+        "retrieved_sufficient_rate": (
+            None
+            if dry_mode is not None
+            else round(100 * sum(c["retrieved_sufficient"] for c in per_case) / len(per_case), 2)
+        ),
         "per_seed": per_seed,
         "per_case": per_case,
         "sample_failures_seed0": first_seed_failures,

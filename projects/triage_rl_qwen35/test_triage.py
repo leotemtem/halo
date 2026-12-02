@@ -227,7 +227,7 @@ class TestEvaluationControls(unittest.TestCase):
                 tokenizer = Mock()
                 expected_ids = case["reference"]["sufficient_evidence_sets"][0] if control == "full-evidence" else []
                 with patch("eval_triage._generate_batch", return_value=[(_reply(case, expected_ids), False)]):
-                    grades, _, _, _ = _run_model_seed(
+                    grades, _, traces, _ = _run_model_seed(
                         None,
                         tokenizer,
                         [case],
@@ -249,6 +249,7 @@ class TestEvaluationControls(unittest.TestCase):
                 has_tool_history = any(message["role"] == "tool" for message in messages)
                 self.assertEqual(has_tool_history, control == "full-evidence")
                 self.assertEqual(grades[0].passed, control == "full-evidence")
+                self.assertEqual(traces[0]["retrieved_sufficient"], control == "full-evidence")
                 if control == "alert-only":
                     self.assertIn("empty evidence_ids list", messages[0]["content"])
 
