@@ -68,6 +68,7 @@ class TestAlertTriageEnvironment(unittest.TestCase):
         self.assertTrue(final.done)
         self.assertTrue(trajectory.info["triage_grade"].passed)
         self.assertEqual(self.environment.rollout_metrics(trajectory)["outcome/strict_pass"], 1.0)
+        self.assertEqual(self.environment.rollout_metrics(trajectory)["outcome/retrieved_sufficient"], 1.0)
 
     def test_two_concurrent_episodes_read_their_own_snapshots(self) -> None:
         first, second = CASES[0], next(c for c in CASES if c["group_id"] != CASES[0]["group_id"])
@@ -97,6 +98,16 @@ class TestAlertTriageEnvironment(unittest.TestCase):
         final = self.environment.step([episode], [_final_reply(case, cited)], [{}])[0]
         self.assertTrue(final.done)
         self.assertTrue(trajectory.info["triage_grade"].disposition_correct)
+
+    def test_a_deciding_set_retrieved_and_left_uncited_still_counts_as_retrieved(self) -> None:
+        case = next(c for c in CASES if not c["chained_device_lookup"])
+        episode = self._reset(case)
+        for index, (tool, arguments) in enumerate(case["reference"]["recommended_tools"]):
+            self.environment.step([episode], [""], [{"tool_calls": [_tool_call(index, tool, arguments)]}])
+        self.environment.step([episode], [_final_reply(case, [])], [{}])
+        metrics = self.environment.rollout_metrics(self.environment.get_trajectories([episode])[0])
+        self.assertEqual(metrics["outcome/retrieved_sufficient"], 1.0)
+        self.assertEqual(metrics["outcome/sufficient_evidence"], 0.0)
 
 
 if __name__ == "__main__":

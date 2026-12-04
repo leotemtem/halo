@@ -116,8 +116,12 @@ class AlertTriageEnvironment(NativeToolUseEnvironment):
         metrics = super().rollout_metrics(trajectory)
         grade = trajectory.info.get("triage_grade")
         if grade is not None:
+            retrieved = trajectory.info["replay_session"].retrieved_evidence_ids
+            deciding_sets = trajectory.info["triage_case"]["reference"]["sufficient_evidence_sets"]
             metrics.update(
                 {
+                    # Retrieval apart from citation: ``sufficient_evidence`` below is what the reply cited.
+                    "outcome/retrieved_sufficient": float(any(set(ids) <= retrieved for ids in deciding_sets)),
                     "outcome/strict_pass": float(grade.passed),
                     "outcome/disposition_correct": float(grade.disposition_correct),
                     "outcome/citation_valid": float(grade.citation_valid),
