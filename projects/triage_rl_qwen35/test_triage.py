@@ -11,6 +11,7 @@ import json
 import random
 import sys
 import unittest
+from itertools import combinations
 from pathlib import Path
 from unittest.mock import Mock, patch
 
@@ -182,7 +183,8 @@ class TestReplay(unittest.TestCase):
             split: {m for source in MECHANISMS[split].values() for names in source.values() for m in names}
             for split in MECHANISMS
         }
-        self.assertFalse(used["train"] & used["dev"] or used["train"] & used["final"] or used["dev"] & used["final"])
+        for first, second in combinations(used, 2):
+            self.assertFalse(used[first] & used[second], (first, second))
 
     def test_variants_of_one_alert_share_the_prompt(self) -> None:
         for split in CASES.values():
@@ -464,6 +466,36 @@ class TestRlTrainPool(unittest.TestCase):
         self.assertTrue(all(case["id"].startswith("rl_train-") for case in self.pool))
         gate = gate_rl_train_pool(CASES, self.pool, DEFAULT_MAX_CALLS)
         self.assertTrue(gate["passed"], gate)
+
+    def test_pool_mechanisms_read_as_built_and_just_short_of_them_read_neutral(self) -> None:
+        def stored(variant: str, source: str, mechanism: str) -> tuple[dict, dict]:
+            case = next(c for c in self.pool if c["variant"] == variant and c["mechanisms"].get(source) == mechanism)
+            store = "devices" if source == "device_record" else source
+            return copy.deepcopy(next(iter(case["telemetry"][store].values()))), case["alert"]
+
+        mfa, alert = stored("incident", "mfa_events", "denial_sequence")
+        self.assertEqual(assess_source("mfa_events", mfa, alert).tag, INDICATOR)
+        denials = [e for e in mfa["events"] if e["type"] == "push_denied"]
+        mfa["events"] = [e for e in mfa["events"] if e not in denials[4:]]
+        self.assertEqual(assess_source("mfa_events", mfa, alert).tag, NEUTRAL)
+
+        changes, alert = stored("benign", "approved_changes", "multi_country_travel")
+        self.assertEqual(assess_source("approved_changes", changes, alert).tag, LEGITIMATE)
+        changes["tickets"][0]["countries"].remove(alert["geo_country"])
+        self.assertEqual(assess_source("approved_changes", changes, alert).tag, NEUTRAL)
+
+        device, alert = stored("benign", "device_record", "assignment_record")
+        self.assertEqual(assess_source("device_record", device, alert).tag, LEGITIMATE)
+        device["assignment"]["user"] = "u-000000"
+        self.assertEqual(assess_source("device_record", device, alert).tag, INDICATOR)
+
+        history, alert = stored("benign", "signin_history", "established_device_among_others")
+        self.assertEqual(assess_source("signin_history", history, alert).tag, LEGITIMATE)
+        current = next(r for r in history["records"] if r["time_utc"] == alert["timestamp_utc"])
+        same_device = [r for r in history["records"] if r["device_id"] == current["device_id"] and r is not current]
+        days = sorted({r["time_utc"][:10] for r in same_device})
+        history["records"] = [r for r in history["records"] if r not in same_device or r["time_utc"][:10] in days[:2]]
+        self.assertEqual(assess_source("signin_history", history, alert).tag, NEUTRAL)
 
     def test_gate_refuses_a_pool_holding_a_held_out_or_a_train_case(self) -> None:
         for split in ("dev", "final", "train"):

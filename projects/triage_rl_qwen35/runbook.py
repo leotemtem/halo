@@ -25,6 +25,7 @@ SPRAY_DISTINCT_USERS = 10
 FAILURE_BURST_COUNT = 10
 PUSH_DENIAL_COUNT = 5
 ESTABLISHED_PRIOR_DAYS = 3
+UNSYNCED_INVENTORY = ("pending", "delayed")
 RUNBOOK_TEXT = (
     "Runbook. Read each source you retrieve as one of four things:\n"
     "- Compromise indicator: the account is active from two countries on different devices within 30 minutes; a "
@@ -121,10 +122,15 @@ def _assess_device_record(payload: dict[str, Any], alert: dict[str, Any]) -> Ass
     if payload.get("status") == "not_found":
         return Assessment(NEUTRAL)
     ids = (payload["evidence_id"],)
-    pending = payload.get("inventory_sync") == "pending" or payload.get("enrollment") == "pending_attestation"
+    pending = payload.get("inventory_sync") in UNSYNCED_INVENTORY or payload.get("enrollment") == "pending_attestation"
     if pending or payload.get("compliance_evaluation") == "in_progress":
         return Assessment(UNRESOLVED, ids, f"the inventory record for {payload['device_id']} is pending")
-    holder = payload.get("assigned_user") or payload.get("checked_out_to") or payload.get("primary_user")
+    holder = (
+        payload.get("assigned_user")
+        or payload.get("checked_out_to")
+        or payload.get("primary_user")
+        or (payload.get("assignment") or {}).get("user")
+    )
     gone = payload.get("state") in ("reported_lost", "retired")
     if gone and parse_utc(payload["state_changed_utc"]) < parse_utc(alert["timestamp_utc"]):
         reason = f"device {payload['device_id']} was {payload['state'].replace('_', ' ')} before the sign-in"
@@ -142,7 +148,7 @@ def _ticket_covers(ticket: dict[str, Any], alert: dict[str, Any]) -> bool:
     if not ticket["valid_from"] <= day <= ticket["valid_until"]:
         return False
     if ticket["type"] == "travel":
-        return ticket["country"] == alert["geo_country"]
+        return alert["geo_country"] in (ticket.get("countries") or [ticket["country"]])
     return ticket["type"] == "it_change" and ticket["application"] == alert["target_app"]
 
 
@@ -194,6 +200,18 @@ def _assess_mfa_events(payload: dict[str, Any], alert: dict[str, Any]) -> Assess
     final = next((e for e in events if e.get("time_utc") == alert["timestamp_utc"]), None)
     if final is not None and final.get("verification_detail") == "provider_sync_pending":
         return Assessment(UNRESOLVED, (final["evidence_id"],), "the MFA provider has not delivered the event's detail")
+    denials = sorted(
+        (
+            e
+            for e in events
+            if e["type"] == "push_denied" and timedelta(0) <= now - parse_utc(e["time_utc"]) <= timedelta(minutes=30)
+        ),
+        key=lambda e: e["time_utc"],
+        reverse=True,
+    )
+    if len(denials) >= PUSH_DENIAL_COUNT and final is not None:
+        cited = (*(e["evidence_id"] for e in denials[:PUSH_DENIAL_COUNT]), final["evidence_id"])
+        return Assessment(INDICATOR, cited, f"{len(denials)} push denials precede the approved push")
     for event in events:
         age = now - parse_utc(event.get("time_utc") or event["last_time_utc"])
         registered_here = event["type"] == "method_registered" and event["ip_address"] == alert["source_ip"]

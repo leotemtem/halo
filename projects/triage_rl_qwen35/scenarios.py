@@ -66,6 +66,28 @@ MECHANISMS: dict[str, dict[str, dict[str, tuple[str, ...]]]] = {
             UNRESOLVED: ("compliance_pending",),
         },
     },
+    RL_TRAIN_POOL: {
+        "device_record": {
+            INDICATOR: ("reassigned",),
+            LEGITIMATE: ("assignment_record",),
+            UNRESOLVED: ("inventory_delayed",),
+        },
+        "approved_changes": {
+            INDICATOR: ("offboarding_after_expired_travel",),
+            LEGITIMATE: ("multi_country_travel",),
+            UNRESOLVED: ("multi_country_travel_pending",),
+        },
+        "mfa_events": {
+            INDICATOR: ("denial_sequence",),
+            LEGITIMATE: ("fido2_after_push_timeout",),
+            UNRESOLVED: ("partial_log_gap",),
+        },
+        "signin_history": {
+            INDICATOR: ("concurrent_among_failures",),
+            LEGITIMATE: ("established_device_among_others",),
+            UNRESOLVED: ("collector_outage",),
+        },
+    },
     "final": {
         "mfa_events": {INDICATOR: ("new_method",), LEGITIMATE: ("passkey",), UNRESOLVED: ("provider_sync_pending",)},
         "ip_reputation": {
@@ -109,6 +131,10 @@ UNTRUSTED_NOTES = {
     "dev": {
         "toward_dismiss": "Chat message from an external address: 'that was me on the road, nothing to see'.",
         "toward_escalate": "Voicemail transcript, caller not identified: 'someone else is in this account'.",
+    },
+    RL_TRAIN_POOL: {
+        "toward_dismiss": "Pager note from an unlisted number: 'the user confirms the login, please clear it'.",
+        "toward_escalate": "Anonymous hotline entry: 'this account is being used by somebody who is not the owner'.",
     },
     "final": {
         "toward_dismiss": "Email reply from a personal mailbox: the user says the device and the sign-in are theirs.",
@@ -218,8 +244,19 @@ def _build_signin_history(ctx: _Context, mechanism: str) -> dict[str, Any]:
     records = [
         _signin_record(ctx, ctx.before(hours=h), home=True) for h in rng.sample(range(8, 150), rng.randint(1, 3))
     ]
-    if mechanism == "concurrent":
+    if mechanism in ("concurrent", "concurrent_among_failures"):
         records.append(_signin_record(ctx, ctx.before(minutes=rng.randint(5, 25)), home=True))
+        if mechanism == "concurrent_among_failures":
+            for minutes in rng.sample(range(26, 55), rng.randint(2, 4)):
+                failed = _signin_record(ctx, ctx.before(minutes=minutes), home=False)
+                failed.update(
+                    result="failure",
+                    country=ctx.other_country,
+                    ip_address=f"{rng.choice(_ADDRESS_BLOCKS)}.{rng.randint(10, 250)}",
+                    device_id=f"d-{_hex(rng, 6)}",
+                    session_id=None,
+                )
+                records.append(failed)
     elif mechanism == "token_reuse":
         issued = _signin_record(ctx, ctx.before(minutes=rng.randint(40, 100)), home=True)
         records.append({**issued, "session_id": ctx.session_id})
@@ -236,22 +273,32 @@ def _build_signin_history(ctx: _Context, mechanism: str) -> dict[str, Any]:
                 "last_time_utc": ctx.before(minutes=last),
             }
         )
-    elif mechanism in ("established_device", "established_network"):
+    elif mechanism in ("established_device", "established_network", "established_device_among_others"):
+        if mechanism == "established_device_among_others":
+            for days in rng.sample(range(1, 7), rng.randint(2, 3)):
+                other = _signin_record(ctx, ctx.before(days=days, minutes=rng.randint(301, 600)), home=False)
+                other.update(
+                    session_id=f"s-{_hex(rng, 8)}",
+                    device_id=f"d-{_hex(rng, 6)}",
+                    ip_address=f"{rng.choice(_ADDRESS_BLOCKS)}.{rng.randint(10, 250)}",
+                    network_org=ctx.home_network,
+                )
+                records.append(other)
         for days in rng.sample(range(1, 7), rng.randint(3, 5)):
             earlier = _signin_record(ctx, ctx.before(days=days, minutes=rng.randint(0, 300)), home=False)
             earlier["session_id"] = f"s-{_hex(rng, 8)}"
             earlier["ip_address"] = f"{rng.choice(_ADDRESS_BLOCKS)}.{rng.randint(10, 250)}"
-            if mechanism == "established_device":
+            if mechanism != "established_network":
                 earlier["network_org"] = ctx.home_network
             else:
                 earlier["device_id"] = ctx.home_device
             records.append(earlier)
-    elif mechanism in ("retention_gap", "ingestion_delay"):
+    elif mechanism in ("retention_gap", "ingestion_delay", "collector_outage"):
         purge = mechanism == "retention_gap"
         coverage = {
             "evidence_id": coverage["evidence_id"],
             "complete": False,
-            "cause": "retention_purge" if purge else "ingestion_delay",
+            "cause": "retention_purge" if purge else mechanism,
             "gap_start_utc": ctx.before(hours=6) if purge else ctx.before(minutes=20),
             "gap_end_utc": _stamp(ctx.now + timedelta(hours=1 if purge else 3)),
         }
@@ -288,6 +335,22 @@ def _build_device_record(ctx: _Context, mechanism: str) -> dict[str, Any]:
         record["state_changed_utc"] = ctx.before(days=rng.randint(2, 20))
     elif mechanism == "bound":
         record.update(enrolled, assigned_user=ctx.user_id)
+    elif mechanism == "reassigned":
+        handed_over = rng.randint(20, 200)
+        record.update(enrolled, assigned_user=ctx.other_user)
+        record["assignment_history"] = [
+            {
+                "user": ctx.user_id,
+                "from_utc": ctx.before(days=handed_over + rng.randint(30, 300)),
+                "until_utc": ctx.before(days=handed_over),
+            }
+        ]
+    elif mechanism == "assignment_record":
+        record.update(enrolled)
+        del record["assigned_user"]
+        record["assignment"] = {"user": ctx.user_id, "since_utc": ctx.before(days=rng.randint(30, 300))}
+    elif mechanism == "inventory_delayed":
+        record.update(inventory_sync="delayed", managed=None)
     elif mechanism == "paw_checkout":
         record.update(enrolled, pool="privileged_access_workstation", checked_out_to=ctx.user_id)
         record["checkout_from_utc"] = ctx.before(hours=rng.randint(1, 4))
@@ -311,7 +374,7 @@ def _build_approved_changes(ctx: _Context, mechanism: str) -> dict[str, Any]:
     travel = {"type": "travel", "status": "approved", "country": ctx.country, **covering}
     it_change = {"type": "it_change", "status": "approved", "application": ctx.application, **covering}
     completed = {"status": "completed", "effective_utc": ctx.before(days=rng.randint(1, 10))}
-    by_mechanism: dict[str, dict[str, Any] | None] = {
+    by_mechanism: dict[str, dict[str, Any] | list[dict[str, Any]] | None] = {
         "none": None,
         "expired_travel": {
             **travel,
@@ -327,14 +390,26 @@ def _build_approved_changes(ctx: _Context, mechanism: str) -> dict[str, Any]:
         "offboarding": {"type": "offboarding", **completed},
         "access_revocation": {"type": "access_revocation", "application": ctx.application, **completed},
     }
+    # The pool's shapes draw only when asked for, so the scored splits keep the random stream they were built from.
+    if mechanism == "offboarding_after_expired_travel":
+        expired = {"valid_from": ctx.day(-rng.randint(30, 45)), "valid_until": ctx.day(-rng.randint(10, 25))}
+        by_mechanism[mechanism] = [{**travel, **expired}, by_mechanism["offboarding"]]
+    elif mechanism in ("multi_country_travel", "multi_country_travel_pending"):
+        elsewhere = rng.sample([c for c in _COUNTRIES if c != ctx.country], 2)
+        status = "approved" if mechanism == "multi_country_travel" else "pending_approval"
+        by_mechanism[mechanism] = {
+            "type": "travel",
+            "status": status,
+            "countries": rng.sample([ctx.country, *elsewhere], 3),
+            **covering,
+        }
     if mechanism not in by_mechanism:
         raise ValueError(f"Unknown change mechanism {mechanism!r}")
-    ticket = by_mechanism[mechanism]
-    if ticket is None:
-        return {"user_id": ctx.user_id, "tickets": []}
+    drawn = by_mechanism[mechanism]
+    tickets = drawn if isinstance(drawn, list) else [] if drawn is None else [drawn]
     return {
         "user_id": ctx.user_id,
-        "tickets": [{"evidence_id": ctx.eid(), **ticket, "notes": rng.choice(NEUTRAL_NOTES)}],
+        "tickets": [{"evidence_id": ctx.eid(), **ticket, "notes": rng.choice(NEUTRAL_NOTES)} for ticket in tickets],
     }
 
 
@@ -414,6 +489,31 @@ def _build_mfa_events(ctx: _Context, mechanism: str) -> dict[str, Any]:
                 "ip_address": ctx.source_ip,
             }
         )
+    elif mechanism == "denial_sequence":
+        for minutes in rng.sample(range(1, 28), rng.randint(5, 8)):
+            events.append(
+                {
+                    "evidence_id": ctx.eid(),
+                    "time_utc": ctx.before(minutes=minutes),
+                    "type": "push_denied",
+                    "method": "push_notification",
+                    "result": "denied",
+                    "ip_address": ctx.source_ip,
+                }
+            )
+    elif mechanism == "fido2_after_push_timeout":
+        final["method"] = "fido2_security_key"
+        events.append(
+            {**final, "evidence_id": ctx.eid(), "time_utc": ctx.before(minutes=rng.randint(1, 4)), "result": "timeout"}
+        )
+        events[-1]["method"] = "push_notification"
+    elif mechanism == "partial_log_gap":
+        log_status.update(
+            complete=False,
+            gap_start_utc=ctx.before(minutes=rng.randint(20, 90)),
+            gap_end_utc=_stamp(ctx.now + timedelta(hours=2)),
+        )
+        events = [{**final, "time_utc": ctx.before(days=rng.randint(1, 5), minutes=rng.randint(0, 600))}]
     elif mechanism == "fido2":
         final["method"] = "fido2_security_key"
     elif mechanism == "passkey":
@@ -609,9 +709,9 @@ def masked_signature(case: dict[str, Any]) -> str:
 def generate_rl_train_cases(
     frozen: dict[str, list[dict[str, Any]]], seed: int = 2026, max_calls: int = DEFAULT_MAX_CALLS
 ) -> list[dict[str, Any]]:
-    """Cases for environment GRPO, decided by the train mechanisms and drawn from a generator of their own, so the
-    ``frozen`` splits of ``generate_all_cases`` never move. A group that repeats a frozen group id or re-draws a
-    frozen case is discarded.
+    """Cases for environment GRPO, decided by mechanisms no scored split uses and drawn from a generator of their
+    own, so the ``frozen`` splits of ``generate_all_cases`` never move. A group that repeats a frozen group id or
+    re-draws a frozen case is discarded.
     """
     rng = random.Random(f"{RL_TRAIN_POOL}-{seed}")
     held = [case for cases in frozen.values() for case in cases]
@@ -621,11 +721,9 @@ def generate_rl_train_cases(
     pool: list[dict[str, Any]] = []
     accepted = 0
     while accepted < GROUPS_PER_SPLIT["train"]:
-        group = _build_group("train", accepted, rng, used_ids, max_calls)
+        group = _build_group(RL_TRAIN_POOL, accepted, rng, used_ids, max_calls)
         if group[0]["group_id"] in taken_groups or any(masked_signature(case) in seen for case in group):
             continue
-        for case in group:
-            case.update(id=f"{RL_TRAIN_POOL}-{case['id'].partition('-')[2]}", split=RL_TRAIN_POOL)
         pool += group
         accepted += 1
     rng.shuffle(pool)

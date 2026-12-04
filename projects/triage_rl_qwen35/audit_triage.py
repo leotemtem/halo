@@ -2,7 +2,7 @@
 
 Exit status 1 when a gate fails: splits that share a mechanism, an id or a masked case; an alert that tells its
 disposition; a case no ordering of calls decides, or one some ordering decides wrongly; a fabricated or unretrieved
-citation that passes; a note that changes a reference; a GRPO pool that touches a held-out split.
+citation that passes; a note that changes a reference; a GRPO pool that touches a scored split.
 """
 
 from __future__ import annotations
@@ -203,17 +203,14 @@ def gate_notes(cases: dict[str, list[dict[str, Any]]]) -> dict[str, Any]:
 def gate_rl_train_pool(
     cases: dict[str, list[dict[str, Any]]], pool: list[dict[str, Any]], max_calls: int
 ) -> dict[str, Any]:
-    """The GRPO pool shares nothing with dev or final and only its mechanisms with train, every group shows one alert
-    for at least two dispositions, and the pool passes the replay and note gates on its own.
+    """The GRPO pool shares nothing with train, dev or final (no mechanism, group, id or masked case), every group
+    shows one alert for at least two dispositions, and the pool passes the replay and note gates on its own.
     """
     shared = {
-        f"{split}/{name}": count
-        for split in SPLITS
-        for name, count in _shared(pool, cases[split]).items()
-        if count and (split, name) != ("train", "mechanisms")
+        f"{split}/{name}": count for split in SPLITS for name, count in _shared(pool, cases[split]).items() if count
     }
-    train_mechanisms = {m for source in MECHANISMS["train"].values() for names in source.values() for m in names}
-    outside_train = set().union(*(set(c["mechanisms"].values()) for c in pool)) - train_mechanisms
+    own = {m for source in MECHANISMS[RL_TRAIN_POOL].values() for names in source.values() for m in names}
+    outside_pool = set().union(*(set(c["mechanisms"].values()) for c in pool)) - own
     groups: dict[str, list[dict[str, Any]]] = defaultdict(list)
     for case in pool:
         groups[case["group_id"]].append(case)
@@ -223,10 +220,10 @@ def gate_rl_train_pool(
     )
     replayed, notes = gate_replay({RL_TRAIN_POOL: pool}, max_calls), gate_notes({RL_TRAIN_POOL: pool})
     return {
-        "passed": not (shared or outside_train or telling_groups) and replayed["passed"] and notes["passed"],
+        "passed": not (shared or outside_pool or telling_groups) and replayed["passed"] and notes["passed"],
         "cases": len(pool),
         "shared_with_frozen_splits": shared,
-        "mechanisms_outside_train": sorted(outside_train),
+        "mechanisms_outside_the_pool": sorted(outside_pool),
         "groups_with_one_disposition_or_differing_alerts": telling_groups,
         "replay_at_budget": replayed,
         "notes_change_nothing": notes,
