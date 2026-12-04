@@ -461,10 +461,8 @@ def _assign_tags(variant: str, sources: list[str], rng: random.Random) -> dict[s
     return dict(zip(order, tags, strict=True))
 
 
-def _rationale(case: dict[str, Any], max_calls: int) -> str:
-    """What the records of the reference investigation show, then the runbook clause that decides."""
-    source_by_tool = {tool: source for source, tool in TOOL_BY_SOURCE.items()}
-    order = tuple(source_by_tool[tool] for tool, _ in case["reference"]["recommended_tools"])
+def investigation_rationale(case: dict[str, Any], order: tuple[str, ...], max_calls: int) -> str:
+    """What the records retrieved by ``order`` show, then the runbook clause that decides."""
     _, assessments, _ = replay(case, order, max_calls)
     facts = "; ".join(a.reason for a in assessments.values() if a.tag != NEUTRAL)
     return f"{facts[:1].upper()}{facts[1:]}. {DECISION_CLAUSE[case['variant']]}"
@@ -525,7 +523,10 @@ def _build_case(
     if path is None:
         raise AssertionError(f"{case['id']}: no ordering of {max_calls} calls decides it")
     case["reference"]["recommended_tools"] = [[tool, arguments] for tool, arguments in path]
-    case["reference"]["gold_rationale"] = _rationale(case, max_calls)
+    source_by_tool = {tool: source for source, tool in TOOL_BY_SOURCE.items()}
+    case["reference"]["gold_rationale"] = investigation_rationale(
+        case, tuple(source_by_tool[tool] for tool, _ in path), max_calls
+    )
     return case
 
 

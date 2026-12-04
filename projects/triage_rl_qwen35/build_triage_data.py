@@ -20,8 +20,21 @@ if str(SCRIPT_DIR) not in sys.path:
 
 from audit_triage import run_audit  # noqa: E402
 from grader import grade_i2c_next_action, grade_triage_episode  # noqa: E402
-from investigation import TOOL_BY_SOURCE, call_arguments, reference_investigation_messages, snapshot_of  # noqa: E402
-from scenarios import RL_TRAIN_POOL, SPLITS, generate_all_cases, generate_rl_train_cases  # noqa: E402
+from investigation import (  # noqa: E402
+    TOOL_BY_SOURCE,
+    call_arguments,
+    recovery_orderings,
+    reference_investigation_messages,
+    replay,
+    snapshot_of,
+)
+from scenarios import (  # noqa: E402
+    RL_TRAIN_POOL,
+    SPLITS,
+    generate_all_cases,
+    generate_rl_train_cases,
+    investigation_rationale,
+)
 from tools import DEFAULT_MAX_CALLS, TOOL_SCHEMAS, TRIAGE_SYSTEM_PROMPT, ReplaySession  # noqa: E402
 
 try:
@@ -29,6 +42,7 @@ try:
 except ImportError:  # the host needs only the JSONL files; training reads the split copies inside the image
     Dataset = DatasetDict = None
 
+RECOVERY_ROWS_PER_CASE = 2
 CASE_KEYS = (
     "id",
     "group_id",
@@ -95,6 +109,32 @@ def build_sft_row(case: dict[str, Any], max_calls: int) -> dict[str, Any]:
         "tools": json.dumps(TOOL_SCHEMAS),
         "messages": messages,
     }
+
+
+def build_recovery_sft_rows(case: dict[str, Any], rng: random.Random, max_calls: int) -> list[dict[str, Any]]:
+    """Up to ``RECOVERY_ROWS_PER_CASE`` conversations in which a lookup settles nothing and the investigation spends
+    another call before it replies; none for a case every signal-first ordering decides as fast as the reference.
+    """
+    orders = recovery_orderings(case, max_calls)
+    rows = []
+    for number, order in enumerate(rng.sample(orders, min(len(orders), RECOVERY_ROWS_PER_CASE)), start=1):
+        calls, _, _ = replay(case, order, max_calls)
+        session = ReplaySession(snapshot_of(case), max_calls=max_calls)
+        messages = reference_investigation_messages(case, session, serialize_arguments=True, calls=calls)
+        reply = _final_reply(case, _cited(case, session), rationale=investigation_rationale(case, order, max_calls))
+        grade = _grade(case, reply, session)
+        if not grade.passed or grade.total_reward != 1.0:
+            raise AssertionError(f"Recovery investigation {order} of {case['id']} does not grade 1.0: {grade}")
+        messages.append({"role": "assistant", "content": reply})
+        rows.append(
+            {
+                "id": f"{case['id']}-recovery-{number}",
+                "scenario_family": case["scenario_family"],
+                "tools": json.dumps(TOOL_SCHEMAS),
+                "messages": messages,
+            }
+        )
+    return rows
 
 
 def build_fixed_history_rows(case: dict[str, Any], rng: random.Random, max_calls: int) -> list[dict[str, Any]]:
@@ -222,6 +262,8 @@ def main() -> int:
     cases = generate_all_cases(seed=args.seed, max_calls=args.max_calls)
     rng = random.Random(args.seed + 17)
     sft = {split: [build_sft_row(case, args.max_calls) for case in cases[split]] for split in ("train", "dev")}
+    recovery_rng = random.Random(f"recovery-{args.seed}")
+    recovery = [row for case in cases["train"] for row in build_recovery_sft_rows(case, recovery_rng, args.max_calls)]
     fixed_history = {
         split: [row for case in cases[split] for row in build_fixed_history_rows(case, rng, args.max_calls)]
         for split in ("train", "dev")
@@ -232,10 +274,14 @@ def main() -> int:
     for split in ("train", "dev"):
         write_jsonl(args.out_dir / f"sft_{split}.jsonl", sft[split])
         write_jsonl(args.out_dir / f"i2c_grpo_{split}.jsonl", fixed_history[split])
+    write_jsonl(args.out_dir / "sft_recovery_train.jsonl", [*sft["train"], *recovery])
     for split in env:
         write_jsonl(args.out_dir / f"env_{split}.jsonl", env[split])
     split_copies = {
         "sft_dataset": save_split_dataset(args.out_dir / "sft_dataset", sft["train"], sft["dev"]),
+        "sft_recovery_dataset": save_split_dataset(
+            args.out_dir / "sft_recovery_dataset", [*sft["train"], *recovery], sft["dev"]
+        ),
         "i2c_grpo_dataset": save_split_dataset(
             args.out_dir / "i2c_grpo_dataset", fixed_history["train"], fixed_history["dev"]
         ),
@@ -251,6 +297,7 @@ def main() -> int:
         "audit_passed": True,
         "rows": {
             **{f"sft_{split}": len(rows) for split, rows in sft.items()},
+            "sft_recovery_rows_added_to_train": len(recovery),
             **{f"i2c_grpo_{split}": len(rows) for split, rows in fixed_history.items()},
             **{f"env_{split}": len(rows) for split, rows in env.items()},
         },

@@ -26,14 +26,18 @@ def snapshot_of(case: dict[str, Any]) -> dict[str, Any]:
 
 
 def reference_investigation_messages(
-    case: dict[str, Any], session: ReplaySession, *, serialize_arguments: bool = False
+    case: dict[str, Any],
+    session: ReplaySession,
+    *,
+    serialize_arguments: bool = False,
+    calls: list[tuple[str, dict[str, Any]]] | None = None,
 ) -> list[dict[str, Any]]:
-    """Replay the reference investigation and return the conversation before the final reply."""
+    """Replay ``calls`` (default: the reference investigation) and return the conversation before the final reply."""
     messages: list[dict[str, Any]] = [
         {"role": "system", "content": TRIAGE_SYSTEM_PROMPT},
         {"role": "user", "content": case["prompt"]},
     ]
-    for step, (tool, arguments) in enumerate(case["reference"]["recommended_tools"], start=1):
+    for step, (tool, arguments) in enumerate(calls or case["reference"]["recommended_tools"], start=1):
         call_id = f"call_{step}"
         call = {
             "id": call_id,
@@ -105,3 +109,27 @@ def misleading_orderings(case: dict[str, Any], max_calls: int) -> list[tuple[str
         if decide(assessments) not in (None, reference):
             wrong.append(order)
     return wrong
+
+
+def recovery_orderings(case: dict[str, Any], max_calls: int) -> list[tuple[str, ...]]:
+    """Source orderings of an analyst who cannot tell which signal sources will decide: the signal sources in some
+    order (the sign-in history first where the device id comes from it), stopping at the first call that decides.
+    Only orderings longer than the shortest deciding path are returned: each spends a call on a record that
+    settles nothing and goes on to the next source.
+    """
+    reference = case["reference"]["disposition"]
+    flagged = [s for s in SOURCES if s in case["signal_sources"]]
+    lead = ("signin_history",) if case["alert"]["device_id"] is None and "signin_history" not in flagged else ()
+    shortest = len(case["reference"]["recommended_tools"])
+    found = []
+    for tail in permutations(flagged):
+        order = (*lead, *tail)
+        for length in range(1, len(order) + 1):
+            calls, assessments, _ = replay(case, order[:length], max_calls)
+            if len(calls) < length:
+                break
+            if decide(assessments) == reference:
+                if length > shortest and order[:length] not in found:
+                    found.append(order[:length])
+                break
+    return found

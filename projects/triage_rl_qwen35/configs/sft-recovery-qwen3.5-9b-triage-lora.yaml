@@ -1,0 +1,63 @@
+# Stage 1b SFT continuation (all-linear LoRA) from the merged Stage 1 checkpoint: the train reference investigations
+# plus recovery investigations of the same cases, where a lookup settles nothing and a further call is spent.
+# Launch (1 GPU): python3 scripts/training/sft.py \
+#   projects/triage_rl_qwen35/configs/sft-recovery-qwen3.5-9b-triage-lora.yaml --model_name_or_path=<merged Stage 1>
+
+# --- Model ---
+model_name_or_path: checkpoints/sft-qwen3.5-9b-triage-merged
+attn_implementation: flash_attention_2
+# One render for training, evaluation and rollouts: the evaluator and the RL recipe pin this same file.
+chat_template: jinja-templates/qwen3/qwen3.5-native.jinja
+force_chat_template: true
+
+# --- Dataset ---
+# A save_to_disk copy whose test split is the dev cases. Halo keeps a dataset's own test split when test_size is
+# unset; a JSONL file carries only train, and no recipe key names a second file.
+dataset: data/triage_rl_qwen35/sft_recovery_dataset
+conversation_field: messages
+tools_field: tools
+
+# --- LoRA ---
+use_peft: true
+lora_r: 32
+lora_alpha: 64
+lora_target_modules:
+- q_proj
+- k_proj
+- v_proj
+- o_proj
+- gate_proj
+- up_proj
+- down_proj
+
+# --- Training ---
+# 609 rows: the 399 of Stage 1 and 210 recovery rows, at half the Stage 1 learning rate.
+per_device_train_batch_size: 2
+per_device_eval_batch_size: 2
+gradient_accumulation_steps: 4
+num_train_epochs: 2.0
+gradient_checkpointing_kwargs:
+  use_reentrant: false
+learning_rate: 5.0e-05
+weight_decay: 0.01
+lr_scheduler_type: cosine
+warmup_steps: 7
+
+# --- Sequence Length & Packing ---
+max_length: 4096
+packing: true
+assistant_message_template: "<|im_start|>assistant\n"
+
+# --- Output ---
+output_dir: checkpoints/sft-recovery-qwen3.5-9b-triage-lora
+save_strategy: epoch
+eval_strategy: epoch
+save_total_limit: 2
+save_only_model: true
+
+# --- Logging & Data ---
+logging_steps: 1
+logging_first_step: true
+report_to: none
+remove_unused_columns: false
+dataloader_num_workers: 2

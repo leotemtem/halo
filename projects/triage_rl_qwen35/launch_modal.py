@@ -370,6 +370,43 @@ def train_sft(
     secrets=[modal.Secret.from_name("huggingface-secret")],
     timeout=4 * 3600,
 )
+def train_sft_recovery(
+    seed: int = 42, batch_size: int = EVAL_BATCH_SIZE, seeds: str = "42,43,44", max_new_tokens: int = 0
+) -> dict:
+    """Stage 1b: continues the merged Stage 1 checkpoint of ``seed`` on the reference and recovery investigations,
+    merges the result and scores it on dev with tools and under both controls.
+    """
+    _prep_and_build_private_data()
+    base = f"/mnt/halo/checkpoints/sft-qwen3.5-9b-triage-merged-s{seed}"
+    adapter_out = f"/mnt/halo/checkpoints/sft-recovery-qwen3.5-9b-triage-lora-s{seed}"
+    merged_out = f"/mnt/halo/checkpoints/sft-recovery-qwen3.5-9b-triage-merged-s{seed}"
+    subprocess.run(
+        [
+            "python3",
+            "scripts/training/sft.py",
+            "projects/triage_rl_qwen35/configs/sft-recovery-qwen3.5-9b-triage-lora.yaml",
+            f"--model_name_or_path={base}",
+            f"--output_dir={adapter_out}",
+            f"--seed={seed}",
+            "--report_to=none",
+        ],
+        cwd="/workspace",
+        check=True,
+    )
+    adapter_dir = _saved_adapter_dir(adapter_out)
+    _merge_adapter(adapter_dir, merged_out)
+    _record_lineage(f"sft_recovery_s{seed}", base=base, adapter_dir=adapter_dir, merged_dir=merged_out)
+    volume.commit()
+    return _evaluate_controls(merged_out, f"sft-recovery_s{seed}", batch_size, seeds, False, max_new_tokens)
+
+
+@app.function(
+    image=code_image,
+    gpu=GPU_TYPE,
+    volumes={"/mnt/halo": volume},
+    secrets=[modal.Secret.from_name("huggingface-secret")],
+    timeout=4 * 3600,
+)
 def train_i2c_grpo(sft_seed: int = 42, grpo_seed: int = 42, hub_model_id: str = "") -> dict:
     _prep_and_build_private_data()
     sft_merged = f"/mnt/halo/checkpoints/sft-qwen3.5-9b-triage-merged-s{sft_seed}"

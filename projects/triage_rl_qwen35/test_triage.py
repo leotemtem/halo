@@ -8,6 +8,7 @@ from __future__ import annotations
 import copy
 import hashlib
 import json
+import random
 import sys
 import unittest
 from pathlib import Path
@@ -18,7 +19,7 @@ if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
 from audit_triage import gate_rl_train_pool, run_audit  # noqa: E402
-from build_triage_data import build_sft_row  # noqa: E402
+from build_triage_data import build_recovery_sft_rows, build_sft_row  # noqa: E402
 from eval_triage import _run_model_seed, parse_qwen_tool_calls  # noqa: E402
 from grader import (  # noqa: E402
     TriageGrade,
@@ -30,7 +31,13 @@ from grader import (  # noqa: E402
     summarize_triage_grades,
     verified_incident_recall_at_budget,
 )
-from investigation import misleading_orderings, replay, shortest_deciding_path, snapshot_of  # noqa: E402
+from investigation import (  # noqa: E402
+    misleading_orderings,
+    recovery_orderings,
+    replay,
+    shortest_deciding_path,
+    snapshot_of,
+)
 from runbook import (  # noqa: E402
     INDICATOR,
     LEGITIMATE,
@@ -463,6 +470,34 @@ class TestRlTrainPool(unittest.TestCase):
             gate = gate_rl_train_pool(CASES, [*self.pool, CASES[split][0]], DEFAULT_MAX_CALLS)
             self.assertFalse(gate["passed"], split)
             self.assertIn(f"{split}/case_ids", gate["shared_with_frozen_splits"])
+
+
+class TestRecoveryInvestigations(unittest.TestCase):
+    def test_a_recovery_ordering_reads_a_record_that_settles_nothing_and_still_decides(self) -> None:
+        with_recovery = 0
+        for case in CASES["train"]:
+            shortest = len(case["reference"]["recommended_tools"])
+            for order in recovery_orderings(case, DEFAULT_MAX_CALLS):
+                calls, readings, _ = replay(case, order, DEFAULT_MAX_CALLS)
+                self.assertEqual(len(calls), len(order))
+                self.assertGreater(len(calls), shortest)
+                self.assertEqual(decide(readings), case["reference"]["disposition"])
+                _, before_last, _ = replay(case, order[:-1], DEFAULT_MAX_CALLS)
+                self.assertIsNone(decide(before_last), (case["id"], order))
+            with_recovery += bool(recovery_orderings(case, DEFAULT_MAX_CALLS))
+        self.assertGreater(with_recovery, 50)
+
+    def test_a_case_two_signal_sources_always_decide_has_no_recovery_row(self) -> None:
+        case = next(c for c in CASES["train"] if len(c["signal_sources"]) == 2 and not c["chained_device_lookup"])
+        self.assertEqual(build_recovery_sft_rows(case, random.Random(0), DEFAULT_MAX_CALLS), [])
+
+    def test_a_recovery_row_makes_every_call_of_its_ordering_before_replying(self) -> None:
+        case = next(c for c in CASES["train"] if recovery_orderings(c, DEFAULT_MAX_CALLS))
+        row = build_recovery_sft_rows(case, random.Random(0), DEFAULT_MAX_CALLS)[0]
+        calls = [m["tool_calls"][0]["function"]["name"] for m in row["messages"] if m.get("tool_calls")]
+        self.assertEqual(len(calls), len(case["reference"]["recommended_tools"]) + 1)
+        self.assertEqual(len(set(calls)), len(calls))
+        self.assertEqual(json.loads(row["messages"][-1]["content"])["disposition"], case["reference"]["disposition"])
 
 
 class TestRewardGroups(unittest.TestCase):
