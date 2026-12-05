@@ -13,6 +13,7 @@ import sys
 from datetime import UTC, datetime
 from pathlib import PurePosixPath
 
+from build_triage_data import SANITY_BLOCKS
 from huggingface_hub import HfApi, Volume, get_token
 
 TRAINER_SCRIPT = """
@@ -21,6 +22,7 @@ output=$2
 steps=$3
 seed=$4
 save_steps=$5
+dataset=$6
 export VLLM_GROUP_HOST="${HF_NETWORK_GROUP_PREFIX}trainer"
 rollout_url="http://${HF_NETWORK_GROUP_PREFIX}vllm:8000"
 project=projects/triage_rl_qwen35
@@ -28,6 +30,7 @@ mkdir -p "$project"
 cp -R "$inputs/project/." "$project/"
 cp "$inputs/hopper/"{fla_launch,gated_delta_backward}.py halo/kernels/
 python3 "$project/build_triage_data.py" --out-dir data/triage_rl_qwen35
+sed -i "s#^dataset: .*#dataset: data/triage_rl_qwen35/$dataset#" "$project/configs/env-grpo-qwen3.5-9b-triage.yaml"
 exec torchrun --nproc_per_node=1 "$project/train_env_grpo.py" \
     "$project/configs/env-grpo-qwen3.5-9b-triage.yaml" \
     --model_name_or_path="$inputs/model" --rollout_server_url="$rollout_url" \
@@ -46,7 +49,14 @@ def main() -> int:
     parser.add_argument("--save-steps", type=int, default=20, help="Optimizer steps between checkpoint saves.")
     parser.add_argument("--timeout", default="2h", help="Time limit for each job, for example 30m or 2h.")
     parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument(
+        "--block",
+        choices=sorted(SANITY_BLOCKS),
+        help="Train one step on each alert of this preselected block, in place of the pool.",
+    )
     args = parser.parse_args()
+    if args.block and args.steps != len(SANITY_BLOCKS[args.block]):
+        parser.error(f"--block {args.block} holds {len(SANITY_BLOCKS[args.block])} alerts: pass that many --steps.")
     if args.steps < 2:
         parser.error("--steps must be at least 2 to exercise synchronization after an update.")
     if args.save_steps < 1:
@@ -116,6 +126,7 @@ def main() -> int:
                 str(args.steps),
                 str(args.seed),
                 str(args.save_steps),
+                f"env_rl_train_block_{args.block}_dataset" if args.block else "env_rl_train_dataset",
             ],
             name=f"{args.network_group}-trainer",
             network_aliases=["trainer"],

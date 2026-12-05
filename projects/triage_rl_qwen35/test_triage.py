@@ -20,8 +20,19 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
+import build_triage_data  # noqa: E402
 from audit_triage import gate_rl_train_pool, run_audit  # noqa: E402
-from build_triage_data import build_recovery_sft_rows, build_sft_row  # noqa: E402
+from build_triage_data import (  # noqa: E402
+    RL_TRAIN_ROWS_DIGEST,
+    SANITY_BLOCKS,
+    STAGE_TWO_DRAWS,
+    build_continuation_sft_rows,
+    build_env_row,
+    build_recovery_sft_rows,
+    build_sft_row,
+    rows_digest,
+    verify_pool_dataset,
+)
 from eval_triage import _run_model_seed, parse_qwen_tool_calls  # noqa: E402
 from grader import (  # noqa: E402
     TriageGrade,
@@ -570,6 +581,51 @@ class TestRlTrainPool(unittest.TestCase):
             gate = gate_rl_train_pool(CASES, [*self.pool, CASES[split][0]], DEFAULT_MAX_CALLS)
             self.assertFalse(gate["passed"], split)
             self.assertIn(f"{split}/case_ids", gate["shared_with_frozen_splits"])
+
+
+class TestStageTwoArms(unittest.TestCase):
+    pool = generate_rl_train_cases(CASES)
+    rows = [build_env_row(case) for case in pool]
+
+    def _verify(self, rows: list[dict]) -> dict:
+        saved = {"train": Mock(to_list=Mock(return_value=rows))}
+        with patch.object(build_triage_data, "load_from_disk", return_value=saved):
+            return verify_pool_dataset(Path("unused"))
+
+    def test_the_rows_the_trainer_reads_are_pinned_in_pool_order(self) -> None:
+        self.assertEqual(rows_digest(self.rows), RL_TRAIN_ROWS_DIGEST)
+        self.assertEqual(self._verify(self.rows)["row_ids"], [case["id"] for case in self.pool])
+
+    def test_a_changed_reordered_or_foreign_row_stops_the_trainer(self) -> None:
+        changed = copy.deepcopy(self.rows)
+        changed[3]["prompt"] += " "
+        foreign = [build_env_row(CASES["train"][0])]
+        for rows in (changed, self.rows[::-1], foreign, []):
+            with self.assertRaises(ValueError):
+                self._verify(rows)
+
+    def test_a_block_is_six_benign_pool_alerts_of_six_groups_and_passes_the_trainer_check(self) -> None:
+        by_id = {case["id"]: case for case in self.pool}
+        chosen = [by_id[case_id] for ids in SANITY_BLOCKS.values() for case_id in ids]
+        self.assertEqual(len({case["group_id"] for case in chosen}), 12)
+        self.assertEqual({case["variant"] for case in chosen}, {"benign"})
+        for ids in SANITY_BLOCKS.values():
+            self.assertEqual(sorted(len(by_id[case_id]["signal_sources"]) for case_id in ids), [2, 2, 3, 3, 3, 3])
+            self.assertEqual(self._verify([build_env_row(by_id[case_id]) for case_id in ids])["row_ids"], list(ids))
+
+    def test_the_supervised_arm_holds_one_passing_investigation_per_alert_the_grpo_arm_draws(self) -> None:
+        draws = self.pool[:STAGE_TWO_DRAWS]
+        rows = build_continuation_sft_rows(draws, random.Random("continuation-2026"), DEFAULT_MAX_CALLS)
+        self.assertEqual(
+            rows, build_continuation_sft_rows(draws, random.Random("continuation-2026"), DEFAULT_MAX_CALLS)
+        )
+        self.assertEqual([row["id"].split("-recovery-")[0] for row in rows], [case["id"] for case in draws])
+        recovery = [row for row in rows if "-recovery-" in row["id"]]
+        self.assertTrue(0 < len(recovery) < len(rows))
+        for row in recovery:
+            case = next(c for c in draws if row["id"].startswith(c["id"]))
+            calls = sum(message["role"] == "tool" for message in row["messages"])
+            self.assertGreater(calls, len(case["reference"]["recommended_tools"]))
 
 
 class TestRecoveryInvestigations(unittest.TestCase):

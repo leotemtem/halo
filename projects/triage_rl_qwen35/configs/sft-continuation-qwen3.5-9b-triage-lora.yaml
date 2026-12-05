@@ -1,0 +1,59 @@
+# Stage 2a SFT continuation from the merged Stage 1b checkpoint: the supervised control for environment GRPO. One
+# conversation per optimizer step on the alerts the GRPO recipe draws, with that recipe's adapter, learning rate,
+# schedule, step count and save points, so the two arms differ in the learning signal alone.
+# Launch (1 GPU): python3 scripts/training/sft.py \
+#   projects/triage_rl_qwen35/configs/sft-continuation-qwen3.5-9b-triage-lora.yaml --model_name_or_path=<merged Stage 1b>
+
+# --- Model ---
+model_name_or_path: checkpoints/sft-recovery-qwen3.5-9b-triage-merged
+attn_implementation: flash_attention_2
+chat_template: jinja-templates/qwen3/qwen3.5-native.jinja
+force_chat_template: true
+
+# --- Dataset ---
+# One reference or recovery investigation for each of the pool's first 60 alerts, with dev as its test split.
+dataset: data/triage_rl_qwen35/sft_continuation_dataset
+conversation_field: messages
+tools_field: tools
+
+# --- LoRA ---
+use_peft: true
+lora_r: 16
+lora_alpha: 32
+lora_target_modules:
+- q_proj
+- k_proj
+- v_proj
+- o_proj
+- gate_proj
+- up_proj
+- down_proj
+
+# --- Training ---
+per_device_train_batch_size: 1
+per_device_eval_batch_size: 2
+gradient_accumulation_steps: 1
+max_steps: 60
+gradient_checkpointing_kwargs:
+  use_reentrant: false
+learning_rate: 1.0e-05
+lr_scheduler_type: cosine
+warmup_steps: 0
+
+# --- Sequence Length ---
+max_length: 4096
+assistant_message_template: "<|im_start|>assistant\n"
+
+# --- Output ---
+output_dir: checkpoints/sft-continuation-qwen3.5-9b-triage-lora
+save_strategy: steps
+save_steps: 20
+save_total_limit: 3
+save_only_model: true
+
+# --- Logging & Data ---
+logging_steps: 1
+logging_first_step: true
+report_to: none
+remove_unused_columns: false
+dataloader_num_workers: 2

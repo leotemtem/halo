@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -16,24 +17,33 @@ if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
 import halo_env  # noqa: E402
-from build_triage_data import build_env_row  # noqa: E402
-from scenarios import generate_all_cases  # noqa: E402
+import yaml  # noqa: E402
+from build_triage_data import (  # noqa: E402
+    SANITY_BLOCKS,
+    build_env_row,
+    save_split_dataset,
+    verify_pool_dataset,
+)
+from scenarios import generate_all_cases, generate_rl_train_cases  # noqa: E402
 from tools import DEFAULT_MAX_CALLS  # noqa: E402
 
 from halo.environments.registry import build_environment  # noqa: E402
 
-CASES = generate_all_cases()["dev"]
+FROZEN = generate_all_cases()
+CASES = FROZEN["dev"]
+POOL = generate_rl_train_cases(FROZEN)
+RECIPE = yaml.safe_load((SCRIPT_DIR / "configs" / "env-grpo-qwen3.5-9b-triage.yaml").read_text(encoding="utf-8"))
 
 
 def _tool_call(index: int, tool: str, arguments: dict) -> dict:
     return {"id": f"call_{index}", "type": "function", "function": {"name": tool, "arguments": json.dumps(arguments)}}
 
 
-def _final_reply(case: dict, evidence_ids: list[str]) -> str:
+def _final_reply(case: dict, evidence_ids: list[str], disposition: str | None = None) -> str:
     reference = case["reference"]
     return json.dumps(
         {
-            "disposition": reference["disposition"],
+            "disposition": disposition or reference["disposition"],
             "risk_score": reference["risk_score"],
             "evidence_ids": evidence_ids,
             "rationale": reference["gold_rationale"],
@@ -108,6 +118,43 @@ class TestAlertTriageEnvironment(unittest.TestCase):
         metrics = self.environment.rollout_metrics(self.environment.get_trajectories([episode])[0])
         self.assertEqual(metrics["outcome/retrieved_sufficient"], 1.0)
         self.assertEqual(metrics["outcome/sufficient_evidence"], 0.0)
+
+    def test_a_dismissal_and_a_review_citing_one_deciding_set_differ_in_the_objective_alone(self) -> None:
+        case = next(c for c in POOL if c["id"] == SANITY_BLOCKS["a"][0])
+        self.environment = build_environment(
+            halo_env.ENVIRONMENT_TYPE, {**RECIPE["environment_kwargs"], "max_turns": RECIPE["max_turns"]}
+        )
+        settled = {}
+        for disposition in ("dismiss", "request_analyst_review"):
+            episode = self._reset(case)
+            for index, (tool, arguments) in enumerate(case["reference"]["recommended_tools"]):
+                self.environment.step([episode], [""], [{"tool_calls": [_tool_call(index, tool, arguments)]}])
+            cited = case["reference"]["sufficient_evidence_sets"][0]
+            self.environment.step([episode], [_final_reply(case, cited, disposition)], [{}])
+            settled[disposition] = self.environment.get_trajectories([episode])[0]
+        dismissed, reviewed = settled["dismiss"], settled["request_analyst_review"]
+        details = [t.info["reward_details"]["triage"] for t in (dismissed, reviewed)]
+        self.assertEqual(details[0], {**details[1], "disposition": "dismiss", "strict_pass": True})
+        self.assertEqual(details[0]["case_id"], case["id"])
+        self.assertTrue(details[1]["citation_valid"] and details[1]["sufficient_evidence"])
+        penalties = [
+            {name: value for name, value in t.info["reward_components"].items() if name != "reward/objective"}
+            for t in (dismissed, reviewed)
+        ]
+        self.assertEqual(penalties[0], penalties[1])
+        self.assertEqual((dismissed.total_reward, reviewed.total_reward), (1.0, 0.0))
+        json.dumps(details)
+
+    def test_the_saved_pool_and_a_saved_block_read_back_as_the_pinned_rows(self) -> None:
+        rows = [build_env_row(case) for case in POOL]
+        block = [row for row in rows if row["id"] in SANITY_BLOCKS["b"]]
+        with tempfile.TemporaryDirectory() as scratch:
+            for name, train in (("pool", rows), ("block", block), ("reversed", rows[::-1])):
+                self.assertTrue(save_split_dataset(Path(scratch, name), train, train[:1]))
+            self.assertEqual(verify_pool_dataset(Path(scratch, "pool"))["row_ids"], [row["id"] for row in rows])
+            self.assertEqual(len(verify_pool_dataset(Path(scratch, "block"))["row_ids"]), 6)
+            with self.assertRaises(ValueError):
+                verify_pool_dataset(Path(scratch, "reversed"))
 
 
 if __name__ == "__main__":

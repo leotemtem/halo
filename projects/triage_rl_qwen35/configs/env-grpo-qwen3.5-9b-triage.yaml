@@ -14,8 +14,10 @@ chat_template: jinja-templates/qwen3/qwen3.5-native.jinja
 force_chat_template: true
 
 # --- Dataset ---
-# Tier 1 RL training pool with dev as its test split; `answer` holds the case snapshot.
+# Tier 1 RL training pool with dev as its test split; `answer` holds the case snapshot. One alert is drawn per
+# optimizer step (8 rows a round, 8 rollouts an alert), in file order: the supervised arm trains on the same alerts.
 dataset: data/triage_rl_qwen35/env_rl_train_dataset
+shuffle_dataset: false
 
 # --- Environment ---
 environment_type: alert_triage
@@ -58,10 +60,10 @@ lora_target_modules:
 # --- Training ---
 per_device_train_batch_size: 2
 gradient_accumulation_steps: 4
-max_steps: 120
+max_steps: 60
 learning_rate: 1.0e-05
 lr_scheduler_type: cosine
-warmup_steps: 10
+warmup_steps: 0
 gradient_checkpointing: true
 gradient_checkpointing_kwargs:
   use_reentrant: false

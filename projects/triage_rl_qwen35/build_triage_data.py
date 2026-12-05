@@ -2,12 +2,14 @@
 
 Writes JSONL per split under ``data/triage_rl_qwen35/`` (gitignored) and, where the ``datasets`` library is installed,
 a ``save_to_disk`` copy of each training set whose ``test`` split is the dev cases: the one local form whose held-out
-split Halo's loader keeps. The GRPO pool is written beside the splits as ``env_rl_train``.
+split Halo's loader keeps. The GRPO pool is written beside the splits as ``env_rl_train``, with the supervised
+trajectories of its first draws and the two blocks a short run checks the reward on.
 """
 
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import random
 import sys
@@ -38,11 +40,35 @@ from scenarios import (  # noqa: E402
 from tools import DEFAULT_MAX_CALLS, TOOL_SCHEMAS, TRIAGE_SYSTEM_PROMPT, ReplaySession  # noqa: E402
 
 try:
-    from datasets import Dataset, DatasetDict
+    from datasets import Dataset, DatasetDict, load_from_disk
 except ImportError:  # the host needs only the JSONL files; training reads the split copies inside the image
-    Dataset = DatasetDict = None
+    Dataset = DatasetDict = load_from_disk = None
 
 RECOVERY_ROWS_PER_CASE = 2
+# Environment GRPO at one alert a step reads the pool in file order, so both stage-two arms see these first rows.
+STAGE_TWO_DRAWS = 60
+# SHA-256 of the pool's environment rows as key-sorted JSON, in pool order.
+RL_TRAIN_ROWS_DIGEST = "e4ad62122c031629e906d329261eefaa96e1c6033f2b8de0375d4d18fb563f6c"
+# Benign pool alerts, one group each and two per benign mix, on which the Stage 1b checkpoint both dismissed and sent
+# to review with a deciding set cited: a six-step run reads one block to see the reward separate the two.
+SANITY_BLOCKS = {
+    "a": (
+        "rl_train-60ef760a7c",
+        "rl_train-660496b231",
+        "rl_train-8f526eefbc",
+        "rl_train-0b5d53f8ca",
+        "rl_train-0944e2a824",
+        "rl_train-31b28617c9",
+    ),
+    "b": (
+        "rl_train-67e6d4788f",
+        "rl_train-d8eadff1ce",
+        "rl_train-3f192d4ccb",
+        "rl_train-a387b3795a",
+        "rl_train-788154c9ba",
+        "rl_train-1a37faaa50",
+    ),
+}
 CASE_KEYS = (
     "id",
     "group_id",
@@ -134,6 +160,19 @@ def build_recovery_sft_rows(case: dict[str, Any], rng: random.Random, max_calls:
                 "messages": messages,
             }
         )
+    return rows
+
+
+def build_continuation_sft_rows(
+    cases: list[dict[str, Any]], rng: random.Random, max_calls: int
+) -> list[dict[str, Any]]:
+    """One supervised conversation per case, in order: the reference investigation or one of the case's recovery
+    investigations, each as likely as it is among that case's rows of the Stage 1b set.
+    """
+    rows = []
+    for case in cases:
+        choices = [build_sft_row(case, max_calls), *build_recovery_sft_rows(case, rng, max_calls)]
+        rows.append(rng.choice(choices))
     return rows
 
 
@@ -230,6 +269,32 @@ def build_env_row(case: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def rows_digest(rows: list[dict[str, Any]]) -> str:
+    return hashlib.sha256(json.dumps(rows, sort_keys=True).encode()).hexdigest()
+
+
+def verify_pool_dataset(path: Path) -> dict[str, Any]:
+    """Raises unless the ``train`` rows saved at ``path`` are rows of the pinned pool, and the whole pool in its order
+    when none is left out. Returns the pool digest and the ids read, in order.
+    """
+    pool = [build_env_row(case) for case in generate_rl_train_cases(generate_all_cases())]
+    if rows_digest(pool) != RL_TRAIN_ROWS_DIGEST:
+        raise ValueError(
+            f"The generator's pool rows hash to {rows_digest(pool)}, not RL_TRAIN_ROWS_DIGEST: the project code is "
+            "not the code the pool was pinned from"
+        )
+    rows = load_from_disk(str(path))["train"].to_list()
+    by_id = {row["id"]: row for row in pool}
+    strangers = [row.get("id") for row in rows if by_id.get(row.get("id")) != row]
+    if strangers or not rows:
+        raise ValueError(
+            f"{path} holds {len(strangers)} of {len(rows)} rows the pinned pool does not: {strangers[:5]}"
+        )
+    if len(rows) >= len(pool) and rows_digest(rows) != RL_TRAIN_ROWS_DIGEST:
+        raise ValueError(f"{path} holds the pool's rows in another order or number; rebuild it with build_triage_data")
+    return {"pool_rows_digest": RL_TRAIN_ROWS_DIGEST, "row_ids": [row["id"] for row in rows]}
+
+
 def write_jsonl(path: Path, rows: list[dict[str, Any]]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("w", encoding="utf-8") as handle:
@@ -269,12 +334,19 @@ def main() -> int:
         for split in ("train", "dev")
     }
     env = {split: [build_env_row(case) for case in cases[split]] for split in SPLITS}
-    env[RL_TRAIN_POOL] = [build_env_row(case) for case in generate_rl_train_cases(cases, args.seed, args.max_calls)]
+    pool = generate_rl_train_cases(cases, args.seed, args.max_calls)
+    env[RL_TRAIN_POOL] = [build_env_row(case) for case in pool]
+    continuation = build_continuation_sft_rows(
+        pool[:STAGE_TWO_DRAWS], random.Random(f"continuation-{args.seed}"), args.max_calls
+    )
+    pool_rows = {row["id"]: row for row in env[RL_TRAIN_POOL]}
+    blocks = {name: [pool_rows[case_id] for case_id in ids] for name, ids in SANITY_BLOCKS.items()}
 
     for split in ("train", "dev"):
         write_jsonl(args.out_dir / f"sft_{split}.jsonl", sft[split])
         write_jsonl(args.out_dir / f"i2c_grpo_{split}.jsonl", fixed_history[split])
     write_jsonl(args.out_dir / "sft_recovery_train.jsonl", [*sft["train"], *recovery])
+    write_jsonl(args.out_dir / "sft_continuation_train.jsonl", continuation)
     for split in env:
         write_jsonl(args.out_dir / f"env_{split}.jsonl", env[split])
     split_copies = {
@@ -289,6 +361,15 @@ def main() -> int:
         "env_rl_train_dataset": save_split_dataset(
             args.out_dir / "env_rl_train_dataset", env[RL_TRAIN_POOL], env["dev"]
         ),
+        "sft_continuation_dataset": save_split_dataset(
+            args.out_dir / "sft_continuation_dataset", continuation, sft["dev"]
+        ),
+        **{
+            f"env_rl_train_block_{name}_dataset": save_split_dataset(
+                args.out_dir / f"env_rl_train_block_{name}_dataset", rows, env["dev"]
+            )
+            for name, rows in blocks.items()
+        },
     }
     report = {
         "out_dir": str(args.out_dir),
@@ -300,9 +381,21 @@ def main() -> int:
             "sft_recovery_rows_added_to_train": len(recovery),
             **{f"i2c_grpo_{split}": len(rows) for split, rows in fixed_history.items()},
             **{f"env_{split}": len(rows) for split, rows in env.items()},
+            "sft_continuation": len(continuation),
+        },
+        "stage_two": {
+            "pool_rows_digest": rows_digest(env[RL_TRAIN_POOL]),
+            "draw_case_ids": [case["id"] for case in pool[:STAGE_TWO_DRAWS]],
+            "continuation_row_ids": [row["id"] for row in continuation],
+            "continuation_assistant_turns": sum(
+                m["role"] == "assistant" for row in continuation for m in row["messages"]
+            ),
         },
         "train_test_split_copies": split_copies,
     }
+    if split_copies["env_rl_train_dataset"]:
+        verify_pool_dataset(args.out_dir / "env_rl_train_dataset")
+    (args.out_dir / "build_report.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     sys.stdout.write(json.dumps(report, indent=2) + "\n")
     return 0
 

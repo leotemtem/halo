@@ -12,7 +12,7 @@ from typing import Any
 from grader import grade_triage_episode
 from tools import DEFAULT_MAX_CALLS, TOOL_SCHEMAS, TRIAGE_SYSTEM_PROMPT, ReplaySession
 
-from halo.environments.episodes.episode_keys import ANSWER_KEY, COMPLETED_KEY
+from halo.environments.episodes.episode_keys import ANSWER_KEY, COMPLETED_KEY, REWARD_DETAILS_KEY
 from halo.environments.episodes.episode_scoring import EpisodeGrade
 from halo.environments.episodes.messages import Trajectory
 from halo.environments.protocols.native_tool_use import NativeToolUseEnvironment
@@ -110,6 +110,20 @@ class AlertTriageEnvironment(NativeToolUseEnvironment):
             truncated=not completed,
         )
         trajectory.info["triage_grade"] = grade
+        # Saved with each rollout's completion, so two replies to one alert can be compared term by term.
+        trajectory.info.setdefault(REWARD_DETAILS_KEY, {})["triage"] = {
+            "case_id": grade.case_id,
+            "variant": str(case.get("variant", "unknown")),
+            "disposition": grade.pred_disposition,
+            "citation_valid": grade.citation_valid,
+            "sufficient_evidence": grade.sufficient_evidence,
+            "invented_citations": grade.invented_citations,
+            "tool_calls": grade.tool_calls,
+            "duplicate_calls": grade.duplicate_calls,
+            "invalid_calls": session.invalid_calls,
+            "truncated": grade.truncated,
+            "strict_pass": grade.passed,
+        }
         return EpisodeGrade(objective=grade.objective, shaping={"triage_shaping": grade.shaping})
 
     def rollout_metrics(self, trajectory: Trajectory) -> dict[str, float]:

@@ -318,7 +318,7 @@ def _merge_adapter(adapter_dir: str, merged_dir: str) -> None:
     )
 
 
-def _record_lineage(name: str, **entry: str) -> None:
+def _record_lineage(name: str, **entry: object) -> None:
     path = Path("/mnt/halo/reports/triage/v2/checkpoint_lineage.json")
     path.parent.mkdir(parents=True, exist_ok=True)
     lineage = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
@@ -398,6 +398,71 @@ def train_sft_recovery(
     _record_lineage(f"sft_recovery_s{seed}", base=base, adapter_dir=adapter_dir, merged_dir=merged_out)
     volume.commit()
     return _evaluate_controls(merged_out, f"sft-recovery_s{seed}", batch_size, seeds, False, max_new_tokens)
+
+
+@app.function(
+    image=code_image,
+    gpu=GPU_TYPE,
+    volumes={"/mnt/halo": volume},
+    secrets=[modal.Secret.from_name("huggingface-secret")],
+    timeout=2 * 3600,
+)
+def train_sft_continuation(
+    base: str = "/mnt/halo/checkpoints/sft-recovery-s42-r2-merged", tag: str = "sft-continuation-s42", seed: int = 42
+) -> dict:
+    """Stage 2a: continues ``base`` on one supervised investigation per alert the GRPO arm draws, and merges every
+    saved step for scoring. Returns the lineage entry, which names the pool and the alerts trained on.
+    """
+    from transformers import AutoTokenizer  # noqa: PLC0415  # in the image only
+
+    _prep_and_build_private_data()
+    data_dir = Path("/mnt/halo/data/triage_rl_qwen35")
+    stage_two = json.loads((data_dir / "build_report.json").read_text(encoding="utf-8"))["stage_two"]
+    rows = [json.loads(line) for line in (data_dir / "sft_continuation_train.jsonl").open(encoding="utf-8")]
+    tokenizer = AutoTokenizer.from_pretrained(base)
+    template = Path("/workspace", CHAT_TEMPLATE).read_text(encoding="utf-8")
+    trajectory_tokens = 0
+    for row in rows:
+        for message in row["messages"]:
+            for call in message.get("tool_calls", ()):
+                call["function"]["arguments"] = json.loads(call["function"]["arguments"])
+        trajectory_tokens += len(
+            tokenizer.apply_chat_template(
+                row["messages"], tools=json.loads(row["tools"]), chat_template=template, enable_thinking=False
+            )
+        )
+    adapter_out = f"/mnt/halo/checkpoints/{tag}-lora"
+    subprocess.run(
+        [
+            "python3",
+            "scripts/training/sft.py",
+            "projects/triage_rl_qwen35/configs/sft-continuation-qwen3.5-9b-triage-lora.yaml",
+            f"--model_name_or_path={base}",
+            f"--output_dir={adapter_out}",
+            f"--seed={seed}",
+            "--report_to=none",
+        ],
+        cwd="/workspace",
+        check=True,
+    )
+    merged = {}
+    for checkpoint in sorted(Path(adapter_out).glob("checkpoint-*"), key=lambda p: int(p.name.rsplit("-", 1)[1])):
+        merged[checkpoint.name] = f"/mnt/halo/checkpoints/{tag}-{checkpoint.name.rsplit('-', 1)[1]}-merged"
+        _merge_adapter(str(checkpoint), merged[checkpoint.name])
+    entry = {
+        "base": base,
+        "adapter_dir": adapter_out,
+        "merged_dirs": merged,
+        "pool_rows_digest": stage_two["pool_rows_digest"],
+        "draw_case_ids": stage_two["draw_case_ids"],
+        "trajectory_ids": stage_two["continuation_row_ids"],
+        "trajectories": len(rows),
+        "trajectory_tokens": trajectory_tokens,
+    }
+    _record_lineage(tag, **entry)
+    volume.commit()
+    print(json.dumps(entry, indent=2), flush=True)  # noqa: T201
+    return entry
 
 
 @app.function(
