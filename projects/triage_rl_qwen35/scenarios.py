@@ -37,6 +37,9 @@ SPLITS = ("train", "dev", "final")
 RL_TRAIN_POOL = "rl_train"
 GROUPS_PER_SPLIT = {"train": 96, "dev": 24, "final": 40}
 TRIPLE_SIGNAL_SHARE = 0.4
+POOL_TRIPLE_SIGNAL_SHARE = 0.65
+POOL_BENIGN_UNRESOLVED_THIRD_SHARE = 0.75
+POOL_TWO_DAY_DEVICE_SHARE = 0.5
 CHAINED_SHARE = 0.5
 NOTE_PAIR_SHARE = 0.3
 MECHANISMS: dict[str, dict[str, dict[str, tuple[str, ...]]]] = {
@@ -110,10 +113,6 @@ NEUTRAL_MECHANISMS = {
     "approved_changes": ("none", "expired_travel", "other_country_travel", "rejected_travel"),
     "ip_reputation": ("residential", "mobile_carrier", "hosting"),
     "mfa_events": ("single_push", "totp"),
-}
-RL_TRAIN_NEUTRAL_MECHANISMS = {
-    **NEUTRAL_MECHANISMS,
-    "signin_history": (*NEUTRAL_MECHANISMS["signin_history"], "earlier_collector_outage"),
 }
 DISPOSITION_BY_VARIANT = {
     "incident": "escalate",
@@ -295,6 +294,18 @@ def _build_signin_history(ctx: _Context, mechanism: str) -> dict[str, Any]:
         among_others = mechanism == "established_device_among_others"
         if among_others:
             records.append(_signin_record(ctx, ctx.before(minutes=rng.randint(35, 75)), home=True))
+        if among_others and rng.random() < POOL_TWO_DAY_DEVICE_SHARE:
+            # One other device, one day short of established; a shared minute keeps every record on its own date.
+            other_device, minute = f"d-{_hex(rng, 6)}", rng.randint(301, 600)
+            for days in rng.sample(range(1, 7), ESTABLISHED_PRIOR_DAYS - 1):
+                other = _signin_record(ctx, ctx.before(days=days, minutes=minute), home=False)
+                other.update(
+                    session_id=f"s-{_hex(rng, 8)}",
+                    device_id=other_device,
+                    ip_address=f"{rng.choice(_ADDRESS_BLOCKS)}.{rng.randint(10, 250)}",
+                    network_org=ctx.home_network,
+                )
+                records.append(other)
         minute = rng.randint(0, 300) if among_others else None
         for days in rng.sample(range(1, 7), ESTABLISHED_PRIOR_DAYS if among_others else rng.randint(3, 5)):
             offset = rng.randint(0, 300) if minute is None else minute
@@ -315,18 +326,9 @@ def _build_signin_history(ctx: _Context, mechanism: str) -> dict[str, Any]:
             "gap_start_utc": ctx.before(hours=6) if purge else ctx.before(minutes=20),
             "gap_end_utc": _stamp(ctx.now + timedelta(hours=1 if purge else 3)),
         }
-    elif mechanism == "earlier_collector_outage":
-        ended_minutes_ago = rng.randint(15, 60)
-        coverage.update(
-            complete=False,
-            cause="collector_outage",
-            gap_start_utc=ctx.before(minutes=ended_minutes_ago + rng.randint(20, 90)),
-            gap_end_utc=ctx.before(minutes=ended_minutes_ago),
-        )
     elif mechanism != "sparse":
         raise ValueError(f"Unknown sign-in mechanism {mechanism!r}")
-    # An earlier gap still lets a later device lookup resolve the alert's sign-in.
-    if coverage["complete"] or mechanism == "earlier_collector_outage":
+    if coverage["complete"]:
         records.append(current)
     records.sort(key=lambda r: r.get("time_utc") or r["last_time_utc"], reverse=True)
     return {"user_id": ctx.user_id, "log_coverage": coverage, "records": records}
@@ -587,14 +589,20 @@ def _stored(case: dict[str, Any], source: str) -> dict[str, Any]:
     return next(iter(case["telemetry"][store].values()))
 
 
-def _assign_tags(variant: str, sources: list[str], rng: random.Random) -> dict[str, str]:
-    """One tag per signal source such that the full record set reads as ``variant`` and no pair reads otherwise."""
+def _assign_tags(variant: str, sources: list[str], rng: random.Random, split: str) -> dict[str, str]:
+    """One tag per signal source such that the full record set reads as ``variant`` and no pair reads otherwise. The
+    pool leans a benign alert's third source toward an unresolved record.
+    """
     order = rng.sample(sources, len(sources))
     third = len(order) == 3
     if variant == "incident":
         tags = [INDICATOR, INDICATOR] + ([rng.choice((INDICATOR, UNRESOLVED))] if third else [])
     elif variant == "benign":
-        tags = [LEGITIMATE, LEGITIMATE] + ([rng.choice((LEGITIMATE, UNRESOLVED))] if third else [])
+        tags = [LEGITIMATE, LEGITIMATE]
+        if third and split == RL_TRAIN_POOL:
+            tags.append(UNRESOLVED if rng.random() < POOL_BENIGN_UNRESOLVED_THIRD_SHARE else LEGITIMATE)
+        elif third:
+            tags.append(rng.choice((LEGITIMATE, UNRESOLVED)))
     elif variant == "conflict":
         tags = [INDICATOR, LEGITIMATE] + ([UNRESOLVED] if third else [])
     else:
@@ -613,13 +621,12 @@ def _build_case(
     ctx: _Context, split: str, group_id: str, variant: str, signal_sources: list[str], chained: bool, max_calls: int
 ) -> dict[str, Any]:
     rng = ctx.rng
-    tags = _assign_tags(variant, signal_sources, rng)
-    neutral_mechanisms = RL_TRAIN_NEUTRAL_MECHANISMS if split == RL_TRAIN_POOL else NEUTRAL_MECHANISMS
+    tags = _assign_tags(variant, signal_sources, rng, split)
     telemetry: dict[str, dict[str, Any]] = {}
     mechanisms = {}
     for source in SOURCES:
         builder, store, key = _BUILDERS[source]
-        pool = MECHANISMS[split][source][tags[source]] if source in tags else neutral_mechanisms[source]
+        pool = MECHANISMS[split][source][tags[source]] if source in tags else NEUTRAL_MECHANISMS[source]
         mechanisms[source] = rng.choice(pool)
         telemetry[store] = {getattr(ctx, key): builder(ctx, mechanisms[source])}
     alert = {
@@ -711,7 +718,8 @@ def _build_group(
 ) -> list[dict[str, Any]]:
     ctx = _new_context(rng, used_ids)
     capable = list(MECHANISMS[split])
-    signal_sources = rng.sample(capable, 3 if rng.random() < TRIPLE_SIGNAL_SHARE else 2)
+    triple_share = POOL_TRIPLE_SIGNAL_SHARE if split == RL_TRAIN_POOL else TRIPLE_SIGNAL_SHARE
+    signal_sources = rng.sample(capable, 3 if rng.random() < triple_share else 2)
     chained = (
         "device_record" in signal_sources and "signin_history" not in signal_sources and rng.random() < CHAINED_SHARE
     )
