@@ -11,6 +11,7 @@ import json
 import random
 import sys
 import unittest
+from collections import Counter
 from itertools import combinations
 from pathlib import Path
 from unittest.mock import Mock, patch
@@ -40,9 +41,11 @@ from investigation import (  # noqa: E402
     snapshot_of,
 )
 from runbook import (  # noqa: E402
+    ESTABLISHED_PRIOR_DAYS,
     INDICATOR,
     LEGITIMATE,
     NEUTRAL,
+    PUSH_DENIAL_COUNT,
     SOURCES,
     UNRESOLVED,
     Assessment,
@@ -474,28 +477,46 @@ class TestRlTrainPool(unittest.TestCase):
             return copy.deepcopy(next(iter(case["telemetry"][store].values()))), case["alert"]
 
         mfa, alert = stored("incident", "mfa_events", "denial_sequence")
-        self.assertEqual(assess_source("mfa_events", mfa, alert).tag, INDICATOR)
+        reading = assess_source("mfa_events", mfa, alert)
+        self.assertEqual(reading.tag, INDICATOR)
         denials = [e for e in mfa["events"] if e["type"] == "push_denied"]
-        mfa["events"] = [e for e in mfa["events"] if e not in denials[4:]]
+        self.assertGreater(len(denials), PUSH_DENIAL_COUNT)
+        for denial in denials:
+            without = {**mfa, "events": [e for e in mfa["events"] if e is not denial]}
+            cited = denial["evidence_id"] in reading.evidence_ids
+            self.assertEqual(assess_source("mfa_events", without, alert).tag, NEUTRAL if cited else INDICATOR)
+        final = next(e for e in mfa["events"] if e["time_utc"] == alert["timestamp_utc"])
+        final["result"] = "denied"
         self.assertEqual(assess_source("mfa_events", mfa, alert).tag, NEUTRAL)
 
         changes, alert = stored("benign", "approved_changes", "multi_country_travel")
-        self.assertEqual(assess_source("approved_changes", changes, alert).tag, LEGITIMATE)
-        changes["tickets"][0]["countries"].remove(alert["geo_country"])
+        reading = assess_source("approved_changes", changes, alert)
+        self.assertEqual(reading.tag, LEGITIMATE)
+        self.assertEqual(len(changes["tickets"]), 2)
+        changes["tickets"] = [t for t in changes["tickets"] if t["evidence_id"] not in reading.evidence_ids]
         self.assertEqual(assess_source("approved_changes", changes, alert).tag, NEUTRAL)
 
         device, alert = stored("benign", "device_record", "assignment_record")
         self.assertEqual(assess_source("device_record", device, alert).tag, LEGITIMATE)
+        self.assertNotEqual(device["assignment_history"][0]["user"], alert["user_id"])
+        later = {**device, "assignment": {**device["assignment"], "since_utc": "2027-01-01T00:00:00Z"}}
+        self.assertEqual(assess_source("device_record", later, alert).tag, NEUTRAL)
         device["assignment"]["user"] = "u-000000"
         self.assertEqual(assess_source("device_record", device, alert).tag, INDICATOR)
 
         history, alert = stored("benign", "signin_history", "established_device_among_others")
-        self.assertEqual(assess_source("signin_history", history, alert).tag, LEGITIMATE)
+        reading = assess_source("signin_history", history, alert)
+        self.assertEqual(reading.tag, LEGITIMATE)
         current = next(r for r in history["records"] if r["time_utc"] == alert["timestamp_utc"])
-        same_device = [r for r in history["records"] if r["device_id"] == current["device_id"] and r is not current]
-        days = sorted({r["time_utc"][:10] for r in same_device})
-        history["records"] = [r for r in history["records"] if r not in same_device or r["time_utc"][:10] in days[:2]]
-        self.assertEqual(assess_source("signin_history", history, alert).tag, NEUTRAL)
+        by_device = Counter(
+            r["device_id"] for r in history["records"] if r is not current and r["country"] == current["country"]
+        )
+        self.assertEqual(by_device[current["device_id"]], ESTABLISHED_PRIOR_DAYS)
+        self.assertIn(ESTABLISHED_PRIOR_DAYS - 1, [n for d, n in by_device.items() if d != current["device_id"]])
+        for record in history["records"]:
+            if record["evidence_id"] in reading.evidence_ids:
+                without = {**history, "records": [r for r in history["records"] if r is not record]}
+                self.assertEqual(assess_source("signin_history", without, alert).tag, NEUTRAL)
 
     def test_gate_refuses_a_pool_holding_a_held_out_or_a_train_case(self) -> None:
         for split in ("dev", "final", "train"):

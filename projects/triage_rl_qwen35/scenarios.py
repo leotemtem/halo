@@ -18,10 +18,12 @@ from typing import Any
 
 from investigation import TOOL_BY_SOURCE, replay, shortest_deciding_path
 from runbook import (
+    ESTABLISHED_PRIOR_DAYS,
     INDICATOR,
     LEGACY_PROTOCOLS,
     LEGITIMATE,
     NEUTRAL,
+    PUSH_DENIAL_COUNT,
     SIGNAL_BY_SOURCE,
     SOURCES,
     UNRESOLVED,
@@ -286,18 +288,23 @@ def _build_signin_history(ctx: _Context, mechanism: str) -> dict[str, Any]:
             }
         )
     elif mechanism in ("established_device", "established_network", "established_device_among_others"):
-        if mechanism == "established_device_among_others":
-            for days in rng.sample(range(1, 7), rng.randint(2, 3)):
-                other = _signin_record(ctx, ctx.before(days=days, minutes=rng.randint(301, 600)), home=False)
+        among_others = mechanism == "established_device_among_others"
+        if among_others:
+            # One other device, one day short of established; a shared minute keeps every record on its own date.
+            other_device, minute = f"d-{_hex(rng, 6)}", rng.randint(301, 600)
+            for days in rng.sample(range(1, 7), ESTABLISHED_PRIOR_DAYS - 1):
+                other = _signin_record(ctx, ctx.before(days=days, minutes=minute), home=False)
                 other.update(
                     session_id=f"s-{_hex(rng, 8)}",
-                    device_id=f"d-{_hex(rng, 6)}",
+                    device_id=other_device,
                     ip_address=f"{rng.choice(_ADDRESS_BLOCKS)}.{rng.randint(10, 250)}",
                     network_org=ctx.home_network,
                 )
                 records.append(other)
-        for days in rng.sample(range(1, 7), rng.randint(3, 5)):
-            earlier = _signin_record(ctx, ctx.before(days=days, minutes=rng.randint(0, 300)), home=False)
+        minute = rng.randint(0, 300) if among_others else None
+        for days in rng.sample(range(1, 7), ESTABLISHED_PRIOR_DAYS if among_others else rng.randint(3, 5)):
+            offset = rng.randint(0, 300) if minute is None else minute
+            earlier = _signin_record(ctx, ctx.before(days=days, minutes=offset), home=False)
             earlier["session_id"] = f"s-{_hex(rng, 8)}"
             earlier["ip_address"] = f"{rng.choice(_ADDRESS_BLOCKS)}.{rng.randint(10, 250)}"
             if mechanism != "established_network":
@@ -360,7 +367,15 @@ def _build_device_record(ctx: _Context, mechanism: str) -> dict[str, Any]:
     elif mechanism == "assignment_record":
         record.update(enrolled)
         del record["assigned_user"]
-        record["assignment"] = {"user": ctx.user_id, "since_utc": ctx.before(days=rng.randint(30, 300))}
+        since = rng.randint(30, 300)
+        record["assignment"] = {"user": ctx.user_id, "since_utc": ctx.before(days=since)}
+        record["assignment_history"] = [
+            {
+                "user": ctx.other_user,
+                "from_utc": ctx.before(days=since + rng.randint(30, 300)),
+                "until_utc": ctx.before(days=since),
+            }
+        ]
     elif mechanism == "inventory_delayed":
         record.update(inventory_sync="delayed", managed=None)
     elif mechanism == "paw_checkout":
@@ -409,12 +424,9 @@ def _build_approved_changes(ctx: _Context, mechanism: str) -> dict[str, Any]:
     elif mechanism in ("multi_country_travel", "multi_country_travel_pending"):
         elsewhere = rng.sample([c for c in _COUNTRIES if c != ctx.country], 2)
         status = "approved" if mechanism == "multi_country_travel" else "pending_approval"
-        by_mechanism[mechanism] = {
-            "type": "travel",
-            "status": status,
-            "countries": rng.sample([ctx.country, *elsewhere], 3),
-            **covering,
-        }
+        itinerary = {"type": "travel", "status": status, "countries": rng.sample([ctx.country, *elsewhere], 3)}
+        other_trip = {"type": "travel", "status": "approved", "countries": rng.sample(elsewhere, 2)}
+        by_mechanism[mechanism] = rng.sample([{**itinerary, **covering}, {**other_trip, **covering}], 2)
     if mechanism not in by_mechanism:
         raise ValueError(f"Unknown change mechanism {mechanism!r}")
     drawn = by_mechanism[mechanism]
@@ -502,7 +514,9 @@ def _build_mfa_events(ctx: _Context, mechanism: str) -> dict[str, Any]:
             }
         )
     elif mechanism == "denial_sequence":
-        for minutes in rng.sample(range(1, 28), rng.randint(5, 8)):
+        inside = rng.sample(range(1, 28), PUSH_DENIAL_COUNT)
+        outside = rng.sample(range(35, 120), rng.randint(1, 3))
+        for minutes in (*inside, *outside):
             events.append(
                 {
                     "evidence_id": ctx.eid(),

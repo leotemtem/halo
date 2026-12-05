@@ -125,11 +125,15 @@ def _assess_device_record(payload: dict[str, Any], alert: dict[str, Any]) -> Ass
     pending = payload.get("inventory_sync") in UNSYNCED_INVENTORY or payload.get("enrollment") == "pending_attestation"
     if pending or payload.get("compliance_evaluation") == "in_progress":
         return Assessment(UNRESOLVED, ids, f"the inventory record for {payload['device_id']} is pending")
+    assignment = payload.get("assignment") or {}
+    assignment_active = "since_utc" in assignment and parse_utc(assignment["since_utc"]) <= parse_utc(
+        alert["timestamp_utc"]
+    )
     holder = (
         payload.get("assigned_user")
         or payload.get("checked_out_to")
         or payload.get("primary_user")
-        or (payload.get("assignment") or {}).get("user")
+        or (assignment["user"] if assignment_active else None)
     )
     gone = payload.get("state") in ("reported_lost", "retired")
     if gone and parse_utc(payload["state_changed_utc"]) < parse_utc(alert["timestamp_utc"]):
@@ -209,7 +213,8 @@ def _assess_mfa_events(payload: dict[str, Any], alert: dict[str, Any]) -> Assess
         key=lambda e: e["time_utc"],
         reverse=True,
     )
-    if len(denials) >= PUSH_DENIAL_COUNT and final is not None:
+    approved = final is not None and final.get("method") == "push_notification" and final.get("result") == "success"
+    if len(denials) >= PUSH_DENIAL_COUNT and approved:
         cited = (*(e["evidence_id"] for e in denials[:PUSH_DENIAL_COUNT]), final["evidence_id"])
         return Assessment(INDICATOR, cited, f"{len(denials)} push denials precede the approved push")
     for event in events:
