@@ -14,8 +14,8 @@ chat_template: jinja-templates/qwen3/qwen3.5-native.jinja
 force_chat_template: true
 
 # --- Dataset ---
-# save_to_disk copy with train and test (dev) splits; each row's `answer` column holds the private case.
-dataset: data/triage_rl_qwen35/env_dataset
+# Tier 1 RL training pool with dev as its test split; `answer` holds the case snapshot.
+dataset: data/triage_rl_qwen35/env_rl_train_dataset
 
 # --- Environment ---
 environment_type: alert_triage
@@ -69,7 +69,7 @@ gradient_checkpointing_kwargs:
 # --- Output & Logging ---
 output_dir: checkpoints/env-grpo-qwen3.5-9b-triage-lora
 save_strategy: steps
-save_steps: 40
+save_steps: 20
 save_total_limit: 3
 save_only_model: true
 logging_steps: 1

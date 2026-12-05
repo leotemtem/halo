@@ -1,4 +1,4 @@
-"""Launch the read-only triage GRPO pilot in a private Hugging Face Jobs network group.
+"""Launch read-only triage GRPO in a private Hugging Face Jobs network group.
 
 The input directory in the private bucket contains a merged SFT checkpoint under
 `model/`, the triage project under `project/`, `qwen3.5-native.jinja`, and the
@@ -20,6 +20,7 @@ inputs=$1
 output=$2
 steps=$3
 seed=$4
+save_steps=$5
 export VLLM_GROUP_HOST="${HF_NETWORK_GROUP_PREFIX}trainer"
 rollout_url="http://${HF_NETWORK_GROUP_PREFIX}vllm:8000"
 project=projects/triage_rl_qwen35
@@ -31,7 +32,7 @@ exec torchrun --nproc_per_node=1 "$project/train_env_grpo.py" \
     "$project/configs/env-grpo-qwen3.5-9b-triage.yaml" \
     --model_name_or_path="$inputs/model" --rollout_server_url="$rollout_url" \
     --rollout_connection_timeout=480 --rollout_actor_budget=4 --max_steps="$steps" --warmup_steps=0 \
-    --save_steps="$steps" --output_dir="$output" --seed="$seed" --report_to=none
+    --save_steps="$save_steps" --output_dir="$output" --seed="$seed" --report_to=none
 """
 
 
@@ -42,10 +43,14 @@ def main() -> int:
     parser.add_argument("--inputs", required=True, help="Directory in the bucket containing the pinned inputs.")
     parser.add_argument("--network-group", default=f"halo-triage-{datetime.now(UTC):%Y%m%d-%H%M%S}")
     parser.add_argument("--steps", type=int, default=12)
+    parser.add_argument("--save-steps", type=int, default=20, help="Optimizer steps between checkpoint saves.")
+    parser.add_argument("--timeout", default="2h", help="Time limit for each job, for example 30m or 2h.")
     parser.add_argument("--seed", type=int, default=42)
     args = parser.parse_args()
     if args.steps < 2:
         parser.error("--steps must be at least 2 to exercise synchronization after an update.")
+    if args.save_steps < 1:
+        parser.error("--save-steps must be positive.")
     input_path = PurePosixPath(args.inputs)
     if input_path.is_absolute() or input_path == PurePosixPath(".") or ".." in input_path.parts:
         parser.error("--inputs must name a directory relative to the bucket root.")
@@ -63,7 +68,7 @@ def main() -> int:
         "namespace": args.hf_user,
         "network_group": args.network_group,
         "flavor": "h200",
-        "timeout": "30m",
+        "timeout": args.timeout,
         "secrets": {"HF_TOKEN": token},
     }
     transport = {"NCCL_IB_DISABLE": "1", "NCCL_NET": "Socket"}
@@ -110,6 +115,7 @@ def main() -> int:
                 f"/outputs/runs/{args.network_group}",
                 str(args.steps),
                 str(args.seed),
+                str(args.save_steps),
             ],
             name=f"{args.network_group}-trainer",
             network_aliases=["trainer"],
