@@ -13,7 +13,7 @@ import sys
 from datetime import UTC, datetime
 from pathlib import PurePosixPath
 
-from build_triage_data import SANITY_BLOCKS
+from build_triage_data import POOL_DATASET, SANITY_BLOCKS, block_dataset_name
 from huggingface_hub import HfApi, Volume, get_token
 
 TRAINER_SCRIPT = """
@@ -126,7 +126,7 @@ def main() -> int:
                 str(args.steps),
                 str(args.seed),
                 str(args.save_steps),
-                f"env_rl_train_block_{args.block}_dataset" if args.block else "env_rl_train_dataset",
+                block_dataset_name(args.block) if args.block else POOL_DATASET,
             ],
             name=f"{args.network_group}-trainer",
             network_aliases=["trainer"],

@@ -45,6 +45,7 @@ except ImportError:  # the host needs only the JSONL files; training reads the s
     Dataset = DatasetDict = load_from_disk = None
 
 RECOVERY_ROWS_PER_CASE = 2
+POOL_DATASET = "env_rl_train_dataset"
 # Environment GRPO at one alert a step reads the pool in file order, so both stage-two arms see these first rows.
 STAGE_TWO_DRAWS = 60
 # SHA-256 of the pool's environment rows as key-sorted JSON, in pool order.
@@ -273,9 +274,14 @@ def rows_digest(rows: list[dict[str, Any]]) -> str:
     return hashlib.sha256(json.dumps(rows, sort_keys=True).encode()).hexdigest()
 
 
+def block_dataset_name(block: str) -> str:
+    return f"env_rl_train_block_{block}_dataset"
+
+
 def verify_pool_dataset(path: Path) -> dict[str, Any]:
-    """Raises unless the ``train`` rows saved at ``path`` are rows of the pinned pool, and the whole pool in its order
-    when none is left out. Returns the pool digest and the ids read, in order.
+    """Raises unless the ``train`` rows saved at ``path`` are exactly the pinned rows its directory name stands for,
+    in order: the whole pool for ``POOL_DATASET``, a block's six alerts for a block's name. Returns the pool digest
+    and the ids read.
     """
     pool = [build_env_row(case) for case in generate_rl_train_cases(generate_all_cases())]
     if rows_digest(pool) != RL_TRAIN_ROWS_DIGEST:
@@ -283,15 +289,23 @@ def verify_pool_dataset(path: Path) -> dict[str, Any]:
             f"The generator's pool rows hash to {rows_digest(pool)}, not RL_TRAIN_ROWS_DIGEST: the project code is "
             "not the code the pool was pinned from"
         )
-    rows = load_from_disk(str(path))["train"].to_list()
     by_id = {row["id"]: row for row in pool}
-    strangers = [row.get("id") for row in rows if by_id.get(row.get("id")) != row]
-    if strangers or not rows:
+    expected = {
+        POOL_DATASET: pool,
+        **{block_dataset_name(b): [by_id[i] for i in ids] for b, ids in SANITY_BLOCKS.items()},
+    }
+    if path.name not in expected:
         raise ValueError(
-            f"{path} holds {len(strangers)} of {len(rows)} rows the pinned pool does not: {strangers[:5]}"
+            f"{path.name} is not a dataset of the pinned pool; the recipe may name one of {sorted(expected)}"
         )
-    if len(rows) >= len(pool) and rows_digest(rows) != RL_TRAIN_ROWS_DIGEST:
-        raise ValueError(f"{path} holds the pool's rows in another order or number; rebuild it with build_triage_data")
+    rows = load_from_disk(str(path))["train"].to_list()
+    if rows != expected[path.name]:
+        read, wanted = [row.get("id") for row in rows], [row["id"] for row in expected[path.name]]
+        raise ValueError(
+            f"{path} does not hold the pinned rows of {path.name}: "
+            + (f"{len(read)} ids read, {len(wanted)} expected" if read != wanted else "a row's content differs")
+            + "; rebuild it with build_triage_data"
+        )
     return {"pool_rows_digest": RL_TRAIN_ROWS_DIGEST, "row_ids": [row["id"] for row in rows]}
 
 
@@ -358,16 +372,12 @@ def main() -> int:
             args.out_dir / "i2c_grpo_dataset", fixed_history["train"], fixed_history["dev"]
         ),
         "env_dataset": save_split_dataset(args.out_dir / "env_dataset", env["train"], env["dev"]),
-        "env_rl_train_dataset": save_split_dataset(
-            args.out_dir / "env_rl_train_dataset", env[RL_TRAIN_POOL], env["dev"]
-        ),
+        POOL_DATASET: save_split_dataset(args.out_dir / POOL_DATASET, env[RL_TRAIN_POOL], env["dev"]),
         "sft_continuation_dataset": save_split_dataset(
             args.out_dir / "sft_continuation_dataset", continuation, sft["dev"]
         ),
         **{
-            f"env_rl_train_block_{name}_dataset": save_split_dataset(
-                args.out_dir / f"env_rl_train_block_{name}_dataset", rows, env["dev"]
-            )
+            block_dataset_name(name): save_split_dataset(args.out_dir / block_dataset_name(name), rows, env["dev"])
             for name, rows in blocks.items()
         },
     }
@@ -393,8 +403,9 @@ def main() -> int:
         },
         "train_test_split_copies": split_copies,
     }
-    if split_copies["env_rl_train_dataset"]:
-        verify_pool_dataset(args.out_dir / "env_rl_train_dataset")
+    if split_copies[POOL_DATASET]:
+        for name in (POOL_DATASET, *map(block_dataset_name, SANITY_BLOCKS)):
+            verify_pool_dataset(args.out_dir / name)
     (args.out_dir / "build_report.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     sys.stdout.write(json.dumps(report, indent=2) + "\n")
     return 0

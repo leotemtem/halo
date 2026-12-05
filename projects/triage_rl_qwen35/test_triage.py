@@ -23,9 +23,11 @@ if str(SCRIPT_DIR) not in sys.path:
 import build_triage_data  # noqa: E402
 from audit_triage import gate_rl_train_pool, run_audit  # noqa: E402
 from build_triage_data import (  # noqa: E402
+    POOL_DATASET,
     RL_TRAIN_ROWS_DIGEST,
     SANITY_BLOCKS,
     STAGE_TWO_DRAWS,
+    block_dataset_name,
     build_continuation_sft_rows,
     build_env_row,
     build_recovery_sft_rows,
@@ -587,10 +589,15 @@ class TestStageTwoArms(unittest.TestCase):
     pool = generate_rl_train_cases(CASES)
     rows = [build_env_row(case) for case in pool]
 
-    def _verify(self, rows: list[dict]) -> dict:
+    @property
+    def blocks(self) -> dict[str, list[dict]]:
+        by_id = {row["id"]: row for row in self.rows}
+        return {block_dataset_name(name): [by_id[i] for i in ids] for name, ids in SANITY_BLOCKS.items()}
+
+    def _verify(self, rows: list[dict], name: str = POOL_DATASET) -> dict:
         saved = {"train": Mock(to_list=Mock(return_value=rows))}
         with patch.object(build_triage_data, "load_from_disk", return_value=saved):
-            return verify_pool_dataset(Path("unused"))
+            return verify_pool_dataset(Path("data", name))
 
     def test_the_rows_the_trainer_reads_are_pinned_in_pool_order(self) -> None:
         self.assertEqual(rows_digest(self.rows), RL_TRAIN_ROWS_DIGEST)
@@ -600,18 +607,32 @@ class TestStageTwoArms(unittest.TestCase):
         changed = copy.deepcopy(self.rows)
         changed[3]["prompt"] += " "
         foreign = [build_env_row(CASES["train"][0])]
-        for rows in (changed, self.rows[::-1], foreign, []):
+        for rows in (changed, self.rows[::-1], self.rows[:-1], [*self.rows, self.rows[0]], foreign, []):
             with self.assertRaises(ValueError):
                 self._verify(rows)
+
+    def test_a_block_passes_under_its_own_name_alone_and_in_its_own_order(self) -> None:
+        block_a, block_b = (self.blocks[block_dataset_name(name)] for name in ("a", "b"))
+        changed = copy.deepcopy(block_a)
+        changed[0]["answer"] += " "
+        refused = (block_b, block_b[::-1], block_a[::-1], block_a[:5], [block_a[0]] * 6, changed, self.rows)
+        for rows in refused:
+            with self.assertRaises(ValueError):
+                self._verify(rows, block_dataset_name("a"))
+        for name in (POOL_DATASET, "env_dataset", "env_rl_train_block_c_dataset"):
+            with self.assertRaises(ValueError):
+                self._verify(block_a, name)
 
     def test_a_block_is_six_benign_pool_alerts_of_six_groups_and_passes_the_trainer_check(self) -> None:
         by_id = {case["id"]: case for case in self.pool}
         chosen = [by_id[case_id] for ids in SANITY_BLOCKS.values() for case_id in ids]
         self.assertEqual(len({case["group_id"] for case in chosen}), 12)
         self.assertEqual({case["variant"] for case in chosen}, {"benign"})
-        for ids in SANITY_BLOCKS.values():
+        for name, ids in SANITY_BLOCKS.items():
             self.assertEqual(sorted(len(by_id[case_id]["signal_sources"]) for case_id in ids), [2, 2, 3, 3, 3, 3])
-            self.assertEqual(self._verify([build_env_row(by_id[case_id]) for case_id in ids])["row_ids"], list(ids))
+            self.assertEqual(
+                self._verify(self.blocks[block_dataset_name(name)], block_dataset_name(name))["row_ids"], list(ids)
+            )
 
     def test_the_supervised_arm_holds_one_passing_investigation_per_alert_the_grpo_arm_draws(self) -> None:
         draws = self.pool[:STAGE_TWO_DRAWS]

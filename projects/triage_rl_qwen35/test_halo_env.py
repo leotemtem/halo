@@ -19,7 +19,9 @@ if str(SCRIPT_DIR) not in sys.path:
 import halo_env  # noqa: E402
 import yaml  # noqa: E402
 from build_triage_data import (  # noqa: E402
+    POOL_DATASET,
     SANITY_BLOCKS,
+    block_dataset_name,
     build_env_row,
     save_split_dataset,
     verify_pool_dataset,
@@ -147,14 +149,24 @@ class TestAlertTriageEnvironment(unittest.TestCase):
 
     def test_the_saved_pool_and_a_saved_block_read_back_as_the_pinned_rows(self) -> None:
         rows = [build_env_row(case) for case in POOL]
-        block = [row for row in rows if row["id"] in SANITY_BLOCKS["b"]]
+        by_id = {row["id"]: row for row in rows}
+        blocks = {block_dataset_name(name): [by_id[i] for i in ids] for name, ids in SANITY_BLOCKS.items()}
+        changed = [{**rows[0], "prompt": rows[0]["prompt"] + " "}, *rows[1:]]
+        refused = {
+            "truncated": (POOL_DATASET, rows[:-1]),
+            "changed": (POOL_DATASET, changed),
+            "swapped": (block_dataset_name("a"), blocks[block_dataset_name("b")][::-1]),
+            "repeated": (block_dataset_name("a"), [blocks[block_dataset_name("a")][0]] * 6),
+        }
         with tempfile.TemporaryDirectory() as scratch:
-            for name, train in (("pool", rows), ("block", block), ("reversed", rows[::-1])):
-                self.assertTrue(save_split_dataset(Path(scratch, name), train, train[:1]))
-            self.assertEqual(verify_pool_dataset(Path(scratch, "pool"))["row_ids"], [row["id"] for row in rows])
-            self.assertEqual(len(verify_pool_dataset(Path(scratch, "block"))["row_ids"]), 6)
-            with self.assertRaises(ValueError):
-                verify_pool_dataset(Path(scratch, "reversed"))
+            for name, train in ((POOL_DATASET, rows), *blocks.items()):
+                self.assertTrue(save_split_dataset(Path(scratch, "built", name), train, train[:1]))
+                read = verify_pool_dataset(Path(scratch, "built", name))["row_ids"]
+                self.assertEqual(read, [row["id"] for row in train])
+            for fault, (name, train) in refused.items():
+                save_split_dataset(Path(scratch, fault, name), train, train[:1])
+                with self.assertRaises(ValueError, msg=fault):
+                    verify_pool_dataset(Path(scratch, fault, name))
 
 
 if __name__ == "__main__":
