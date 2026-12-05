@@ -81,7 +81,7 @@ MECHANISMS: dict[str, dict[str, dict[str, tuple[str, ...]]]] = {
         },
         "mfa_events": {
             INDICATOR: ("denial_sequence",),
-            LEGITIMATE: ("fido2_after_push_timeout",),
+            LEGITIMATE: ("fido2_after_push_denials",),
             UNRESOLVED: ("partial_log_gap",),
         },
         "signin_history": {
@@ -110,6 +110,10 @@ NEUTRAL_MECHANISMS = {
     "approved_changes": ("none", "expired_travel", "other_country_travel", "rejected_travel"),
     "ip_reputation": ("residential", "mobile_carrier", "hosting"),
     "mfa_events": ("single_push", "totp"),
+}
+RL_TRAIN_NEUTRAL_MECHANISMS = {
+    **NEUTRAL_MECHANISMS,
+    "signin_history": (*NEUTRAL_MECHANISMS["signin_history"], "earlier_collector_outage"),
 }
 DISPOSITION_BY_VARIANT = {
     "incident": "escalate",
@@ -290,17 +294,7 @@ def _build_signin_history(ctx: _Context, mechanism: str) -> dict[str, Any]:
     elif mechanism in ("established_device", "established_network", "established_device_among_others"):
         among_others = mechanism == "established_device_among_others"
         if among_others:
-            # One other device, one day short of established; a shared minute keeps every record on its own date.
-            other_device, minute = f"d-{_hex(rng, 6)}", rng.randint(301, 600)
-            for days in rng.sample(range(1, 7), ESTABLISHED_PRIOR_DAYS - 1):
-                other = _signin_record(ctx, ctx.before(days=days, minutes=minute), home=False)
-                other.update(
-                    session_id=f"s-{_hex(rng, 8)}",
-                    device_id=other_device,
-                    ip_address=f"{rng.choice(_ADDRESS_BLOCKS)}.{rng.randint(10, 250)}",
-                    network_org=ctx.home_network,
-                )
-                records.append(other)
+            records.append(_signin_record(ctx, ctx.before(minutes=rng.randint(35, 75)), home=True))
         minute = rng.randint(0, 300) if among_others else None
         for days in rng.sample(range(1, 7), ESTABLISHED_PRIOR_DAYS if among_others else rng.randint(3, 5)):
             offset = rng.randint(0, 300) if minute is None else minute
@@ -321,9 +315,18 @@ def _build_signin_history(ctx: _Context, mechanism: str) -> dict[str, Any]:
             "gap_start_utc": ctx.before(hours=6) if purge else ctx.before(minutes=20),
             "gap_end_utc": _stamp(ctx.now + timedelta(hours=1 if purge else 3)),
         }
+    elif mechanism == "earlier_collector_outage":
+        ended_minutes_ago = rng.randint(15, 60)
+        coverage.update(
+            complete=False,
+            cause="collector_outage",
+            gap_start_utc=ctx.before(minutes=ended_minutes_ago + rng.randint(20, 90)),
+            gap_end_utc=ctx.before(minutes=ended_minutes_ago),
+        )
     elif mechanism != "sparse":
         raise ValueError(f"Unknown sign-in mechanism {mechanism!r}")
-    if coverage["complete"]:
+    # An earlier gap still lets a later device lookup resolve the alert's sign-in.
+    if coverage["complete"] or mechanism == "earlier_collector_outage":
         records.append(current)
     records.sort(key=lambda r: r.get("time_utc") or r["last_time_utc"], reverse=True)
     return {"user_id": ctx.user_id, "log_coverage": coverage, "records": records}
@@ -425,8 +428,21 @@ def _build_approved_changes(ctx: _Context, mechanism: str) -> dict[str, Any]:
         elsewhere = rng.sample([c for c in _COUNTRIES if c != ctx.country], 2)
         status = "approved" if mechanism == "multi_country_travel" else "pending_approval"
         itinerary = {"type": "travel", "status": status, "countries": rng.sample([ctx.country, *elsewhere], 3)}
-        other_trip = {"type": "travel", "status": "approved", "countries": rng.sample(elsewhere, 2)}
-        by_mechanism[mechanism] = rng.sample([{**itinerary, **covering}, {**other_trip, **covering}], 2)
+        trips = [{**itinerary, **covering}]
+        if mechanism == "multi_country_travel":
+            trips.append({**itinerary, "valid_from": ctx.day(-rng.randint(3, 8)), "valid_until": ctx.day(-1)})
+            if rng.random() < 0.5:
+                trips.append(
+                    {
+                        "type": "offboarding",
+                        "status": "completed",
+                        "effective_utc": _stamp(ctx.now + timedelta(days=rng.randint(1, 5))),
+                    }
+                )
+        else:
+            trips.append({**itinerary, **covering, "status": "approved", "countries": rng.sample(elsewhere, 2)})
+        rng.shuffle(trips)
+        by_mechanism[mechanism] = trips
     if mechanism not in by_mechanism:
         raise ValueError(f"Unknown change mechanism {mechanism!r}")
     drawn = by_mechanism[mechanism]
@@ -513,9 +529,14 @@ def _build_mfa_events(ctx: _Context, mechanism: str) -> dict[str, Any]:
                 "ip_address": ctx.source_ip,
             }
         )
-    elif mechanism == "denial_sequence":
-        inside = rng.sample(range(1, 28), PUSH_DENIAL_COUNT)
-        outside = rng.sample(range(35, 120), rng.randint(1, 3))
+    elif mechanism in ("denial_sequence", "fido2_after_push_denials"):
+        if mechanism == "fido2_after_push_denials":
+            final["method"] = "fido2_security_key"
+            inside = rng.sample(range(1, 28), rng.randint(PUSH_DENIAL_COUNT - 2, PUSH_DENIAL_COUNT - 1))
+            outside = rng.sample(range(35, 91), rng.randint(1, 2))
+        else:
+            inside = rng.sample(range(1, 28), PUSH_DENIAL_COUNT)
+            outside = rng.sample(range(35, 120), rng.randint(1, 3))
         for minutes in (*inside, *outside):
             events.append(
                 {
@@ -527,12 +548,6 @@ def _build_mfa_events(ctx: _Context, mechanism: str) -> dict[str, Any]:
                     "ip_address": ctx.source_ip,
                 }
             )
-    elif mechanism == "fido2_after_push_timeout":
-        final["method"] = "fido2_security_key"
-        events.append(
-            {**final, "evidence_id": ctx.eid(), "time_utc": ctx.before(minutes=rng.randint(1, 4)), "result": "timeout"}
-        )
-        events[-1]["method"] = "push_notification"
     elif mechanism == "partial_log_gap":
         log_status.update(
             complete=False,
@@ -599,11 +614,12 @@ def _build_case(
 ) -> dict[str, Any]:
     rng = ctx.rng
     tags = _assign_tags(variant, signal_sources, rng)
+    neutral_mechanisms = RL_TRAIN_NEUTRAL_MECHANISMS if split == RL_TRAIN_POOL else NEUTRAL_MECHANISMS
     telemetry: dict[str, dict[str, Any]] = {}
     mechanisms = {}
     for source in SOURCES:
         builder, store, key = _BUILDERS[source]
-        pool = MECHANISMS[split][source][tags[source]] if source in tags else NEUTRAL_MECHANISMS[source]
+        pool = MECHANISMS[split][source][tags[source]] if source in tags else neutral_mechanisms[source]
         mechanisms[source] = rng.choice(pool)
         telemetry[store] = {getattr(ctx, key): builder(ctx, mechanisms[source])}
     alert = {

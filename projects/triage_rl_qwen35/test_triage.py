@@ -11,7 +11,7 @@ import json
 import random
 import sys
 import unittest
-from collections import Counter
+from datetime import timedelta
 from itertools import combinations
 from pathlib import Path
 from unittest.mock import Mock, patch
@@ -51,6 +51,7 @@ from runbook import (  # noqa: E402
     Assessment,
     assess_source,
     decide,
+    parse_utc,
 )
 from scenarios import MECHANISMS, generate_all_cases, generate_rl_train_cases  # noqa: E402
 from tools import DEFAULT_MAX_CALLS, ReplaySession  # noqa: E402
@@ -489,12 +490,41 @@ class TestRlTrainPool(unittest.TestCase):
         final["result"] = "denied"
         self.assertEqual(assess_source("mfa_events", mfa, alert).tag, NEUTRAL)
 
+        mfa, alert = stored("benign", "mfa_events", "fido2_after_push_denials")
+        now = parse_utc(alert["timestamp_utc"])
+        final = next(e for e in mfa["events"] if e["time_utc"] == alert["timestamp_utc"])
+        ages = [now - parse_utc(e["time_utc"]) for e in mfa["events"] if e["type"] == "push_denied"]
+        self.assertIn(sum(timedelta(0) < age <= timedelta(minutes=30) for age in ages), (3, 4))
+        self.assertIn(sum(timedelta(minutes=35) <= age <= timedelta(minutes=90) for age in ages), (1, 2))
+        self.assertEqual(final["method"], "fido2_security_key")
+        reading = assess_source("mfa_events", mfa, alert)
+        self.assertEqual(reading.tag, LEGITIMATE)
+        self.assertEqual(reading.evidence_ids, (final["evidence_id"],))
+        final["method"] = "push_notification"
+        self.assertEqual(assess_source("mfa_events", mfa, alert).tag, NEUTRAL)
+
         changes, alert = stored("benign", "approved_changes", "multi_country_travel")
         reading = assess_source("approved_changes", changes, alert)
         self.assertEqual(reading.tag, LEGITIMATE)
-        self.assertEqual(len(changes["tickets"]), 2)
-        changes["tickets"] = [t for t in changes["tickets"] if t["evidence_id"] not in reading.evidence_ids]
+        decoys = [t for t in changes["tickets"] if t["evidence_id"] not in reading.evidence_ids]
+        expired = next(ticket for ticket in decoys if ticket["type"] == "travel")
+        self.assertIn(alert["geo_country"], expired["countries"])
+        previous_day = (parse_utc(alert["timestamp_utc"]) - timedelta(days=1)).date().isoformat()
+        self.assertEqual(expired["valid_until"], previous_day)
+        changes["tickets"] = decoys
         self.assertEqual(assess_source("approved_changes", changes, alert).tag, NEUTRAL)
+
+        future = []
+        for case in self.pool:
+            if case["mechanisms"].get("approved_changes") == "multi_country_travel":
+                alert = case["alert"]
+                payload = case["telemetry"]["approved_changes"][alert["user_id"]]
+                future.extend((ticket, alert) for ticket in payload["tickets"] if ticket["type"] == "offboarding")
+        self.assertTrue(future)
+        for ticket, alert in future:
+            delta = parse_utc(ticket["effective_utc"]) - parse_utc(alert["timestamp_utc"])
+            self.assertIn(delta, [timedelta(days=days) for days in range(1, 6)])
+            self.assertEqual(assess_source("approved_changes", {"tickets": [ticket]}, alert).tag, NEUTRAL)
 
         device, alert = stored("benign", "device_record", "assignment_record")
         self.assertEqual(assess_source("device_record", device, alert).tag, LEGITIMATE)
@@ -508,15 +538,42 @@ class TestRlTrainPool(unittest.TestCase):
         reading = assess_source("signin_history", history, alert)
         self.assertEqual(reading.tag, LEGITIMATE)
         current = next(r for r in history["records"] if r["time_utc"] == alert["timestamp_utc"])
-        by_device = Counter(
-            r["device_id"] for r in history["records"] if r is not current and r["country"] == current["country"]
-        )
-        self.assertEqual(by_device[current["device_id"]], ESTABLISHED_PRIOR_DAYS)
-        self.assertIn(ESTABLISHED_PRIOR_DAYS - 1, [n for d, n in by_device.items() if d != current["device_id"]])
+        prior = [r for r in history["records"] if r is not current and r["device_id"] == current["device_id"]]
+        self.assertEqual(len(prior), ESTABLISHED_PRIOR_DAYS)
+        self.assertEqual(len({r["time_utc"][:10] for r in prior}), ESTABLISHED_PRIOR_DAYS)
+        self.assertEqual({r["country"] for r in prior}, {current["country"]})
+        self.assertEqual(set(reading.evidence_ids), {r["evidence_id"] for r in [current, *prior]})
+        now = parse_utc(alert["timestamp_utc"])
+        near = [
+            r for r in history["records"]
+            if timedelta(minutes=35) <= now - parse_utc(r["time_utc"]) <= timedelta(minutes=75)
+        ]
+        self.assertEqual(len(near), 1)
+        distractor = near[0]
+        for field in ("country", "device_id", "session_id", "network_org"):
+            self.assertNotEqual(distractor[field], current[field])
         for record in history["records"]:
             if record["evidence_id"] in reading.evidence_ids:
                 without = {**history, "records": [r for r in history["records"] if r is not record]}
                 self.assertEqual(assess_source("signin_history", without, alert).tag, NEUTRAL)
+        distractor["time_utc"] = (now - timedelta(minutes=30)).strftime("%Y-%m-%dT%H:%M:%SZ")
+        self.assertEqual(assess_source("signin_history", history, alert).tag, INDICATOR)
+
+    def test_an_earlier_collector_outage_is_neutral_and_leaves_the_alert_signin_available(self) -> None:
+        earlier_gaps = 0
+        for case in self.pool:
+            alert = case["alert"]
+            history = case["telemetry"]["signin_history"][alert["user_id"]]
+            coverage = history["log_coverage"]
+            if coverage.get("cause") != "collector_outage" or "signin_history" in case["signal_sources"]:
+                continue
+            earlier_gaps += 1
+            now = parse_utc(alert["timestamp_utc"])
+            age = now - parse_utc(coverage["gap_end_utc"])
+            self.assertTrue(timedelta(minutes=15) <= age <= timedelta(minutes=60))
+            self.assertEqual(assess_source("signin_history", history, alert).tag, NEUTRAL)
+            self.assertTrue(any(r["time_utc"] == alert["timestamp_utc"] for r in history["records"]))
+        self.assertGreater(earlier_gaps, 0)
 
     def test_gate_refuses_a_pool_holding_a_held_out_or_a_train_case(self) -> None:
         for split in ("dev", "final", "train"):
