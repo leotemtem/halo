@@ -42,6 +42,7 @@ from grader import (  # noqa: E402
     grade_triage_episode,
     reward_group_report,
     risk_ranked_recall,
+    rollout_objective,
     select_review_queue,
     summarize_triage_grades,
     verified_incident_recall_at_budget,
@@ -363,6 +364,30 @@ class TestGrader(unittest.TestCase):
         self.assertEqual(parse_qwen_tool_calls(block), [("get_device_record", {"device_id": "d-1a2b3c"})])
         wire = '<tool_call>{"name": "get_mfa_events", "arguments": {"user_id": "u-000001"}}</tool_call>'
         self.assertEqual(parse_qwen_tool_calls(wire), [("get_mfa_events", {"user_id": "u-000001"})])
+
+    def test_training_pays_an_unsupported_dismissal_nothing_and_every_other_reply_its_objective(self) -> None:
+        benign = next(
+            c
+            for c in CASES["train"]
+            if c["variant"] == "benign" and len(c["reference"]["sufficient_evidence_sets"][0]) > 1
+        )
+        incident = next(c for c in CASES["train"] if c["variant"] == "incident")
+        graded = {}
+        for name, case, disposition in (("dismissal", benign, None), ("escalation", incident, None)):
+            session = _investigate(case)
+            cited = _cited(case, session)
+            graded[name] = _grade(case, _reply(case, cited, disposition), session)
+            graded[f"partial {name}"] = _grade(case, _reply(case, cited[:1], disposition), session)
+            graded[f"uncited {name}"] = _grade(case, _reply(case, [], disposition), session)
+        self.assertGreater(graded["partial dismissal"].objective, 0.2)
+        self.assertEqual(graded["uncited dismissal"].objective, 0.10)
+        for name, grade in graded.items():
+            credited = rollout_objective(grade, credit_unsupported_dismissal=True)
+            trained = rollout_objective(grade, credit_unsupported_dismissal=False)
+            self.assertEqual(credited, grade.objective, name)
+            unsupported_dismissal = name in ("partial dismissal", "uncited dismissal")
+            self.assertEqual(trained, 0.0 if unsupported_dismissal else grade.objective, name)
+        self.assertEqual(rollout_objective(graded["dismissal"], credit_unsupported_dismissal=False), 1.0)
 
 
 class TestReviewQueue(unittest.TestCase):

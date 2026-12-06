@@ -136,7 +136,8 @@ class TestAlertTriageEnvironment(unittest.TestCase):
             settled[disposition] = self.environment.get_trajectories([episode])[0]
         dismissed, reviewed = settled["dismiss"], settled["request_analyst_review"]
         details = [t.info["reward_details"]["triage"] for t in (dismissed, reviewed)]
-        self.assertEqual(details[0], {**details[1], "disposition": "dismiss", "strict_pass": True})
+        dismissal_only = {"disposition": "dismiss", "strict_pass": True, "graded_objective": 1.0}
+        self.assertEqual(details[0], {**details[1], **dismissal_only})
         self.assertEqual(details[0]["case_id"], case["id"])
         self.assertTrue(details[1]["citation_valid"] and details[1]["sufficient_evidence"])
         penalties = [
@@ -146,6 +147,26 @@ class TestAlertTriageEnvironment(unittest.TestCase):
         self.assertEqual(penalties[0], penalties[1])
         self.assertEqual((dismissed.total_reward, reviewed.total_reward), (1.0, 0.0))
         json.dumps(details)
+
+    def test_the_recipe_pays_a_dismissal_citing_half_a_deciding_set_what_it_pays_a_review(self) -> None:
+        case = next(
+            c for c in POOL if c["variant"] == "benign" and len(c["reference"]["sufficient_evidence_sets"][0]) > 1
+        )
+        rewards = {}
+        for name, kwargs in (("recipe", RECIPE["environment_kwargs"]), ("credited", {"tool_success_reward": 0.0})):
+            self.environment = build_environment(halo_env.ENVIRONMENT_TYPE, {**kwargs, "max_turns": 5})
+            for disposition in ("dismiss", "request_analyst_review"):
+                episode = self._reset(case)
+                for index, (tool, arguments) in enumerate(case["reference"]["recommended_tools"]):
+                    self.environment.step([episode], [""], [{"tool_calls": [_tool_call(index, tool, arguments)]}])
+                cited = case["reference"]["sufficient_evidence_sets"][0][:1]
+                self.environment.step([episode], [_final_reply(case, cited, disposition)], [{}])
+                trajectory = self.environment.get_trajectories([episode])[0]
+                rewards[name, disposition] = trajectory.total_reward
+                self.assertEqual(trajectory.info["triage_grade"].objective > 0, disposition == "dismiss")
+        self.assertEqual(rewards["recipe", "dismiss"], rewards["recipe", "request_analyst_review"])
+        self.assertEqual(rewards["recipe", "dismiss"], 0.0)
+        self.assertGreater(rewards["credited", "dismiss"], 0.2)
 
     def test_the_saved_pool_and_a_saved_block_read_back_as_the_pinned_rows(self) -> None:
         rows = [build_env_row(case) for case in POOL]

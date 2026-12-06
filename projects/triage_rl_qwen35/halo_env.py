@@ -9,7 +9,7 @@ from __future__ import annotations
 import json
 from typing import Any
 
-from grader import grade_triage_episode
+from grader import grade_triage_episode, rollout_objective
 from tools import DEFAULT_MAX_CALLS, TOOL_SCHEMAS, TRIAGE_SYSTEM_PROMPT, ReplaySession
 
 from halo.environments.episodes.episode_keys import ANSWER_KEY, COMPLETED_KEY, REWARD_DETAILS_KEY
@@ -31,8 +31,15 @@ class AlertTriageEnvironment(NativeToolUseEnvironment):
     requires_answer = True
     SHAPING_COMPONENTS = ("triage_shaping",)
 
-    def __init__(self, max_tool_calls: int = DEFAULT_MAX_CALLS, max_turns: int | None = None, **kwargs: Any):
+    def __init__(
+        self,
+        max_tool_calls: int = DEFAULT_MAX_CALLS,
+        max_turns: int | None = None,
+        credit_unsupported_dismissal: bool = True,
+        **kwargs: Any,
+    ):
         self.max_tool_calls = max_tool_calls
+        self.credit_unsupported_dismissal = credit_unsupported_dismissal
         kwargs.setdefault("system_prompt", TRIAGE_SYSTEM_PROMPT)
         kwargs.setdefault("max_tool_calls_per_turn", 1)
         # Two turns past the budget: one whose call is refused, and the final reply after it.
@@ -110,6 +117,7 @@ class AlertTriageEnvironment(NativeToolUseEnvironment):
             truncated=not completed,
         )
         trajectory.info["triage_grade"] = grade
+        objective = rollout_objective(grade, credit_unsupported_dismissal=self.credit_unsupported_dismissal)
         # Saved with each rollout's completion, so two replies to one alert can be compared term by term.
         trajectory.info.setdefault(REWARD_DETAILS_KEY, {})["triage"] = {
             "case_id": grade.case_id,
@@ -123,8 +131,9 @@ class AlertTriageEnvironment(NativeToolUseEnvironment):
             "invalid_calls": session.invalid_calls,
             "truncated": grade.truncated,
             "strict_pass": grade.passed,
+            "graded_objective": grade.objective,
         }
-        return EpisodeGrade(objective=grade.objective, shaping={"triage_shaping": grade.shaping})
+        return EpisodeGrade(objective=objective, shaping={"triage_shaping": grade.shaping})
 
     def rollout_metrics(self, trajectory: Trajectory) -> dict[str, float]:
         metrics = super().rollout_metrics(trajectory)

@@ -25,6 +25,7 @@ max_turns: 5              # 3 lookups, one refused call past the budget, and the
 environment_kwargs:
   max_tool_calls: 3
   max_tool_calls_per_turn: 1
+  credit_unsupported_dismissal: false   # a dismissal citing no deciding set earns 0.0 in training, as a review does
   no_tool_use_penalty: 0.15
   tool_success_reward: 0.0   # the triage grader is the whole reward: a lookup earns nothing for being made
   turn_overflow_penalty: 0.15
@@ -39,6 +40,7 @@ rollout_thinking: false    # as in SFT and in the evaluator: the reasoning block
 
 # --- GRPO ---
 loss_type: dapo
+scale_rewards: none        # advantages keep the size of the reward gap: one alert a step leaves no batch to scale by
 num_generations: 8
 beta: 0.02
 epsilon: 0.2

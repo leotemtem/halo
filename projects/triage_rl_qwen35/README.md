@@ -53,3 +53,22 @@ Run `test_halo_env.py` inside the Halo image to check reset, tool calls, and gra
 `launch_hf_jobs_env_grpo.py` submits one H200 job for vLLM and one for the trainer in the same network group. Run the launcher with `huggingface_hub>=2.5.0` and a credential for HF Jobs and the private bucket. The launcher's docstring lists the files to stage under `--inputs`. Take the two Hopper kernel files from [Halo's gated delta backward fix](https://github.com/whitecircle/halo/commit/b88c7fa60f1c9958a4e78bf80882fd81fc4659d3).
 
 The launcher saves adapters to the private bucket. Check the first two steps for parsed tool calls, rewards, and weight sync after an optimizer step before measuring the pilot against SFT.
+
+## Stage 2 rules, fixed before any Stage 2 run
+
+Both arms start from the Stage 1b recovery merge and see the pool's first 60 alerts in order, one alert a step, with saves at steps 20, 40 and 60. Arm A is supervised (`configs/sft-continuation-qwen3.5-9b-triage-lora.yaml`); Arm B is GRPO (`configs/env-grpo-qwen3.5-9b-triage.yaml`). Step 60 against step 60 is the exposure-matched comparison.
+
+In training only, a dismissal whose valid citations cover no deciding set earns an objective of 0.0 (`credit_unsupported_dismissal: false`), and advantages are not rescaled (`scale_rewards: none`). The evaluator's grading does not change.
+
+Each save is scored on dev at temperature 0.2 with seeds 42, 43 and 44 (291 rollouts) and once at temperature 0. A save is eligible when all of these hold:
+
+- verified incident recall at the 50% review budget is at least 92/99;
+- analyst workload is at most 211/291;
+- no incident is dismissed;
+- no conflict or unresolved case is dismissed at temperature 0, and at most one such rollout is at temperature 0.2. Every one is reported.
+
+Eligible saves rank by recall, then strict benign dismissals, then lower workload.
+
+A Stage 2 save replaces Stage 1b only if it is eligible and beats Stage 1b on strict pass in a paired test that respects dev's 24 alert groups: sum the per-rollout strict-pass differences (save minus Stage 1b) within each alert group, then run a sign-flip test on the group totals, exact over the groups whose total is not zero. The mean difference must be positive and the two-sided p-value at most 0.05/k, where k is the number of Stage 2 saves scored, extra training seeds included. A group-bootstrap interval is reported beside it. If no save clears the test, Stage 1b ships and Stage 2 is reported as no demonstrated lift, with the full-evidence, note-flip and general-capability comparisons.
+
+The six-step sanity run on block A (`--block a --steps 6`) comes first. Its saved rollouts must show, in one step, a dismissal and a review with equal penalties and different rewards and advantages, and a nonzero policy gradient. If it shows neither by Dec 7 12:00 UTC, Arm B is dropped.

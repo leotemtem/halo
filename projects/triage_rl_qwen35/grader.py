@@ -280,6 +280,16 @@ def grade_i2c_next_action(
     return 0.0
 
 
+def rollout_objective(grade: TriageGrade, *, credit_unsupported_dismissal: bool) -> float:
+    """The objective a training rollout earns: ``grade.objective``, or 0.0 for a dismissal whose valid citations
+    cover no deciding set when ``credit_unsupported_dismissal`` is off. Evaluation reads ``grade`` itself.
+    """
+    supported = grade.sufficient_evidence and grade.citation_valid
+    if not credit_unsupported_dismissal and grade.pred_disposition == "dismiss" and not supported:
+        return 0.0
+    return grade.objective
+
+
 REVIEW_BUDGET = 0.50
 _DISPOSITION_RANK = {"escalate": 2, "request_analyst_review": 1}
 
