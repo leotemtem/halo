@@ -290,12 +290,23 @@ def eval_general(model: str = "Qwen/Qwen3.5-9B", tag: str = "base", enable_think
     secrets=[modal.Secret.from_name("huggingface-secret")],
     timeout=2 * 3600,
 )
-def score_stage_two_save(model: str, tag: str, merge_adapter: bool = False) -> dict:
+def score_stage_two_save(
+    model: str,
+    tag: str,
+    merge_adapter: bool = False,
+    base: str = "/mnt/halo/checkpoints/sft-recovery-s42-r2-merged",
+) -> dict:
     """Scores one Stage 2 save as the Stage 2 rules ask: dev at temperature 0.2 over three seeds, dev once at
-    temperature 0, and the full-evidence control. Returns each report without its per-case rows.
+    temperature 0, and the full-evidence control. Returns each report without its per-case rows. An adapter is
+    merged first, onto the pinned parent ``base`` under the path the training job knew it by.
     """
     _prep_and_build_private_data()
     if merge_adapter:
+        _verify_stage_two_parent(base)
+        trained_on = Path(json.loads(Path(model, "adapter_config.json").read_text())["base_model_name_or_path"])
+        if not trained_on.exists():
+            trained_on.parent.mkdir(parents=True, exist_ok=True)
+            trained_on.symlink_to(base)
         merged_dir = f"/mnt/halo/checkpoints/{tag}-merged"
         _merge_adapter(model, merged_dir)
         volume.commit()
