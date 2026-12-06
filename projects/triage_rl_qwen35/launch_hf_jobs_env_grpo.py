@@ -51,6 +51,16 @@ exec torchrun --nproc_per_node=1 "$project/train_env_grpo.py" \
 """
 
 
+def _clean_head() -> str:
+    """The checkout's commit; raises on uncommitted changes, which the staged ``project/`` could not match."""
+    repo = PINS.parents[3]
+    if subprocess.run(["git", "status", "--porcelain"], cwd=repo, capture_output=True, text=True, check=True).stdout:
+        raise RuntimeError("Commit the working tree first: the job records the revision its project/ was staged from.")
+    return subprocess.run(
+        ["git", "rev-parse", "HEAD"], cwd=repo, capture_output=True, text=True, check=True
+    ).stdout.strip()
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--hf-user", required=True, help="HF namespace owning the private bucket.")
@@ -61,6 +71,9 @@ def main() -> int:
     parser.add_argument("--save-steps", type=int, default=20, help="Optimizer steps between checkpoint saves.")
     parser.add_argument("--timeout", default="2h", help="Time limit for each job, for example 30m or 2h.")
     parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument(
+        "--revision", help="Commit the staged project/ came from, when launching outside a git checkout."
+    )
     parser.add_argument(
         "--block",
         choices=sorted(SANITY_BLOCKS),
@@ -77,12 +90,7 @@ def main() -> int:
     if input_path.is_absolute() or input_path == PurePosixPath(".") or ".." in input_path.parts:
         parser.error("--inputs must name a directory relative to the bucket root.")
 
-    repo = PINS.parents[3]
-    if subprocess.run(["git", "status", "--porcelain"], cwd=repo, capture_output=True, text=True, check=True).stdout:
-        raise RuntimeError("Commit the working tree first: the job records the revision its project/ was staged from.")
-    revision = subprocess.run(
-        ["git", "rev-parse", "HEAD"], cwd=repo, capture_output=True, text=True, check=True
-    ).stdout.strip()
+    revision = args.revision or _clean_head()
     pins = json.loads(PINS.read_text(encoding="utf-8"))
     staged = {
         "qwen3.5-native.jinja": pins["chat_template_sha256"],
