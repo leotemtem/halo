@@ -262,6 +262,52 @@ def eval_triage(
     )
 
 
+@app.function(
+    image=code_image,
+    gpu=GPU_TYPE,
+    volumes={"/mnt/halo": volume},
+    secrets=[modal.Secret.from_name("huggingface-secret")],
+    timeout=3600,
+)
+def eval_general(model: str = "Qwen/Qwen3.5-9B", tag: str = "base", enable_thinking: bool = False) -> dict:
+    """Scores ``model`` on the GSM8K slice and the plain-chat prompts of ``eval_general.py``."""
+    name = f"general_{tag}" + ("_thinking" if enable_thinking else "")
+    out_path = f"/mnt/halo/reports/triage/v2/{name}.json"
+    Path(out_path).parent.mkdir(parents=True, exist_ok=True)
+    cmd = ["python3", "projects/triage_rl_qwen35/eval_general.py", "--model", model, "--out", out_path]
+    cmd += ["--chat-template", CHAT_TEMPLATE] + (
+        ["--enable-thinking", "--max-new-tokens=4096"] if enable_thinking else []
+    )
+    subprocess.run(cmd, cwd="/workspace", check=True)
+    volume.commit()
+    return json.loads(Path(out_path).read_text(encoding="utf-8"))
+
+
+@app.function(
+    image=code_image,
+    gpu=GPU_TYPE,
+    volumes={"/mnt/halo": volume},
+    secrets=[modal.Secret.from_name("huggingface-secret")],
+    timeout=2 * 3600,
+)
+def score_stage_two_save(model: str, tag: str, merge_adapter: bool = False) -> dict:
+    """Scores one Stage 2 save as the Stage 2 rules ask: dev at temperature 0.2 over three seeds, dev once at
+    temperature 0, and the full-evidence control. Returns each report without its per-case rows.
+    """
+    _prep_and_build_private_data()
+    if merge_adapter:
+        merged_dir = f"/mnt/halo/checkpoints/{tag}-merged"
+        _merge_adapter(model, merged_dir)
+        volume.commit()
+        model = merged_dir
+    reports = {
+        "dev": _evaluate(model, f"{tag}_dev", "dev"),
+        "dev_t0": _evaluate(model, f"{tag}-t0_dev", "dev", seeds="42", temperature=0.0),
+        "dev_full_evidence": _evaluate(model, f"{tag}_dev_full-evidence", "dev", "full-evidence"),
+    }
+    return {name: {k: v for k, v in r.items() if not isinstance(v, list)} for name, r in reports.items()}
+
+
 def _evaluate(
     model: str,
     name: str,
@@ -456,6 +502,29 @@ def stage_parent_checkpoint(bucket_dir: str, base: str = "/mnt/halo/checkpoints/
         raise RuntimeError(f"{remote} read back with different bytes than {base}")
     print(json.dumps(source, indent=2), flush=True)  # noqa: T201
     return source
+
+
+@app.function(
+    image=transfer_image,
+    volumes={"/mnt/halo": volume},
+    secrets=[modal.Secret.from_name("huggingface-secret")],
+    timeout=3600,
+)
+def fetch_run(bucket_dir: str, tag: str) -> dict:
+    """Copies an HF Jobs run directory from the private bucket to ``/mnt/halo/checkpoints/<tag>-lora`` and records
+    the run in the lineage with each saved adapter's SHA-256.
+    """
+    out = Path(f"/mnt/halo/checkpoints/{tag}-lora")
+    subprocess.run(["hf", "buckets", "sync", f"hf://buckets/{bucket_dir}", str(out)], check=True)
+    adapters = {
+        path.parent.name: hashlib.sha256(path.read_bytes()).hexdigest()
+        for path in sorted(out.glob("checkpoint-*/adapter_model.safetensors"))
+    }
+    entry = {"bucket_dir": bucket_dir, "adapter_dir": str(out), "adapter_sha256": adapters}
+    _record_lineage(tag, **entry)
+    volume.commit()
+    print(json.dumps(entry, indent=2), flush=True)  # noqa: T201
+    return entry
 
 
 @app.function(
