@@ -3,25 +3,24 @@
 The input directory in the private bucket contains a merged SFT checkpoint under
 `model/`, the triage project under `project/`, `qwen3.5-native.jinja`, and the
 two kernel files of Halo commit b88c7fa6 (the Hopper gated-delta backward fix) under `hopper/`,
-which the trainer job checks against `HOPPER_KERNEL_SHA256` before it uses them.
+and the staged commit's hash in `project.revision`. The trainer job checks every one of them against
+`configs/stage-two-pins.json` and the launching checkout before it trains.
 The trainer saves checkpoints under `runs/<network-group>/` in the bucket.
 """
 
 from __future__ import annotations
 
 import argparse
+import json
+import subprocess
 import sys
 from datetime import UTC, datetime
-from pathlib import PurePosixPath
+from pathlib import Path, PurePosixPath
 
 from build_triage_data import POOL_DATASET, SANITY_BLOCKS, block_dataset_name
 from huggingface_hub import HfApi, Volume, get_token
 
-# SHA-256 of `git show b88c7fa6:halo/kernels/<file>` in whitecircle/halo.
-HOPPER_KERNEL_SHA256 = {
-    "fla_launch.py": "b8bff6f406d06651d4e5eea5dbb76ad37022668b567837301ef132eee66ebf90",
-    "gated_delta_backward.py": "60c2340acd36bc4bee439e2efb3083892ad93c4c1ec0175fd9db17e6c2b26131",
-}
+PINS = Path(__file__).resolve().parent / "configs" / "stage-two-pins.json"
 
 TRAINER_SCRIPT = """
 inputs=$1
@@ -30,13 +29,17 @@ steps=$3
 seed=$4
 save_steps=$5
 dataset=$6
-kernel_sums=$7
+input_sums=$7
+template_sum=$8
+revision=$9
 export VLLM_GROUP_HOST="${HF_NETWORK_GROUP_PREFIX}trainer"
 rollout_url="http://${HF_NETWORK_GROUP_PREFIX}vllm:8000"
 project=projects/triage_rl_qwen35
 mkdir -p "$project"
 cp -R "$inputs/project/." "$project/"
-(cd "$inputs/hopper" && sha256sum -c - <<<"$kernel_sums")
+(cd "$inputs" && sha256sum -c --quiet - <<<"$input_sums")
+sha256sum -c --quiet - <<<"$template_sum  jinja-templates/qwen3/qwen3.5-native.jinja"
+[ "$(cat "$inputs/project.revision")" = "$revision" ]
 cp "$inputs/hopper/"{fla_launch,gated_delta_backward}.py halo/kernels/
 python3 "$project/build_triage_data.py" --out-dir data/triage_rl_qwen35
 sed -i "s#^dataset: .*#dataset: data/triage_rl_qwen35/$dataset#" "$project/configs/env-grpo-qwen3.5-9b-triage.yaml"
@@ -73,6 +76,20 @@ def main() -> int:
     input_path = PurePosixPath(args.inputs)
     if input_path.is_absolute() or input_path == PurePosixPath(".") or ".." in input_path.parts:
         parser.error("--inputs must name a directory relative to the bucket root.")
+
+    repo = PINS.parents[3]
+    if subprocess.run(["git", "status", "--porcelain"], cwd=repo, capture_output=True, text=True, check=True).stdout:
+        raise RuntimeError("Commit the working tree first: the job records the revision its project/ was staged from.")
+    revision = subprocess.run(
+        ["git", "rev-parse", "HEAD"], cwd=repo, capture_output=True, text=True, check=True
+    ).stdout.strip()
+    pins = json.loads(PINS.read_text(encoding="utf-8"))
+    staged = {
+        "qwen3.5-native.jinja": pins["chat_template_sha256"],
+        **{f"hopper/{name}": digest for name, digest in pins["hopper_kernels"]["files"].items()},
+        **{f"model/{name}": digest for name, digest in pins["parent_checkpoint"]["files"].items()},
+    }
+    input_sums = "".join(f"{digest}  {name}\n" for name, digest in staged.items())
 
     if not (token := get_token()):
         raise RuntimeError("Hugging Face Jobs requires a credential with access to the private bucket.")
@@ -136,7 +153,9 @@ def main() -> int:
                 str(args.seed),
                 str(args.save_steps),
                 block_dataset_name(args.block) if args.block else POOL_DATASET,
-                "".join(f"{digest}  {name}\n" for name, digest in HOPPER_KERNEL_SHA256.items()),
+                input_sums,
+                pins["chat_template_sha256"],
+                revision,
             ],
             name=f"{args.network_group}-trainer",
             network_aliases=["trainer"],

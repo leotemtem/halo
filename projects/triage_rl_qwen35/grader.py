@@ -5,7 +5,9 @@ evidence-verified incident recall at a fixed analyst review budget, and the per-
 from __future__ import annotations
 
 import hashlib
+import itertools
 import json
+import random
 import re
 from collections import Counter, defaultdict
 from dataclasses import dataclass
@@ -288,6 +290,27 @@ def rollout_objective(grade: TriageGrade, *, credit_unsupported_dismissal: bool)
     if not credit_unsupported_dismissal and grade.pred_disposition == "dismiss" and not supported:
         return 0.0
     return grade.objective
+
+
+def paired_group_sign_flip(group_totals: list[float], flips: int = 100_000, seed: int = 0) -> dict[str, float]:
+    """Two-sided sign-flip test that the paired differences summed within each alert group centre on zero: exact
+    over up to 20 groups with a nonzero total, ``flips`` seeded random sign patterns beyond that. Returns the summed
+    difference, the count of nonzero groups and the p-value (1.0 when every total is zero).
+    """
+    totals = [total for total in group_totals if total]
+    observed = abs(sum(totals))
+    if len(totals) <= 20:
+        patterns = itertools.product((1, -1), repeat=len(totals))
+        count = 2 ** len(totals)
+    else:
+        rng = random.Random(seed)
+        patterns = ([rng.choice((1, -1)) for _ in totals] for _ in range(flips))
+        count = flips
+    extreme = sum(
+        abs(sum(sign * total for sign, total in zip(pattern, totals, strict=True))) >= observed - 1e-12
+        for pattern in patterns
+    )
+    return {"summed_difference": sum(totals), "nonzero_groups": len(totals), "p_value": extreme / count}
 
 
 REVIEW_BUDGET = 0.50

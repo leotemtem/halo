@@ -20,6 +20,7 @@ Usage:
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import subprocess
@@ -35,6 +36,7 @@ CHAT_TEMPLATE = "jinja-templates/qwen3/qwen3.5-native.jinja"
 # One batch size for every checkpoint of a comparison: the evaluator seeds each batch by its offset, so a different
 # batch size draws different samples.
 EVAL_BATCH_SIZE = 16
+STAGE_TWO_PINS = "projects/triage_rl_qwen35/configs/stage-two-pins.json"
 
 app = modal.App("halo-triage-rl-qwen35")
 
@@ -66,7 +68,41 @@ code_image = (
     else base_image
 )
 
+transfer_image = modal.Image.debian_slim(python_version="3.12").pip_install("huggingface_hub>=2.5.0")
+
 volume = modal.Volume.from_name("halo-defsec-runs", create_if_missing=True, version=2)
+
+
+def _file_digests(root: Path) -> dict[str, str]:
+    """SHA-256 of every file under ``root``, keyed by its path relative to ``root``."""
+    digests = {}
+    for path in sorted(p for p in root.rglob("*") if p.is_file()):
+        digest = hashlib.sha256()
+        with path.open("rb") as stream:
+            for chunk in iter(lambda: stream.read(1 << 24), b""):
+                digest.update(chunk)
+        digests[path.relative_to(root).as_posix()] = digest.hexdigest()
+    return digests
+
+
+def _verify_stage_two_parent(base: str) -> dict[str, str]:
+    """Raises unless ``base`` and the image's chat template are the files ``STAGE_TWO_PINS`` names; returns the
+    digests both arms record.
+    """
+    pins = json.loads(Path("/workspace", STAGE_TWO_PINS).read_text(encoding="utf-8"))
+    template = hashlib.sha256(Path("/workspace", CHAT_TEMPLATE).read_bytes()).hexdigest()
+    if template != pins["chat_template_sha256"]:
+        raise RuntimeError(f"{CHAT_TEMPLATE} hashes to {template}, not the pinned {pins['chat_template_sha256']}")
+    found = _file_digests(Path(base))
+    if found != pins["parent_checkpoint"]["files"]:
+        differing = sorted(
+            name
+            for name in found.keys() | pins["parent_checkpoint"]["files"].keys()
+            if found.get(name) != pins["parent_checkpoint"]["files"].get(name)
+        )
+        raise RuntimeError(f"{base} is not the pinned Stage 2 parent; differing files: {differing}")
+    manifest = hashlib.sha256(json.dumps(found, sort_keys=True).encode()).hexdigest()
+    return {"parent_manifest_sha256": manifest, "chat_template_sha256": template}
 
 
 def _prep_and_build_private_data() -> None:
@@ -401,6 +437,28 @@ def train_sft_recovery(
 
 
 @app.function(
+    image=transfer_image,
+    cpu=4,
+    volumes={"/mnt/halo": volume},
+    secrets=[modal.Secret.from_name("huggingface-secret")],
+    timeout=2 * 3600,
+)
+def stage_parent_checkpoint(bucket_dir: str, base: str = "/mnt/halo/checkpoints/sft-recovery-s42-r2-merged") -> dict:
+    """Copies ``base`` to ``<bucket_dir>/model`` in the private HF bucket, reads the copy back and raises unless
+    every file's SHA-256 matches. Returns the per-file digests, which ``STAGE_TWO_PINS`` records.
+    """
+    source = _file_digests(Path(base))
+    remote = f"hf://buckets/{bucket_dir}/model"
+    readback = Path("/tmp/readback")
+    subprocess.run(["hf", "buckets", "sync", base, remote], check=True)
+    subprocess.run(["hf", "buckets", "sync", remote, str(readback)], check=True)
+    if _file_digests(readback) != source:
+        raise RuntimeError(f"{remote} read back with different bytes than {base}")
+    print(json.dumps(source, indent=2), flush=True)  # noqa: T201
+    return source
+
+
+@app.function(
     image=code_image,
     gpu=GPU_TYPE,
     volumes={"/mnt/halo": volume},
@@ -408,13 +466,17 @@ def train_sft_recovery(
     timeout=2 * 3600,
 )
 def train_sft_continuation(
-    base: str = "/mnt/halo/checkpoints/sft-recovery-s42-r2-merged", tag: str = "sft-continuation-s42", seed: int = 42
+    base: str = "/mnt/halo/checkpoints/sft-recovery-s42-r2-merged",
+    tag: str = "sft-continuation-s42",
+    seed: int = 42,
+    revision: str = "",
 ) -> dict:
     """Stage 2a: continues ``base`` on one supervised investigation per alert the GRPO arm draws, and merges every
     saved step for scoring. Returns the lineage entry, which names the pool and the alerts trained on.
     """
     from transformers import AutoTokenizer  # noqa: PLC0415  # in the image only
 
+    parent = _verify_stage_two_parent(base)
     _prep_and_build_private_data()
     data_dir = Path("/mnt/halo/data/triage_rl_qwen35")
     stage_two = json.loads((data_dir / "build_report.json").read_text(encoding="utf-8"))["stage_two"]
@@ -451,6 +513,9 @@ def train_sft_continuation(
         _merge_adapter(str(checkpoint), merged[checkpoint.name])
     entry = {
         "base": base,
+        **parent,
+        "project_revision": revision,
+        "seed": seed,
         "adapter_dir": adapter_out,
         "merged_dirs": merged,
         "pool_rows_digest": stage_two["pool_rows_digest"],

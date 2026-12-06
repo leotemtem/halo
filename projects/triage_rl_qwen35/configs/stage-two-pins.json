@@ -1,0 +1,28 @@
+{
+  "hopper_kernels": {
+    "commit": "b88c7fa60f1c9958a4e78bf80882fd81fc4659d3",
+    "files": {
+      "fla_launch.py": "b8bff6f406d06651d4e5eea5dbb76ad37022668b567837301ef132eee66ebf90",
+      "gated_delta_backward.py": "60c2340acd36bc4bee439e2efb3083892ad93c4c1ec0175fd9db17e6c2b26131"
+    }
+  },
+  "chat_template_sha256": "aabd04a36d371c538453bcef5f9c49d70c46c270ce1b2f30ed0509bdd3d8a7d3",
+  "parent_checkpoint": {
+    "path": "/mnt/halo/checkpoints/sft-recovery-s42-r2-merged",
+    "files": {
+      "README.md": "e549268ed04840cdd74d5a80578bd108b91e565798f56f7c60132e53aac4c7cb",
+      "chat_template.jinja": "aabd04a36d371c538453bcef5f9c49d70c46c270ce1b2f30ed0509bdd3d8a7d3",
+      "config.json": "ff83c7a7acd76f45abfcbc28911eb2ff4c35f6d767a6f4572bd9fdc7ff047b05",
+      "generation_config.json": "c986f53e731c81d05f075d218c015318073bb60f33c6dfbaf864799457c5ed88",
+      "model-00001-of-00004.safetensors": "6118e175bfe2560c8febe8ec0fc68d74abf586e9c9f44b15c7a27e10e3e68e5f",
+      "model-00002-of-00004.safetensors": "76a8593c0ff5e328b547172df7b82c7407f7e739bab8d3e93d4b5ed31de14708",
+      "model-00003-of-00004.safetensors": "ac486c8acde758c4a9a9f82ae66e1f9b2eed91aa3bc71c5a475316bfd48e729e",
+      "model-00004-of-00004.safetensors": "de8fe57f33be09513ae7d783eecd53df50e923cd22d5c44b1d7383eb1bb8d90a",
+      "model.safetensors.index.json": "941305ff9f77551e145a6cea976ef456cd5cb208cbece99f168376c752fcf96c",
+      "original_adapter_config/adapter_config.json": "dc0e1c40da5683def147915c33a04ab629454dd992b2a310411ae535af2af4e1",
+      "processor_config.json": "bfbc24af59a3e73a9cd0653b8d4ae758dfaec4e3e6c15dfb1c6c8ee8d5683c85",
+      "tokenizer.json": "a5cd9732badce41de57e6efce8302930ded1c1188c5f81feb2bd6c24c4a1941f",
+      "tokenizer_config.json": "44d30b6b485384681a21b3de5073e58439aab66cb650f30f2d3d1073da429af0"
+    }
+  }
+}

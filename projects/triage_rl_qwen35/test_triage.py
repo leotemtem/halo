@@ -40,6 +40,7 @@ from grader import (  # noqa: E402
     TriageGrade,
     extract_last_json_object,
     grade_triage_episode,
+    paired_group_sign_flip,
     reward_group_report,
     risk_ranked_recall,
     rollout_objective,
@@ -388,6 +389,17 @@ class TestGrader(unittest.TestCase):
             unsupported_dismissal = name in ("partial dismissal", "uncited dismissal")
             self.assertEqual(trained, 0.0 if unsupported_dismissal else grade.objective, name)
         self.assertEqual(rollout_objective(graded["dismissal"], credit_unsupported_dismissal=False), 1.0)
+
+    def test_the_ship_test_counts_sign_patterns_over_the_groups_that_differ(self) -> None:
+        five_up = paired_group_sign_flip([1, 2, 0, 1, 3, 0, 1])
+        self.assertEqual((five_up["nonzero_groups"], five_up["summed_difference"]), (5, 8))
+        self.assertEqual(five_up["p_value"], 2 / 32)
+        self.assertEqual(paired_group_sign_flip([3, -1, -1, -1])["p_value"], 1.0)
+        self.assertEqual(paired_group_sign_flip([0, 0])["p_value"], 1.0)
+        self.assertEqual(paired_group_sign_flip([-2] * 8)["p_value"], 2 / 256)
+        many = paired_group_sign_flip([1] * 24)
+        self.assertLess(many["p_value"], 1e-4)
+        self.assertEqual(many, paired_group_sign_flip([1] * 24))
 
 
 class TestReviewQueue(unittest.TestCase):
