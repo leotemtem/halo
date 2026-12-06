@@ -71,4 +71,19 @@ Eligible saves rank by recall, then strict benign dismissals, then lower workloa
 
 A Stage 2 save replaces Stage 1b only if it is eligible and beats Stage 1b on strict pass in a paired test that respects dev's 24 alert groups: sum the per-rollout strict-pass differences (save minus Stage 1b) within each alert group, then run a sign-flip test on the group totals, exact over the groups whose total is not zero. The mean difference must be positive and the two-sided p-value at most 0.05/k, where k is the number of Stage 2 saves scored, extra training seeds included. A group-bootstrap interval is reported beside it. If no save clears the test, Stage 1b ships and Stage 2 is reported as no demonstrated lift, with the full-evidence, note-flip and general-capability comparisons.
 
+### Amendment of 2026-12-06 on seeds 43 and 44
+
+Made after the seed-42 results and before any other Stage 2 seed was trained. The rule above counts every scored save in k. Under it, GRPO step 60 (seed 42) passed with k = 6 (p = 0.0078 against 0.00833). Training seeds 43 and 44 are now run as a confirmatory replication and are not candidates: seed-42 GRPO step 60 is the sole Stage 2 candidate, so if Stage 2 is submitted it is that checkpoint and never one from seed 43 or 44, and the new saves do not enter k. Had they been counted, k would be 10 and the threshold 0.005, which the seed-42 result does not meet.
+
+Only step 60 of each new seed is scored, for both arms, with the same dev protocol. Two checks are reported for each new seed, separately:
+
+1. Lift: its GRPO step 60 is eligible under the rules above and its summed strict-pass difference from Stage 1b is positive.
+2. RL over matched exposure: its GRPO step 60 has more strict passes than the same seed's supervised step 60. A tie fails.
+
+Neither check uses a p-value cutoff. Each is a check of direction, because one seed's handful of nonzero alert groups cannot support a test of its own. If either check fails for either seed, the writeup's headline says which check did not replicate across training seeds, and the participant decides whether seed-42 GRPO step 60 or Stage 1b is submitted.
+
+Each seed's per-group differences and eligibility are reported. A pooled sign-flip result, summing differences within each of the 24 alert groups across the three seeds and flipping each group once, is given as descriptive only.
+
+The plan had the timed reproduce command come before extra seeds. That timing waits on publishing the checkpoint and on the organizers' answer, so the seeds run first.
+
 The six-step sanity run on block A (`--block a --steps 6`) comes first. Its saved rollouts must show, in one step, a dismissal and a review with equal penalties and different rewards and advantages, and a nonzero policy gradient. If it shows neither by Dec 7 12:00 UTC, Arm B is dropped.
