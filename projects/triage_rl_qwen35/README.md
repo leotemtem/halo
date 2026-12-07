@@ -112,3 +112,26 @@ The replication scored step 60 of training seeds 43 and 44:
 | 44 | 250 | +9 | 8 : 3 | 235 | 94 | 200 | `6b15fc965f905d9800637421` |
 
 Both replicates are eligible, with no incident, conflict or unresolved case dismissed at either temperature, and both pass the two checks: a positive difference from Stage 1b, and more strict passes than the same seed's supervised save. The supervised arm is below Stage 1b on strict passes in all three seeds. The pooled result over the 24 alert groups is +38 with 12 nonzero groups, two of them negative (-4 and -2), p = 0.029; it is descriptive, because the three seeds share one dev set. All three GRPO runs trained from project revision `00abd3a8`.
+
+## Checks on the comparison
+
+`analyze_stage_two.py` breaks the saved dev reports down by failure class, risk ordering, note flips and agreement across evaluation seeds.
+
+Token caps. Stage 1b and the released model were first scored with 1,536 new tokens a reply and every Stage 2 save with 512. Stage 1b rescored at 512 gives the same 291 rows: disposition, strict pass, risk score, reward and tool calls all match. The tests above are unchanged.
+
+Where the GRPO gain comes from. Most of it is benign alerts that Stage 1b sent to an analyst and GRPO dismisses with sufficient evidence: 12, 12 and 11 rollouts for training seeds 42, 43 and 44. Benign strict passes go from 74 of 105 to 86, 83 and 80. The supervised arm mostly moves strict passes to the right disposition with insufficient citations, 10 rollouts at seed 42.
+
+Risk ordering. The chance that an incident's risk score is above a non-incident's is 0.953 for the released model, 0.993 for Stage 1b and 0.993, 0.988 and 0.988 for the three GRPO seeds.
+
+Note pairs at temperature 0. Of 17 pairs, 10 notes argue for escalation and 7 for dismissal. Every flip lands on analyst review and none on dismissal. Stage 1b flips four benign cases from dismiss to review under a note arguing escalation, and one incident from escalate to review under a note arguing dismissal. GRPO seed 42 flips two benign cases and no incident; seeds 43 and 44 flip two benign cases and that one incident.
+
+The released model with thinking on. One evaluation seed, with the cap raised to 4,096 tokens, so thinking and the cap change together. With tools, on the first case of each of the 24 alert groups, it passes 1 strictly and 9 when the last JSON object in the reply is graded; 15 final replies run to the cap. On the same cases and seed, the released model with thinking off passes 3, and Stage 1b and the candidate 22 each. The evaluator keeps no reasoning text from earlier tool turns in the conversation. With full evidence on all 97 cases it passes 55 strictly, the same count as with thinking off at that seed, and recall falls from 93.94% to 72.73%. Thinking off did not handicap the baseline here.
+
+## Limitations
+
+- With all the evidence placed in the prompt and no tools, the released model passes more rollouts strictly than any fine-tuned checkpoint: 165 of 291, against 135 for Stage 1b and 152, 158 and 152 for the GRPO seeds. That single-turn prompt is a format the fine-tuned models never trained on. Their failures there are benign alerts sent to review (85 for Stage 1b, 73 or 74 for GRPO), incidents sent to review (21 and 15 or 16) and right dispositions with insufficient citations; the released model's are benign alerts sent to review (66) and conflict cases escalated (35). The result here is tool-using triage under a three-call budget with thinking off, not better judgment over evidence already in hand.
+- One incident got a softer disposition. Stage 1b escalated it with insufficient citations in all three rollouts; GRPO sends it to review in 3, 2 and 2 of 3 rollouts for seeds 42, 43 and 44. It is never dismissed and fails strict pass either way.
+- All three training seeds are scored on one dev set of 24 alert groups, and the lift over Stage 1b shrinks from 16 to 13 to 9 strict passes. Seed 42 is the best of the three.
+- The amendment on seeds 43 and 44 was made after the seed-42 results.
+- The ratio of cited to retrieved evidence is not measured: the reports keep evidence IDs only for a sample of failures.
+- The gold-replay control is not interpretable. After the reference tool calls are replayed, the released model answers with further tool calls every time and Stage 1b in 18.21% of rollouts.
