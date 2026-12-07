@@ -31,10 +31,10 @@ track: "ft-hf"
 partner_tracks: []
 
 # One line naming what you did, for example "Fused MoE router removes two host syncs per layer".
-title: "Multi-turn RL for defensive cloud sign-in alert triage with Qwen3.5-9B (read-only telemetry tools, evidence citation verification, and workload-controlled recall)"
+title: "Multi-turn GRPO for cloud sign-in alert triage with Qwen3.5-9B: read-only tools, cited evidence and analyst review under a three-call budget"
 
 # What you changed, where, and why it is better. Anyone can read it once you push this file to your public fork.
-description: "Post-trains Qwen/Qwen3.5-9B with Halo (Stage-1 LoRA SFT on verified multi-turn investigations followed by fixed-history I2C-GRPO and multi-turn AlertTriageEnvironment GRPO) to investigate suspicious cloud sign-in alerts with five read-only telemetry tools, cite retrieved evidence IDs, handle missing telemetry via analyst review, and catch more real incidents at controlled analyst workload across unseen scenario families."
+description: "Post-trains Qwen/Qwen3.5-9B with Halo to investigate synthetic cloud sign-in alerts with five read-only telemetry tools and return a disposition that cites the evidence it retrieved. Stage 1 is LoRA SFT on verified investigations, Stage 1b a supervised continuation on recovery investigations, and Stage 2 sixty steps of multi-turn GRPO on the AlertTriageEnvironment against a vLLM rollout server. Stage 2 is compared with a supervised continuation on the same sixty alerts, and with Stage 1b, on held-out scenario families."
 
 # The commit of whitecircle/halo's competition branch that your work starts from: 40 lowercase hex
 # characters. It has to be a Halo commit, not one of your own. setup.sh fills it in. Everything between it
@@ -104,12 +104,12 @@ optimization:
 finetune:
   checkpoint: ""        # HuggingFace repo with your checkpoint or adapter. Private while you work;
                         # make it public for your final submission.
-  recipe: "projects/triage_rl_qwen35/configs/i2c-offline-grpo-qwen3.5-9b-triage.yaml"
-  command: "python3 scripts/training/grpo/offline.py projects/triage_rl_qwen35/configs/i2c-offline-grpo-qwen3.5-9b-triage.yaml --seed=42 --report_to=none"
+  recipe: "projects/triage_rl_qwen35/configs/env-grpo-qwen3.5-9b-triage.yaml"
+  command: "torchrun --nproc_per_node=1 projects/triage_rl_qwen35/train_env_grpo.py projects/triage_rl_qwen35/configs/env-grpo-qwen3.5-9b-triage.yaml --max_steps=60 --warmup_steps=0 --save_steps=20 --seed=42 --report_to=none"
   dataset: ""           # where your FULL training dataset is, on HuggingFace (publish before final_review)
   dataset_code: "projects/triage_rl_qwen35/build_triage_data.py"
   generated_with: []    # models that generated the data, each as "<service>: <model>"
-  eval_command: "python3 projects/triage_rl_qwen35/eval_triage.py --eval-data data/triage_rl_qwen35/env_eval.jsonl --seeds 42,43,44 --batch-size 8"
+  eval_command: "python3 projects/triage_rl_qwen35/eval_triage.py --eval-data data/triage_rl_qwen35/env_dev.jsonl --chat-template jinja-templates/qwen3/qwen3.5-native.jinja --seeds 42,43,44 --batch-size 16 --max-new-tokens 1536"
   eval_data: ""         # HuggingFace eval dataset ID (publish before final_review)
   post: ""              # FOR YOUR FINAL SUBMISSION: address of your post on X (https://x.com/<you>/status/<number>)
                         # about what you fine-tuned with Halo, with a link to your writeup
@@ -158,7 +158,7 @@ writeup: ""         # address of your writeup on your HuggingFace Space or on Lo
 artifacts: []       # paths with logs, traces or profiles
 agents: []          # coding agents used: - {name: "Claude Code", model: "..."}
 notes: ""           # free form: anything else the judges should know
-limitations: ""     # free form: where it does not help, what it costs, what you did not test
+limitations: "With all evidence placed in the prompt and no tools, the released model passes more dev rollouts strictly (165 of 291) than the candidate (152). The result is tool-using triage under a three-call budget with thinking off. One training seed is the candidate; two more replicate the direction on the same dev set with a smaller lift (16, 13 and 9 strict passes over Stage 1b). The data is synthetic. Details: projects/triage_rl_qwen35/README.md, Limitations."
 # Name the exact model you worked on as `model` under `extra`, by its Hub ID: submissions are compared on the same
 # model and GPU type. If you measured with a reference row, also name it as `reference_row`.
 # Every value under `extra` is a quoted string.
