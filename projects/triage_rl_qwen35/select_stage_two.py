@@ -27,7 +27,7 @@ FAMILY_ERROR = 0.05
 REVIEW_VARIANTS = ("conflict", "unresolved")
 
 
-def _load(reports: Path, tag: str) -> tuple[dict, dict]:
+def load_reports(reports: Path, tag: str) -> tuple[dict, dict]:
     sampled = json.loads((reports / f"eval_{tag}_dev.json").read_text(encoding="utf-8"))
     greedy = json.loads((reports / f"eval_{tag}-t0_dev.json").read_text(encoding="utf-8"))
     return sampled, greedy
@@ -81,11 +81,11 @@ def main() -> int:
     args = parser.parse_args()
 
     group_of = {case["id"]: case["group_id"] for case in generate_all_cases()["dev"]}
-    baseline_sampled, baseline_greedy = _load(args.reports, args.baseline)
+    baseline_sampled, baseline_greedy = load_reports(args.reports, args.baseline)
     result = {"baseline": summarize_save(baseline_sampled, baseline_greedy), "saves": {}}
     threshold = FAMILY_ERROR / len(args.saves)
     for tag in args.saves:
-        sampled, greedy = _load(args.reports, tag)
+        sampled, greedy = load_reports(args.reports, tag)
         entry = {**summarize_save(sampled, greedy), "ship_test": ship_test(sampled, baseline_sampled, group_of)}
         test = entry["ship_test"]
         entry["ships"] = entry["eligible"] and test["summed_difference"] > 0 and test["p_value"] <= threshold

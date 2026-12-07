@@ -87,3 +87,28 @@ Each seed's per-group differences and eligibility are reported. A pooled sign-fl
 The plan had the timed reproduce command come before extra seeds. That timing waits on publishing the checkpoint and on the organizers' answer, so the seeds run first.
 
 The six-step sanity run on block A (`--block a --steps 6`) comes first. Its saved rollouts must show, in one step, a dismissal and a review with equal penalties and different rewards and advantages, and a nonzero policy gradient. If it shows neither by Dec 7 12:00 UTC, Arm B is dropped.
+
+## Stage 2 results on dev
+
+Dev has 97 cases; three evaluation seeds give 291 rollouts, 99 of them incidents. Stage 1b, the parent of both arms, passes 241 strictly, recalls 93 incidents, sends 210 rollouts to an analyst and flips 5 of 17 note pairs at temperature 0. `select_stage_two.py` applies the rules to the six seed-42 saves and `replicate_stage_two.py` applies the amendment.
+
+| Save (training seed 42) | Recall of 99 | Strict passes of 291 | Workload of 291 | Note flips of 17 | Difference from Stage 1b | Nonzero groups | p |
+|---|---|---|---|---|---|---|---|
+| GRPO step 20 | 93 | 241 | 206 | 5 | 0 | 7 | 1.0 |
+| GRPO step 40 | 94 | 253 | 199 | 3 | +12 | 8 | 0.094 |
+| GRPO step 60 | 96 | 257 | 199 | 2 | +16 | 8 | 0.0078 |
+| Supervised step 20 | 93 | 243 | 203 | 4 | +2 | 8 | 0.80 |
+| Supervised step 40 | 95 | 242 | 204 | 2 | +1 | 10 | 1.0 |
+| Supervised step 60 | 95 | 236 | 207 | 3 | -5 | 10 | 0.57 |
+
+Every save is eligible. GRPO step 60 is the only one under the threshold of 0.05/6 = 0.00833, so it is the Stage 2 candidate. It is one training seed, and at k = 10 it would not pass.
+
+The replication scored step 60 of training seeds 43 and 44:
+
+| Training seed | GRPO strict passes | Difference from Stage 1b | Groups up : down | Supervised strict passes | Recall of 99 | Workload of 291 | HF Jobs trainer |
+|---|---|---|---|---|---|---|---|
+| 42 (candidate) | 257 | +16 | 8 : 0 | 236 | 96 | 199 | `6b14bcdbdccc34da94563659` |
+| 43 | 254 | +13 | 8 : 2 | 234 | 94 | 200 | `6b15f09cdccc34da945bbdd1` |
+| 44 | 250 | +9 | 8 : 3 | 235 | 94 | 200 | `6b15fc965f905d9800637421` |
+
+Both replicates are eligible, with no incident, conflict or unresolved case dismissed at either temperature, and both pass the two checks: a positive difference from Stage 1b, and more strict passes than the same seed's supervised save. The supervised arm is below Stage 1b on strict passes in all three seeds. The pooled result over the 24 alert groups is +38 with 12 nonzero groups, two of them negative (-4 and -2), p = 0.029; it is descriptive, because the three seeds share one dev set. All three GRPO runs trained from project revision `00abd3a8`.
