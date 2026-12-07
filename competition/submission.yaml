@@ -102,7 +102,7 @@ optimization:
 # 5. Post-training tracks                                                                         (ft-* only)
 # ------------------------------------------------------------------------------------------------------------
 finetune:
-  checkpoint: ""        # HuggingFace repo with your checkpoint or adapter. Private while you work;
+  checkpoint: "LeoTem/qwen3.5-9b-alert-triage-grpo"        # HuggingFace repo with your checkpoint or adapter. Private while you work;
                         # make it public for your final submission.
   recipe: "projects/triage_rl_qwen35/configs/env-grpo-qwen3.5-9b-triage.yaml"
   command: "torchrun --nproc_per_node=1 projects/triage_rl_qwen35/train_env_grpo.py projects/triage_rl_qwen35/configs/env-grpo-qwen3.5-9b-triage.yaml --max_steps=60 --warmup_steps=0 --save_steps=20 --seed=42 --report_to=none"
