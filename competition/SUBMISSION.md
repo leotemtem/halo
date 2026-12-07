@@ -4,7 +4,7 @@
 
 - Track: `ft-hf`
 - Model: `Qwen/Qwen3.5-9B`
-- Category (optimization tracks): n/a (post-training track)
+- Category (optimization tracks): n/a
 - Reference row (optimization tracks): n/a
 - Best-use tracks: none listed yet. Every platform used is listed in the writeup before `final_review: true`.
 - Team lead: `@leotemtem`
@@ -14,7 +14,7 @@
 
 We post-train `Qwen/Qwen3.5-9B` with Halo to triage synthetic cloud sign-in alerts. The model investigates an alert with five read-only telemetry tools under a three-call budget: `get_signin_history`, `get_device_record`, `get_approved_changes`, `get_ip_reputation` and `get_mfa_events`. It returns a disposition, which is `escalate`, `dismiss` or `request_analyst_review`, with a risk score and the evidence IDs it relies on. A deterministic grader passes a reply only when the disposition is right and the citations cover the deciding evidence.
 
-Training has three stages: LoRA SFT on verified investigations, a supervised continuation on recovery investigations (Stage 1b), and sixty steps of multi-turn GRPO on Halo's environment trainer against a vLLM rollout server (Stage 2). Stage 2 is compared with Stage 1b and with a supervised continuation on the same sixty alerts, under rules fixed before it ran. The checkpoint is `LeoTem/qwen3.5-9b-alert-triage-grpo`.
+Training has three stages: LoRA SFT on verified investigations, a supervised continuation on recovery investigations called Stage 1b, and Stage 2, sixty steps of multi-turn GRPO on Halo's environment trainer against a vLLM rollout server. Stage 2 is compared with Stage 1b and with a supervised continuation on the same sixty alerts, under rules fixed before it ran. The checkpoint is `LeoTem/qwen3.5-9b-alert-triage-grpo`.
 
 ## Result
 
@@ -28,7 +28,7 @@ Pending the organizers' answer on how the timed rerun applies to a post-training
 
 - Base model: `Qwen/Qwen3.5-9B`
 - Training framework: `whitecircle/halo` (`competition` branch)
-- Methodology inspired by Minerva (deterministic threat-intel verification), I2C-GRPO (fixed-history next-action pre-scoring), and OpenSec (analyst workload and false-positive accounting).
+- Methodology inspired by Minerva for deterministic verification, by I2C-GRPO for fixed-history pre-scoring, and by OpenSec for analyst workload accounting.
 
 ## Limits
 
