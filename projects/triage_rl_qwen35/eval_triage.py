@@ -455,6 +455,9 @@ def main() -> int:
     parser.add_argument("--model", type=str, default="")
     parser.add_argument("--eval-data", type=str, default="data/triage_rl_qwen35/env_dev.jsonl")
     parser.add_argument("--max-cases", type=int, default=None, help="Score only the first N cases for a smoke test.")
+    parser.add_argument(
+        "--first-case-per-group", action="store_true", help="Score only the first case of each alert group."
+    )
     parser.add_argument("--seeds", type=str, default="42,43,44")
     parser.add_argument("--max-calls", type=int, default=DEFAULT_MAX_CALLS, help="Tool-call budget per episode.")
     parser.add_argument(
@@ -496,6 +499,11 @@ def main() -> int:
         if args.max_cases < 1:
             parser.error("--max-cases must be positive.")
         episodes = episodes[: args.max_cases]
+    if args.first_case_per_group:
+        first: dict[str, dict[str, Any]] = {}
+        for episode in episodes:
+            first.setdefault(episode["group_id"], episode)
+        episodes = list(first.values())
     seeds = [int(s.strip()) for s in args.seeds.split(",") if s.strip()]
 
     cases_by_id = {ep["id"]: ep for ep in episodes}
@@ -590,6 +598,7 @@ def main() -> int:
         "chat_template": args.chat_template,
         "eval_data": args.eval_data,
         "case_count": len(episodes),
+        "first_case_per_group": args.first_case_per_group,
         "seeds": seeds,
         "decoding": {
             "temperature": args.temperature,

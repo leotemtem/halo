@@ -238,6 +238,7 @@ def eval_triage(
     merge_adapter: bool = False,
     temperature: float = 0.2,
     max_cases: int = 0,
+    first_case_per_group: bool = False,
 ) -> dict:
     """Scores ``model`` on ``split`` (dev while choices are open, final once they are frozen). The report name carries
     the dataset version, so the first run's ``eval_base.json`` on the volume is never overwritten.
@@ -259,6 +260,7 @@ def eval_triage(
         max_new_tokens,
         max_cases,
         temperature=temperature,
+        first_case_per_group=first_case_per_group,
     )
 
 
@@ -330,6 +332,7 @@ def _evaluate(
     max_new_tokens: int = 0,
     max_cases: int = 0,
     temperature: float = 0.2,
+    first_case_per_group: bool = False,
 ) -> dict:
     out_path = f"/mnt/halo/reports/triage/v2/eval_{name}.json"
     cmd = [
@@ -358,6 +361,8 @@ def _evaluate(
         cmd.append(f"--max-new-tokens={max_new_tokens}")
     if max_cases:
         cmd.append(f"--max-cases={max_cases}")
+    if first_case_per_group:
+        cmd.append("--first-case-per-group")
     started = time.monotonic()
     subprocess.run(cmd, cwd="/workspace", check=True)
     report = json.loads(Path(out_path).read_text(encoding="utf-8"))
