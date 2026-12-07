@@ -6,7 +6,7 @@
 - Model: `Qwen/Qwen3.5-9B`
 - Category (optimization tracks): n/a
 - Reference row (optimization tracks): n/a
-- Best-use tracks: none listed yet. Every platform used is listed in the writeup before `final_review: true`.
+- Best-use tracks: `modal`
 - Team lead: `@leotemtem`
 - Branch of the public fork that holds the final code: `work`
 
@@ -22,7 +22,7 @@ Pending. The headline result is measured once on the sealed final split after th
 
 ## How to reproduce
 
-Pending the organizers' answer on how the timed rerun applies to a post-training track. The scoring command is `finetune.eval_command` in the manifest, run after `python3 projects/triage_rl_qwen35/build_triage_data.py`.
+Training is `run.command` in the manifest: `bash projects/triage_rl_qwen35/run_stage_two.sh 42`, on two GPUs, with a vLLM rollout server started first as the script's header says. Scoring is `finetune.eval_command`, run after `python3 projects/triage_rl_qwen35/build_triage_data.py`.
 
 ## What it builds on
 

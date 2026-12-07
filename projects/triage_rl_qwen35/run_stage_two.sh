@@ -1,0 +1,55 @@
+#!/usr/bin/env bash
+# Stage 2: sixty steps of multi-turn GRPO from the Stage 1b checkpoint, against a vLLM rollout server.
+#
+#   ROLLOUT_SERVER_URL=http://<server>:8000 bash projects/triage_rl_qwen35/run_stage_two.sh [seed]
+#
+# Start the server first, in the halo:vllm-0.32.0 image on a second GPU, on the same checkpoint this script
+# downloads to $root/stage1b/checkpoint:
+#   vllm serve <root>/stage1b/checkpoint --port 8000 --dtype auto --weight-transfer-config '{"backend":"nccl"}' \
+#     --return-tokens-as-token-ids --logprobs-mode processed_logprobs --enable-auto-tool-choice \
+#     --tool-call-parser qwen3_xml --reasoning-parser qwen3 --enable-prefix-caching \
+#     --chat-template jinja-templates/qwen3/qwen3.5-native.jinja
+# Everything is written under $root, outside the repository.
+set -euo pipefail
+
+seed="${1:-42}"
+project=projects/triage_rl_qwen35
+root="${TRIAGE_STAGE_TWO_ROOT:-${HALO_DATA_ROOT:-/tmp}/triage_stage_two}"
+parent="${TRIAGE_STAGE_ONE_B:-LeoTem/qwen3.5-9b-alert-triage-stage1b}"
+mkdir -p "$root"
+
+python3 - "$parent" "$root/stage1b" "$project/configs/stage-two-pins.json" <<'PY'
+import hashlib, json, sys
+from pathlib import Path
+from huggingface_hub import snapshot_download
+
+repo, target, pins = sys.argv[1:]
+snapshot_download(repo, local_dir=target, allow_patterns=["checkpoint/*"])
+for name, expected in json.loads(Path(pins).read_text())["parent_checkpoint"]["files"].items():
+    digest = hashlib.sha256()
+    with (Path(target) / "checkpoint" / name).open("rb") as handle:
+        while chunk := handle.read(1 << 24):
+            digest.update(chunk)
+    if digest.hexdigest() != expected:
+        raise SystemExit(f"{name} differs from the pinned Stage 1b checkpoint")
+PY
+
+python3 "$project/build_triage_data.py" --out-dir "$root/data"
+sed "s#^dataset: .*#dataset: $root/data/env_rl_train_dataset#" \
+    "$project/configs/env-grpo-qwen3.5-9b-triage.yaml" > "$root/env-grpo.yaml"
+
+# Hopper needs Halo's gated-delta backward fix (b88c7fa6), which is later than this submission's base commit.
+# A copy of the halo package with the two fixed files goes first on the path; the checkout is not changed.
+python_path="$PWD"
+if [ "$(python3 -c 'import torch; print(torch.cuda.get_device_capability()[0])')" = "9" ]; then
+    rm -rf "$root/overlay" && mkdir -p "$root/overlay" && cp -R halo "$root/overlay/halo"
+    cp "$project/hopper_kernels/"{fla_launch,gated_delta_backward}.py "$root/overlay/halo/kernels/"
+    python_path="$root/overlay:$PWD"
+fi
+
+PYTHONPATH="$python_path" exec torchrun --nproc_per_node=1 "$project/train_env_grpo.py" "$root/env-grpo.yaml" \
+    --model_name_or_path="$root/stage1b/checkpoint" \
+    --rollout_server_url="${ROLLOUT_SERVER_URL:-http://localhost:8000}" \
+    --rollout_connection_timeout=480 --rollout_actor_budget=4 \
+    --max_steps=60 --warmup_steps=0 --save_steps=20 \
+    --output_dir="$root/checkpoints/seed-$seed" --seed="$seed" --report_to=none
