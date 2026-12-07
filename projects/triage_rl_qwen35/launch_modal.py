@@ -271,6 +271,31 @@ def eval_triage(
     secrets=[modal.Secret.from_name("huggingface-secret")],
     timeout=3600,
 )
+def eval_from_download(model: str = "Qwen/Qwen3.5-9B", tag: str = "base-download", max_new_tokens: int = 1536) -> dict:
+    """Times one dev seed of ``model`` from an empty cache: the download, then loading and scoring."""
+    from huggingface_hub import snapshot_download  # noqa: PLC0415  # in the image only
+
+    _prep_and_build_private_data()
+    os.environ["HF_HOME"] = "/tmp/hf-empty"
+    started = time.monotonic()
+    local = snapshot_download(model, cache_dir="/tmp/hf-empty/hub", ignore_patterns=["adapter/*", "*.md"])
+    download_seconds = round(time.monotonic() - started, 1)
+    report = _evaluate(local, f"{tag}_dev", "dev", seeds="42", max_new_tokens=max_new_tokens)
+    timing = {
+        "download_seconds": download_seconds,
+        "load_and_evaluation_seconds": report["wall_seconds_including_model_load"],
+    }
+    print(json.dumps(timing), flush=True)  # noqa: T201
+    return timing
+
+
+@app.function(
+    image=code_image,
+    gpu=GPU_TYPE,
+    volumes={"/mnt/halo": volume},
+    secrets=[modal.Secret.from_name("huggingface-secret")],
+    timeout=3600,
+)
 def eval_general(model: str = "Qwen/Qwen3.5-9B", tag: str = "base", enable_thinking: bool = False) -> dict:
     """Scores ``model`` on the GSM8K slice and the plain-chat prompts of ``eval_general.py``."""
     name = f"general_{tag}" + ("_thinking" if enable_thinking else "")
