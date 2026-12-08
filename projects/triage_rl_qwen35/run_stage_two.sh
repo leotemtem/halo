@@ -5,7 +5,9 @@
 #
 # Start the server first, in the public.ecr.aws/whitecircle/halo:vllm-0.32.0-1.3.0 image on a second GPU that the
 # trainer reaches over the network, with VLLM_SERVER_DEV_MODE=1 (and NCCL_IB_DISABLE=1 NCCL_NET=Socket when the two
-# containers share no InfiniBand). It serves the checkpoint this script trains from, so fetch that first:
+# containers share no InfiniBand). It serves the checkpoint this script trains from, under the same path, because the
+# trainer names the model by that path in its requests; where the server keeps the files elsewhere, add
+# --served-model-name <root>/stage1b/checkpoint. Fetch the checkpoint first:
 #   hf download LeoTem/qwen3.5-9b-alert-triage-stage1b --include 'checkpoint/*' --local-dir <root>/stage1b
 #   vllm serve <root>/stage1b/checkpoint --port 8000 --dtype auto --weight-transfer-config '{"backend":"nccl"}' \
 #     --return-tokens-as-token-ids --logprobs-mode processed_logprobs --enable-auto-tool-choice \
