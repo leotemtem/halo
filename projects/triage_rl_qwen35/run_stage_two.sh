@@ -11,6 +11,9 @@
 #     --return-tokens-as-token-ids --logprobs-mode processed_logprobs --enable-auto-tool-choice \
 #     --tool-call-parser qwen3_xml --reasoning-parser qwen3 --enable-prefix-caching \
 #     --chat-template <checkout>/jinja-templates/qwen3/qwen3.5-native.jinja
+# On one node with two GPUs, give the server and this script different CUDA_VISIBLE_DEVICES. In two containers, set
+# NCCL_IB_DISABLE=1 NCCL_NET=Socket on both when they share no InfiniBand, and VLLM_GROUP_HOST on the trainer to a
+# name the server can reach it by.
 # Everything is written under $root, outside the repository.
 set -euo pipefail
 
@@ -19,6 +22,7 @@ project=projects/triage_rl_qwen35
 root="${TRIAGE_STAGE_TWO_ROOT:-${HALO_DATA_ROOT:-/tmp}/triage_stage_two}"
 parent="${TRIAGE_STAGE_ONE_B:-LeoTem/qwen3.5-9b-alert-triage-stage1b}"
 mkdir -p "$root"
+export PYTORCH_CUDA_ALLOC_CONF="${PYTORCH_CUDA_ALLOC_CONF:-expandable_segments:True}"
 
 python3 - "$parent" "$root/stage1b" "$project/configs/stage-two-pins.json" <<'PY'
 import hashlib, json, sys
