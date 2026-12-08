@@ -26,6 +26,13 @@ python3 projects/triage_rl_qwen35/eval_triage.py --eval-data data/triage_rl_qwen
 python3 projects/triage_rl_qwen35/eval_triage.py --eval-data data/triage_rl_qwen35/env_dev.jsonl --dry-run-runbook
 ```
 
+New held-out cases, drawn at any seed other than 2026 with the mechanisms of the final split, come from the same generator. It writes one file and leaves the frozen splits alone. A group that repeats a frozen case would be left out.
+
+```bash
+python3 projects/triage_rl_qwen35/build_triage_data.py --fresh-eval-seed 2027 --fresh-eval-out /tmp/triage_fresh.jsonl
+python3 projects/triage_rl_qwen35/eval_triage.py --model <model> --eval-data /tmp/triage_fresh.jsonl --chat-template jinja-templates/qwen3/qwen3.5-native.jinja --seeds 42 --batch-size 16 --max-new-tokens 1536
+```
+
 The audit replays every case through the evaluation's own tools. At 3 calls every case has an ordering of calls that decides it, and no ordering supports a wrong disposition. On dev, calling the alert's signal sources in listed order decides 94 of 97 cases at 3 calls and 97 of 97 at 4.
 
 ## The metric

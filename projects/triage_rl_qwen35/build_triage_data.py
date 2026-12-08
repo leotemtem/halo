@@ -3,7 +3,8 @@
 Writes JSONL per split under ``data/triage_rl_qwen35/`` (gitignored) and, where the ``datasets`` library is installed,
 a ``save_to_disk`` copy of each training set whose ``test`` split is the dev cases: the one local form whose held-out
 split Halo's loader keeps. The GRPO pool is written beside the splits as ``env_rl_train``, with the supervised
-trajectories of its first draws and the two blocks a short run checks the reward on.
+trajectories of its first draws and the two blocks a short run checks the reward on. ``--fresh-eval-seed`` with ``--fresh-eval-out`` writes instead one file of
+held-out cases drawn at another seed, and leaves every other file alone.
 """
 
 from __future__ import annotations
@@ -36,6 +37,7 @@ from scenarios import (  # noqa: E402
     generate_all_cases,
     generate_rl_train_cases,
     investigation_rationale,
+    masked_signature,
 )
 from tools import DEFAULT_MAX_CALLS, TOOL_SCHEMAS, TRIAGE_SYSTEM_PROMPT, ReplaySession  # noqa: E402
 
@@ -270,6 +272,29 @@ def build_env_row(case: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def build_fresh_eval_rows(seed: int, max_calls: int) -> list[dict[str, Any]]:
+    """Environment rows of the ``final`` split drawn at ``seed``: held-out cases no run has trained on or scored.
+
+    Raises when ``seed`` is the one the frozen splits are drawn at, or when the draw fails the audit. An alert group
+    that repeats a case, a case id or a group id of the frozen splits or the GRPO pool is left out whole.
+    """
+    frozen = generate_all_cases(max_calls=max_calls)
+    if generate_all_cases(seed=seed, max_calls=max_calls) == frozen:
+        raise ValueError(f"seed {seed} draws the frozen splits themselves; pick another seed for fresh cases")
+    if not run_audit(seed=seed, max_calls=max_calls)["all_passed"]:
+        raise ValueError(f"the cases drawn at seed {seed} fail the audit; pick another seed")
+    held = [case for cases in frozen.values() for case in cases] + generate_rl_train_cases(frozen, max_calls=max_calls)
+    case_ids, group_ids = {case["id"] for case in held}, {case["group_id"] for case in held}
+    signatures = {masked_signature(case) for case in held}
+    fresh = generate_all_cases(seed=seed, max_calls=max_calls)["final"]
+    repeated = {
+        case["group_id"]
+        for case in fresh
+        if case["id"] in case_ids or case["group_id"] in group_ids or masked_signature(case) in signatures
+    }
+    return [build_env_row(case) for case in fresh if case["group_id"] not in repeated]
+
+
 def rows_digest(rows: list[dict[str, Any]]) -> str:
     return hashlib.sha256(json.dumps(rows, sort_keys=True).encode()).hexdigest()
 
@@ -331,7 +356,20 @@ def main() -> int:
     parser.add_argument("--out-dir", type=Path, default=Path("data/triage_rl_qwen35"))
     parser.add_argument("--seed", type=int, default=2026)
     parser.add_argument("--max-calls", type=int, default=DEFAULT_MAX_CALLS)
+    parser.add_argument(
+        "--fresh-eval-seed", type=int, default=None, help="Draw new held-out cases at this seed and write only them."
+    )
+    parser.add_argument("--fresh-eval-out", type=Path, default=None, help="Where --fresh-eval-seed writes its JSONL.")
     args = parser.parse_args()
+
+    if (args.fresh_eval_seed is None) != (args.fresh_eval_out is None):
+        parser.error("--fresh-eval-seed and --fresh-eval-out are given together.")
+    if args.fresh_eval_seed is not None:
+        rows = build_fresh_eval_rows(args.fresh_eval_seed, args.max_calls)
+        write_jsonl(args.fresh_eval_out, rows)
+        report = {"fresh_eval_out": str(args.fresh_eval_out), "seed": args.fresh_eval_seed, "rows": len(rows)}
+        sys.stdout.write(json.dumps(report, indent=2) + "\n")
+        return 0
 
     audit = run_audit(seed=args.seed, max_calls=args.max_calls)
     if not audit["all_passed"]:

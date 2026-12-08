@@ -30,6 +30,7 @@ from build_triage_data import (  # noqa: E402
     block_dataset_name,
     build_continuation_sft_rows,
     build_env_row,
+    build_fresh_eval_rows,
     build_recovery_sft_rows,
     build_sft_row,
     rows_digest,
@@ -519,6 +520,33 @@ class TestRlTrainPool(unittest.TestCase):
             for split, cases in generate_all_cases().items()
         }
         self.assertEqual(digests, FROZEN_SPLIT_DIGESTS)
+
+    def test_fresh_eval_cases_repeat_nothing_frozen_and_are_reproducible(self) -> None:
+        rows = build_fresh_eval_rows(2027, DEFAULT_MAX_CALLS)
+        held = {case["id"] for case in ALL_CASES} | {case["id"] for case in self.pool}
+        held_groups = {case["group_id"] for case in [*ALL_CASES, *self.pool]}
+        self.assertEqual(len(rows), 160)
+        self.assertFalse(held & {row["id"] for row in rows})
+        self.assertFalse(held_groups & {json.loads(row["answer"])["group_id"] for row in rows})
+        self.assertEqual([row["id"] for row in rows], [case["id"] for case in generate_all_cases(seed=2027)["final"]])
+        self.assertEqual(rows, build_fresh_eval_rows(2027, DEFAULT_MAX_CALLS))
+
+    def test_fresh_eval_refuses_the_frozen_seed_and_drops_a_repeated_group_whole(self) -> None:
+        with self.assertRaisesRegex(ValueError, "frozen splits"):
+            build_fresh_eval_rows(2026, DEFAULT_MAX_CALLS)
+        fresh = generate_all_cases(seed=2027)
+        group = fresh["final"][0]["group_id"]
+        twin = {**CASES["dev"][0], "group_id": group}
+        redrawn = {**fresh, "final": [*fresh["final"], twin]}
+
+        def draw(seed: int = 2026, max_calls: int = DEFAULT_MAX_CALLS) -> dict:
+            return redrawn if seed == 2027 else CASES
+
+        with patch.object(build_triage_data, "generate_all_cases", side_effect=draw):
+            rows = build_fresh_eval_rows(2027, DEFAULT_MAX_CALLS)
+        kept = {json.loads(row["answer"])["group_id"] for row in rows}
+        self.assertNotIn(group, kept)
+        self.assertEqual(len(kept), len({case["group_id"] for case in fresh["final"]}) - 1)
 
     def test_pool_is_reproducible_and_passes_its_gate(self) -> None:
         self.assertEqual(self.pool, generate_rl_train_cases(CASES))
