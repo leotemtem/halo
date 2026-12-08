@@ -118,6 +118,8 @@ The replication scored step 60 of training seeds 43 and 44:
 | 43 | 254 | +13 | 8 : 2 | 234 | 94 | 200 | `6b15f09cdccc34da945bbdd1` |
 | 44 | 250 | +9 | 8 : 3 | 235 | 94 | 200 | `6b15fc965f905d9800637421` |
 
+A rerun of the recipe. `run_stage_two.sh 42`, the command the manifest names, ran once more from the published Stage 1b checkpoint on two H200s (HF Jobs trainer `6b17fd126c859043115066db`): 1,799 s from start to exit, of which 58 s were the download, the data build and the kernel overlay. Its step-60 adapter scores 253 strict passes of 291 on dev, +12 over Stage 1b, with 93 of 99 incidents recalled, a workload of 199 and no incident dismissed. It is the same seed as the candidate and not the same adapter: rollouts are sampled by the server, and 6 of the 291 rollouts change between pass and fail. The candidate stays the first seed-42 run.
+
 Both replicates are eligible, with no incident, conflict or unresolved case dismissed at either temperature, and both pass the two checks: a positive difference from Stage 1b, and more strict passes than the same seed's supervised save. The supervised arm is below Stage 1b on strict passes in all three seeds. The pooled result over the 24 alert groups is +38 with 12 nonzero groups, two of them negative (-4 and -2), p = 0.029; it is descriptive, because the three seeds share one dev set. All three GRPO runs trained from project revision `00abd3a8`.
 
 ## Checks on the comparison

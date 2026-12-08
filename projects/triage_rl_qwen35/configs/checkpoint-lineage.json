@@ -535,5 +535,25 @@
       "content": "training data",
       "revision": "eea40b8e51f83899f29df231c58ef2c6fa9b8db5"
     }
+  },
+  "env-grpo-s42-rerun": {
+    "purpose": "one rerun of run.command (run_stage_two.sh 42) from the published Stage 1b checkpoint; not a candidate",
+    "seed": 42,
+    "steps": 60,
+    "project_revision": "d74efb3853520a9cff1f33357c66b1d2685288c8",
+    "platform": "HF Jobs, 2x H200",
+    "trainer_job": "6b17fd126c859043115066db",
+    "server_job": "6b17fd12126924c4c84f7251",
+    "images": [
+      "public.ecr.aws/whitecircle/halo:hopper-1.3.0",
+      "public.ecr.aws/whitecircle/halo:vllm-0.32.0-1.3.0"
+    ],
+    "run_seconds": 1799,
+    "setup_seconds": 58,
+    "trainer_runtime_seconds": 1634,
+    "adapter_sha256": {
+      "checkpoint-60": "451468e71eb635709e9deb98eaeea43a9012cb6027225ca0618e5e74e0ad8d11"
+    },
+    "dev_strict_passes_of_291": 253
   }
 }
