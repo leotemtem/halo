@@ -22,7 +22,7 @@ Pending. The headline result is measured once on the sealed final split after th
 
 ## How to reproduce
 
-Training is `run.command` in the manifest: `bash projects/triage_rl_qwen35/run_stage_two.sh 42`, on two GPUs, with a vLLM rollout server started first as the script's header says. Scoring is `finetune.eval_command`, run after `python3 projects/triage_rl_qwen35/build_triage_data.py`.
+Training is `run.command` in the manifest: `bash projects/triage_rl_qwen35/run_stage_two.sh 42`, on two GPUs, with a vLLM rollout server started first as the script's header says. Scoring is `finetune.eval_command`, which builds the data and then scores the model named by `--model` at the seeds in `--seeds`.
 
 ## What it builds on
 

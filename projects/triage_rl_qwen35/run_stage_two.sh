@@ -3,12 +3,14 @@
 #
 #   ROLLOUT_SERVER_URL=http://<server>:8000 bash projects/triage_rl_qwen35/run_stage_two.sh [seed]
 #
-# Start the server first, in the halo:vllm-0.32.0 image on a second GPU, on the same checkpoint this script
-# downloads to $root/stage1b/checkpoint:
+# Start the server first, in the public.ecr.aws/whitecircle/halo:vllm-0.32.0-1.3.0 image on a second GPU that the
+# trainer reaches over the network, with VLLM_SERVER_DEV_MODE=1 (and NCCL_IB_DISABLE=1 NCCL_NET=Socket when the two
+# containers share no InfiniBand). It serves the checkpoint this script trains from, so fetch that first:
+#   hf download LeoTem/qwen3.5-9b-alert-triage-stage1b --include 'checkpoint/*' --local-dir <root>/stage1b
 #   vllm serve <root>/stage1b/checkpoint --port 8000 --dtype auto --weight-transfer-config '{"backend":"nccl"}' \
 #     --return-tokens-as-token-ids --logprobs-mode processed_logprobs --enable-auto-tool-choice \
 #     --tool-call-parser qwen3_xml --reasoning-parser qwen3 --enable-prefix-caching \
-#     --chat-template jinja-templates/qwen3/qwen3.5-native.jinja
+#     --chat-template <checkout>/jinja-templates/qwen3/qwen3.5-native.jinja
 # Everything is written under $root, outside the repository.
 set -euo pipefail
 
