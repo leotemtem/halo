@@ -4,6 +4,83 @@ Does reinforcement learning raise evidence-backed incident recall at a fixed ana
 
 The first run used the 80 cases from commit `71c547d`. Compare checkpoints on the current dev split with the same decoding settings and tool budget.
 
+## What is what
+
+The names this page uses, what each one is and where it ran. The HuggingFace repositories are private until the submission is handed in.
+
+| Name here | What it is | Trained on | Where it is |
+|---|---|---|---|
+| Released model | `Qwen/Qwen3.5-9B`, unchanged. The baseline. | | HuggingFace, public |
+| Stage 1 | LoRA SFT on 399 verified investigations, 3 epochs, training seed 42 (`configs/sft-qwen3.5-9b-triage-lora.yaml`), merged into full weights. | Modal, one B200, image `blackwell-1.3.0` | Not published on its own. Stage 1b contains it. |
+| Stage 1b | A second LoRA SFT on top of merged Stage 1: 609 reference and recovery investigations, 2 epochs, training seed 42 (`configs/sft-recovery-qwen3.5-9b-triage-lora.yaml`), merged. The parent of every Stage 2 run and the model Stage 2 has to beat. | Modal, one B200, image `blackwell-1.3.0` | `LeoTem/qwen3.5-9b-alert-triage-stage1b`, folder `checkpoint/`. Every file is pinned by SHA-256 in `configs/stage-two-pins.json`. |
+| Candidate | Stage 2: 60 steps of multi-turn GRPO from Stage 1b, training seed 42, the save at step 60 (`configs/env-grpo-qwen3.5-9b-triage.yaml`), merged into Stage 1b. This is the submitted model. | HF Jobs, two H200s: one trainer in `hopper-1.3.0`, one vLLM server in `vllm-0.32.0-1.3.0`. Trainer job `6b14bcdbdccc34da94563659`. | `LeoTem/qwen3.5-9b-alert-triage-grpo`. The adapter alone is in `adapter/`. |
+| Supervised arm | The comparison for Stage 2: 60 supervised steps from Stage 1b on the same 60 alerts (`configs/sft-continuation-qwen3.5-9b-triage-lora.yaml`). | Modal, one B200 | Not published. Its dev scores are below. |
+| Seeds 43 and 44 | Stage 2 and the supervised arm trained again at two more seeds. They check the direction of the result and are never candidates. | As the candidate and the supervised arm | Not published. |
+| Rerun | `run_stage_two.sh 42` run once more on 2026-12-08, to time the command the manifest names and to see whether it lands near the candidate. Not a candidate. | HF Jobs, two H200s. Trainer job `6b17fd126c859043115066db`. | Not published. |
+
+A training seed (42, 43, 44) is the trainer's `--seed`. An evaluation seed (also 42, 43, 44) seeds the sampling when a finished model is scored. Each model is scored at all three evaluation seeds, whatever seed it was trained with.
+
+Every score on this page was measured on Modal, on one B200 in the `blackwell-1.3.0` image, with the model generating in process through transformers: temperature 0.2, evaluation seeds 42, 43 and 44, batch size 16, thinking off, at most 3 tool calls. The one exception is the H200 pair under [Checks on the comparison](#checks-on-the-comparison), which is labelled there. Training ran on H200s and scoring on a B200 because those were the GPUs each platform offered.
+
+Dev is the split every decision was made on. The final split of 158 cases stays unscored until the code is frozen and is scored once.
+
+`configs/checkpoint-lineage.json` records every run's parent, recipe, revision, job ID and adapter hash.
+
+## Reproducing it
+
+There are three things to run, and they are separate on purpose.
+
+**1. Stage 2, which is `run.command` in the manifest.**
+
+```bash
+ROLLOUT_SERVER_URL=http://<server>:8000 bash projects/triage_rl_qwen35/run_stage_two.sh 42
+```
+
+This trains Stage 2 only. It does not train Stage 1 or Stage 1b: it downloads the published Stage 1b checkpoint, checks every file against the pinned SHA-256, builds the data and trains 60 steps of GRPO, saving at steps 20, 40 and 60 under `$TRIAGE_STAGE_TWO_ROOT/checkpoints/seed-42`. It needs two GPUs, one for the trainer and one for a vLLM rollout server that must be started first; the server's launch line is in the script's header. On two H200s it took 1,799 s.
+
+The result is not the candidate byte for byte. The server samples the rollouts, so two runs at one seed give different adapters. The rerun scored 253 strict passes of 291 on dev where the candidate scored 257; training seeds 43 and 44 scored 254 and 250; Stage 1b scores 241.
+
+Starting from Stage 1b instead of the released model is our reading of what the retrain has to cover. We asked the organizers and had no answer by the freeze, so the next part gives the rest of the chain.
+
+**2. Stage 1 and Stage 1b from the released model.** These are the commands `launch_modal.py::train_sft` and `launch_modal.py::train_sft_recovery` ran, with the paths written for a checkout. They run in the Halo image on one GPU.
+
+```bash
+python3 projects/triage_rl_qwen35/build_triage_data.py
+python3 scripts/training/sft.py projects/triage_rl_qwen35/configs/sft-qwen3.5-9b-triage-lora.yaml \
+    --output_dir=checkpoints/sft-qwen3.5-9b-triage-lora --seed=42 --report_to=none
+python3 scripts/after_training/merge_peft_adapters.py \
+    --adapter_dir=checkpoints/sft-qwen3.5-9b-triage-lora/checkpoint-123 \
+    --output_dir=checkpoints/sft-qwen3.5-9b-triage-merged
+python3 scripts/training/sft.py projects/triage_rl_qwen35/configs/sft-recovery-qwen3.5-9b-triage-lora.yaml \
+    --model_name_or_path=checkpoints/sft-qwen3.5-9b-triage-merged \
+    --output_dir=checkpoints/sft-recovery-qwen3.5-9b-triage-lora --seed=42 --report_to=none
+python3 scripts/after_training/merge_peft_adapters.py \
+    --adapter_dir=checkpoints/sft-recovery-qwen3.5-9b-triage-lora/checkpoint-130 \
+    --output_dir=checkpoints/sft-recovery-qwen3.5-9b-triage-merged
+```
+
+A Stage 1b built this way has not been compared with the published one, and its files will not match the pins. `run_stage_two.sh` stops on a parent that differs from the pins, so to train Stage 2 from a rebuilt Stage 1b, serve that directory with the launch line in the script's header and run the trainer directly:
+
+```bash
+torchrun --nproc_per_node=1 projects/triage_rl_qwen35/train_env_grpo.py \
+    projects/triage_rl_qwen35/configs/env-grpo-qwen3.5-9b-triage.yaml \
+    --model_name_or_path=checkpoints/sft-recovery-qwen3.5-9b-triage-merged \
+    --rollout_server_url=http://<server>:8000 --rollout_connection_timeout=480 --rollout_actor_budget=4 \
+    --max_steps=60 --warmup_steps=0 --save_steps=20 --seed=42 --report_to=none
+```
+
+On an H100 or H200 this also needs the two kernel files in `hopper_kernels/` ahead of the checkout on the Python path, as `run_stage_two.sh` sets them up.
+
+**3. Scoring, which is `finetune.eval_command` in the manifest.** It builds the data and scores the model named by `--model` at the evaluation seeds in `--seeds`. It runs on one GPU and needs no server.
+
+```bash
+python3 projects/triage_rl_qwen35/build_triage_data.py
+python3 projects/triage_rl_qwen35/eval_triage.py --model <model> --eval-data data/triage_rl_qwen35/env_dev.jsonl \
+    --chat-template jinja-templates/qwen3/qwen3.5-native.jinja --seeds 42,43,44 --batch-size 16 --max-new-tokens 1536
+```
+
+`<model>` is `Qwen/Qwen3.5-9B` for the baseline and `LeoTem/qwen3.5-9b-alert-triage-grpo` for the candidate. A Stage 2 adapter from part 1 is merged into Stage 1b first, with `scripts/after_training/merge_peft_adapters.py --adapter_dir=<save> --output_dir=<merged>`. The adapter names its parent by path, so merge it where Stage 1b is still at the path it was trained from. Counts move by a few rollouts between GPU types, because one evaluation seed draws different samples on an H200 and a B200.
+
 ## The data
 
 Every label follows from the records. `runbook.py` reads each tool response as a compromise indicator, a legitimising record, an unresolved record or neutral, and two independent readings decide the alert. The generator raises when a record does not read as intended, and the grader's evidence sets come from the same function.

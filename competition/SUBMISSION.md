@@ -22,7 +22,13 @@ Pending. The headline result is measured once on the sealed final split after th
 
 ## How to reproduce
 
-Training is `run.command` in the manifest: `bash projects/triage_rl_qwen35/run_stage_two.sh 42`, on two GPUs, with a vLLM rollout server started first as the script's header says. Scoring is `finetune.eval_command`, which builds the data and then scores the model named by `--model` at the seeds in `--seeds`.
+- **Training** is `run.command` in the manifest: `bash projects/triage_rl_qwen35/run_stage_two.sh 42`. It trains Stage 2 only, from the published Stage 1b checkpoint `LeoTem/qwen3.5-9b-alert-triage-stage1b`, which it downloads and checks against pinned hashes. It needs two GPUs: one for the trainer and one for a vLLM rollout server, started first as the script's header says. On two H200s it took 30 minutes.
+- **Stage 1 and Stage 1b** are not part of that command. We asked the organizers whether a retrain may start from the published Stage 1b checkpoint and had no answer by the freeze, so the commands that build both from `Qwen/Qwen3.5-9B` are in `projects/triage_rl_qwen35/README.md` under "Reproducing it".
+- **A retrain will not give the submitted adapter byte for byte**, because the server samples the rollouts. On dev's 291 rollouts the submitted checkpoint passes 257 strictly, one rerun of the command 253, two other training seeds 254 and 250, and Stage 1b 241.
+- **Scoring** is `finetune.eval_command`, which builds the data and then scores the model named by `--model` at the evaluation seeds in `--seeds`. It runs on one GPU with no server.
+- **Hardware.** Training ran on two H200s on HuggingFace Jobs. Every reported score was measured on one B200 on Modal. One evaluation seed draws different samples on the two GPU types, so counts move by a few rollouts between them.
+
+The names of every model, run, platform and job are in the table "What is what" at the top of `projects/triage_rl_qwen35/README.md`.
 
 ## What it builds on
 

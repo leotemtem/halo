@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
 # Stage 2: sixty steps of multi-turn GRPO from the Stage 1b checkpoint, against a vLLM rollout server.
 #
+# This trains Stage 2 only. Stage 1 and Stage 1b are not trained here: their checkpoint is downloaded and checked
+# against configs/stage-two-pins.json. Their commands are in this project's README under "Reproducing it".
+#
 #   ROLLOUT_SERVER_URL=http://<server>:8000 bash projects/triage_rl_qwen35/run_stage_two.sh [seed]
 #
 # Start the server first, in the public.ecr.aws/whitecircle/halo:vllm-0.32.0-1.3.0 image on a second GPU that the
