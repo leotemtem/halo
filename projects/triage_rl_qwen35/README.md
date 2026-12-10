@@ -2,7 +2,7 @@
 
 Does reinforcement learning raise evidence-backed incident recall at a fixed analyst workload? The model, `Qwen/Qwen3.5-9B`, gets one cloud sign-in alert, looks up records with five read-only tools under a budget of 3 calls, and returns `escalate`, `dismiss` or `request_analyst_review` with the ids of the records it retrieved.
 
-The first run used the 80 cases from commit `71c547d`. Compare checkpoints on the current dev split with the same decoding settings and tool budget.
+An earlier version of the data had 80 cases (commit `71c547d`). No number on this page comes from it.
 
 ## What is what
 
@@ -13,14 +13,14 @@ The names this page uses, what each one is and where it ran. The HuggingFace rep
 | Released model | `Qwen/Qwen3.5-9B`, unchanged. The baseline. | | HuggingFace, public |
 | Stage 1 | LoRA SFT on 399 verified investigations, 3 epochs, training seed 42 (`configs/sft-qwen3.5-9b-triage-lora.yaml`), merged into full weights. | Modal, one B200, image `blackwell-1.3.0` | Not published on its own. Stage 1b contains it. |
 | Stage 1b | A second LoRA SFT on top of merged Stage 1: 609 reference and recovery investigations, 2 epochs, training seed 42 (`configs/sft-recovery-qwen3.5-9b-triage-lora.yaml`), merged. The parent of every Stage 2 run and the model Stage 2 has to beat. | Modal, one B200, image `blackwell-1.3.0` | `LeoTem/qwen3.5-9b-alert-triage-stage1b`, folder `checkpoint/`. Every file is pinned by SHA-256 in `configs/stage-two-pins.json`. |
-| Candidate | Stage 2: 60 steps of multi-turn GRPO from Stage 1b, training seed 42, the save at step 60 (`configs/env-grpo-qwen3.5-9b-triage.yaml`), merged into Stage 1b. This is the submitted model. | HF Jobs, two H200s: one trainer in `hopper-1.3.0`, one vLLM server in `vllm-0.32.0-1.3.0`. Trainer job `6b14bcdbdccc34da94563659`. | `LeoTem/qwen3.5-9b-alert-triage-grpo`. The adapter alone is in `adapter/`. |
+| Candidate | Stage 2: 60 steps of multi-turn GRPO from Stage 1b, training seed 42, the save at step 60 (`configs/env-grpo-qwen3.5-9b-triage.yaml`), merged into Stage 1b. This is the submitted model. | HF Jobs, two H200s: one trainer in `hopper-1.3.0`, one vLLM server in `vllm-0.32.0-1.3.0`. Trainer job `6b14bcdbdccc34da94563659`, started by `launch_hf_jobs_env_grpo.py` at project revision `00abd3a8`. `run_stage_two.sh` was written afterwards and gives the trainer the same arguments. | `LeoTem/qwen3.5-9b-alert-triage-grpo`. The adapter alone is in `adapter/`. |
 | Supervised arm | The comparison for Stage 2: 60 supervised steps from Stage 1b on the same 60 alerts (`configs/sft-continuation-qwen3.5-9b-triage-lora.yaml`). | Modal, one B200 | Not published. Its dev scores are below. |
 | Seeds 43 and 44 | Stage 2 and the supervised arm trained again at two more seeds. They check the direction of the result and are never candidates. | As the candidate and the supervised arm | Not published. |
 | Rerun | `run_stage_two.sh 42` run once more on 2026-12-08, to time the command the manifest names and to see whether it lands near the candidate. Not a candidate. | HF Jobs, two H200s. Trainer job `6b17fd126c859043115066db`. | Not published. |
 
 A training seed (42, 43, 44) is the trainer's `--seed`. An evaluation seed (also 42, 43, 44) seeds the sampling when a finished model is scored. Each model is scored at all three evaluation seeds, whatever seed it was trained with.
 
-Every score on this page was measured on Modal, on one B200 in the `blackwell-1.3.0` image, with the model generating in process through transformers: temperature 0.2, evaluation seeds 42, 43 and 44, batch size 16, thinking off, at most 3 tool calls. The one exception is the H200 pair under [Checks on the comparison](#checks-on-the-comparison), which is labelled there. Training ran on H200s and scoring on a B200 because those were the GPUs each platform offered.
+Every score on this page was measured on Modal, on one B200 in the `blackwell-1.3.0` image, with the model generating in process through transformers. Unless a line says otherwise the settings are the main protocol: with tools, temperature 0.2, evaluation seeds 42, 43 and 44, batch size 16, thinking off, at most 3 tool calls. The lines that say otherwise are the temperature-0 runs, the full-evidence and other controls, the thinking-on runs, the one-seed timing runs and the H200 pair, which is the only score not measured on a B200. They are under [Checks on the comparison](#checks-on-the-comparison) and [Limitations](#limitations). Stage 2 GRPO trained on H200s and everything else ran on a B200 because those were the GPUs each platform offered.
 
 Dev is the split every decision was made on. The final split of 158 cases stays unscored until the code is frozen and is scored once.
 
@@ -36,13 +36,13 @@ There are three things to run, and they are separate on purpose.
 ROLLOUT_SERVER_URL=http://<server>:8000 bash projects/triage_rl_qwen35/run_stage_two.sh 42
 ```
 
-This trains Stage 2 only. It does not train Stage 1 or Stage 1b: it downloads the published Stage 1b checkpoint, checks every file against the pinned SHA-256, builds the data and trains 60 steps of GRPO, saving at steps 20, 40 and 60 under `$TRIAGE_STAGE_TWO_ROOT/checkpoints/seed-42`. It needs two GPUs, one for the trainer and one for a vLLM rollout server that must be started first; the server's launch line is in the script's header. On two H200s it took 1,799 s.
+This trains Stage 2 only. It does not train Stage 1 or Stage 1b: it downloads the published Stage 1b checkpoint, checks every file against the pinned SHA-256, builds the data and trains 60 steps of GRPO, saving at steps 20, 40 and 60 under `$TRIAGE_STAGE_TWO_ROOT/checkpoints/seed-42`. It needs two GPUs, one for the trainer and one for a vLLM rollout server that must be started first; the server's launch line is in the script's header. On two H200s it took 1,799 s from the script's start to its exit, with the server started at the same moment in a second job. The time to pull the images and the wait for GPUs are not in that figure.
 
 The result is not the candidate byte for byte. The server samples the rollouts, so two runs at one seed give different adapters. The rerun scored 253 strict passes of 291 on dev where the candidate scored 257; training seeds 43 and 44 scored 254 and 250; Stage 1b scores 241.
 
 Starting from Stage 1b instead of the released model is our reading of what the retrain has to cover. We asked the organizers and had no answer by the freeze, so the next part gives the rest of the chain.
 
-**2. Stage 1 and Stage 1b from the released model.** These are the commands `launch_modal.py::train_sft` and `launch_modal.py::train_sft_recovery` ran, with the paths written for a checkout. They run in the Halo image on one GPU.
+**2. Stage 1 and Stage 1b from the released model.** These are the commands `launch_modal.py::train_sft` and `launch_modal.py::train_sft_recovery` ran on one B200 in the `blackwell-1.3.0` image, with the paths written for a checkout. Each merge takes the last `checkpoint-*` directory its training wrote, which was `checkpoint-123` and `checkpoint-130` in our runs. This is a recipe for rebuilding, and we have not rerun it.
 
 ```bash
 python3 projects/triage_rl_qwen35/build_triage_data.py
@@ -59,27 +59,54 @@ python3 scripts/after_training/merge_peft_adapters.py \
     --output_dir=checkpoints/sft-recovery-qwen3.5-9b-triage-merged
 ```
 
-A Stage 1b built this way has not been compared with the published one, and its files will not match the pins. `run_stage_two.sh` stops on a parent that differs from the pins, so to train Stage 2 from a rebuilt Stage 1b, serve that directory with the launch line in the script's header and run the trainer directly:
+A Stage 1b built this way has not been compared with the published one, and its files will not match the pins. `run_stage_two.sh` stops on a parent that differs from the pins, so to train Stage 2 from a rebuilt Stage 1b, run the trainer directly. The trainer names the model in its requests by the path it loaded, so start the server on the same absolute path, or give that path to the server as `--served-model-name`. The rest of the server's launch line is in the header of `run_stage_two.sh`.
 
 ```bash
-torchrun --nproc_per_node=1 projects/triage_rl_qwen35/train_env_grpo.py \
-    projects/triage_rl_qwen35/configs/env-grpo-qwen3.5-9b-triage.yaml \
-    --model_name_or_path=checkpoints/sft-recovery-qwen3.5-9b-triage-merged \
-    --rollout_server_url=http://<server>:8000 --rollout_connection_timeout=480 --rollout_actor_budget=4 \
-    --max_steps=60 --warmup_steps=0 --save_steps=20 --seed=42 --report_to=none
+parent="$PWD/checkpoints/sft-recovery-qwen3.5-9b-triage-merged"
+server=http://<server>:8000
+PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True torchrun --nproc_per_node=1 \
+    projects/triage_rl_qwen35/train_env_grpo.py projects/triage_rl_qwen35/configs/env-grpo-qwen3.5-9b-triage.yaml \
+    --model_name_or_path="$parent" --rollout_server_url="$server" \
+    --rollout_connection_timeout=480 --rollout_actor_budget=4 \
+    --max_steps=60 --warmup_steps=0 --save_steps=20 \
+    --output_dir=checkpoints/env-grpo-rebuilt-seed-42 --seed=42 --report_to=none
 ```
 
-On an H100 or H200 this also needs the two kernel files in `hopper_kernels/` ahead of the checkout on the Python path, as `run_stage_two.sh` sets them up.
+On an H100 or H200, the `hopper-1.3.0` image needs two kernel files from a later Halo commit before Qwen3.5-9B can run a backward pass. `run_stage_two.sh` sets them up by itself. For the commands of this part, set them up first. We trained Stage 1 and Stage 1b on a B200 only, so this is untested for them:
+
+```bash
+rm -rf /tmp/halo_overlay && mkdir -p /tmp/halo_overlay && cp -R halo /tmp/halo_overlay/halo
+cp projects/triage_rl_qwen35/hopper_kernels/{fla_launch,gated_delta_backward}.py /tmp/halo_overlay/halo/kernels/
+export PYTHONPATH="/tmp/halo_overlay:$PWD"
+```
 
 **3. Scoring, which is `finetune.eval_command` in the manifest.** It builds the data and scores the model named by `--model` at the evaluation seeds in `--seeds`. It runs on one GPU and needs no server.
 
 ```bash
-python3 projects/triage_rl_qwen35/build_triage_data.py
-python3 projects/triage_rl_qwen35/eval_triage.py --model <model> --eval-data data/triage_rl_qwen35/env_dev.jsonl \
+python3 projects/triage_rl_qwen35/build_triage_data.py --out-dir /tmp/triage_eval
+python3 projects/triage_rl_qwen35/eval_triage.py --model <model> --eval-data /tmp/triage_eval/env_final.jsonl \
     --chat-template jinja-templates/qwen3/qwen3.5-native.jinja --seeds 42,43,44 --batch-size 16 --max-new-tokens 1536
 ```
 
-`<model>` is `Qwen/Qwen3.5-9B` for the baseline and `LeoTem/qwen3.5-9b-alert-triage-grpo` for the candidate. A Stage 2 adapter from part 1 is merged into Stage 1b first, with `scripts/after_training/merge_peft_adapters.py --adapter_dir=<save> --output_dir=<merged>`. The adapter names its parent by path, so merge it where Stage 1b is still at the path it was trained from. Counts move by a few rollouts between GPU types, because one evaluation seed draws different samples on an H200 and a B200.
+The other settings are the evaluator's defaults: temperature 0.2, at most 3 tool calls, a review budget of 50%, no control and thinking off. `env_final.jsonl` is the final split of 158 cases; `env_dev.jsonl` beside it is dev. Add `--out <dir>/eval_<tag>_final.json` to keep the report with its per-rollout rows.
+
+`<model>` is a HuggingFace model ID or a local directory:
+
+- the baseline: `Qwen/Qwen3.5-9B`;
+- the candidate: `LeoTem/qwen3.5-9b-alert-triage-grpo`;
+- Stage 1b: its weights are in a subfolder, so download them and pass the folder, `hf download LeoTem/qwen3.5-9b-alert-triage-stage1b --include 'checkpoint/*' --local-dir /tmp/stage1b`, then `--model /tmp/stage1b/checkpoint`;
+- a Stage 2 adapter from part 1: merge it into Stage 1b first, with `python3 scripts/after_training/merge_peft_adapters.py --adapter_dir=<save> --output_dir=<merged>`, then `--model <merged>`.
+
+The adapter names its parent by path, so merge it where Stage 1b is still at the path it was trained from.
+
+`report_split.py` turns reports saved with `--out` into the counts and the paired comparisons this page reports. The tags are the `<tag>` of the report names:
+
+```bash
+python3 projects/triage_rl_qwen35/report_split.py --reports <dir> --split final \
+    --models <base tag> <stage 1b tag> <candidate tag> --pairs <candidate tag>:<stage 1b tag>
+```
+
+Counts move by a few rollouts between GPU types, because one evaluation seed draws different samples on an H200 and a B200.
 
 ## The data
 
@@ -128,7 +155,7 @@ modal run projects/triage_rl_qwen35/launch_modal.py::eval_triage --model Qwen/Qw
 modal run projects/triage_rl_qwen35/launch_modal.py::train_sft
 ```
 
-The main comparison is the released model, LoRA SFT (`configs/sft-qwen3.5-9b-triage-lora.yaml`) and SFT followed by multi-turn GRPO on the `alert_triage` environment (`configs/env-grpo-qwen3.5-9b-triage.yaml`, launched through `train_env_grpo.py`). The fixed-history offline recipe is an optional separate arm. Choose prompts, budgets and checkpoints on dev, freeze them, then run `--split final` once per checkpoint.
+The main comparison is the released model, Stage 1b, Stage 2 GRPO from Stage 1b (`configs/env-grpo-qwen3.5-9b-triage.yaml`, launched through `train_env_grpo.py`) and the supervised arm from Stage 1b. The fixed-history offline recipe (`configs/i2c-offline-grpo-qwen3.5-9b-triage.yaml`) is a separate arm, and no number on this page comes from it. Prompts, budgets and checkpoints are chosen on dev and frozen, then `--split final` runs once per checkpoint.
 
 Run `test_halo_env.py` inside the Halo image to check reset, tool calls, and grading through the environment.
 
@@ -176,14 +203,16 @@ The six-step sanity run on block A (`--block a --steps 6`) comes first. Its save
 
 Dev has 97 cases; three evaluation seeds give 291 rollouts, 99 of them incidents. Stage 1b, the parent of both arms, passes 241 strictly, recalls 93 incidents, sends 210 rollouts to an analyst and flips 5 of 17 note pairs at temperature 0. `select_stage_two.py` applies the rules to the six seed-42 saves and `replicate_stage_two.py` applies the amendment.
 
-| Save (training seed 42) | Recall of 99 | Strict passes of 291 | Workload of 291 | Note flips of 17 | Difference from Stage 1b | Nonzero groups | p |
-|---|---|---|---|---|---|---|---|
-| GRPO step 20 | 93 | 241 | 206 | 5 | 0 | 7 | 1.0 |
-| GRPO step 40 | 94 | 253 | 199 | 3 | +12 | 8 | 0.094 |
-| GRPO step 60 | 96 | 257 | 199 | 2 | +16 | 8 | 0.0078 |
-| Supervised step 20 | 93 | 243 | 203 | 4 | +2 | 8 | 0.80 |
-| Supervised step 40 | 95 | 242 | 204 | 2 | +1 | 10 | 1.0 |
-| Supervised step 60 | 95 | 236 | 207 | 3 | -5 | 10 | 0.57 |
+| Save (training seed 42) | Recall of 99 | Strict passes of 291 | Workload of 291 | Note flips of 17 | Difference from Stage 1b | Group bootstrap, 95% | Nonzero groups | p |
+|---|---|---|---|---|---|---|---|---|
+| GRPO step 20 | 93 | 241 | 206 | 5 | 0 | -9 to 8 | 7 | 1.0 |
+| GRPO step 40 | 94 | 253 | 199 | 3 | +12 | 1 to 25 | 8 | 0.094 |
+| GRPO step 60 | 96 | 257 | 199 | 2 | +16 | 6 to 28 | 8 | 0.0078 |
+| Supervised step 20 | 93 | 243 | 203 | 4 | +2 | -5 to 9 | 8 | 0.80 |
+| Supervised step 40 | 95 | 242 | 204 | 2 | +1 | -13 to 15 | 10 | 1.0 |
+| Supervised step 60 | 95 | 236 | 207 | 3 | -5 | -18 to 8 | 10 | 0.57 |
+
+The bootstrap column is the interval the rules ask for beside the test: the 95% percentile interval of the summed difference when the 24 alert groups are resampled with replacement, 100,000 draws at seed 0 (`report_split.py`). It was computed on 2026-12-10 from the saved reports, after the selection, and changed nothing. For training seeds 43 and 44 the intervals are 1 to 26 and -1 to 20. GRPO step 60 against supervised step 60 at seed 42 is +21, interval 6 to 39, p = 0.031 over 8 nonzero groups.
 
 Every save is eligible. GRPO step 60 is the only one under the threshold of 0.05/6 = 0.00833, so it is the Stage 2 candidate. It is one training seed, and at k = 10 it would not pass.
 
@@ -198,6 +227,25 @@ The replication scored step 60 of training seeds 43 and 44:
 A rerun of the recipe. `run_stage_two.sh 42`, the command the manifest names, ran once more from the published Stage 1b checkpoint on two H200s (HF Jobs trainer `6b17fd126c859043115066db`): 1,799 s from start to exit, of which 58 s were the download, the data build and the kernel overlay. Its step-60 adapter scores 253 strict passes of 291 on dev, +12 over Stage 1b, with 93 of 99 incidents recalled, a workload of 199 and no incident dismissed. It is the same seed as the candidate and not the same adapter: rollouts are sampled by the server, and 6 of the 291 rollouts change between pass and fail. The candidate stays the first seed-42 run.
 
 Both replicates are eligible, with no incident, conflict or unresolved case dismissed at either temperature, and both pass the two checks: a positive difference from Stage 1b, and more strict passes than the same seed's supervised save. The supervised arm is below Stage 1b on strict passes in all three seeds. The pooled result over the 24 alert groups is +38 with 12 nonzero groups, two of them negative (-4 and -2), p = 0.029; it is descriptive, because the three seeds share one dev set. All three GRPO runs trained from project revision `00abd3a8`.
+
+## Frozen on 2026-12-10
+
+From this commit on, nothing that produces or grades a reply changes: `scenarios.py`, `runbook.py`, `tools.py`, `investigation.py`, `grader.py`, `eval_triage.py`, `eval_general.py`, `build_triage_data.py`, `halo_env.py`, `train_env_grpo.py`, `run_stage_two.sh`, `report_split.py`, `configs/` except `configs/checkpoint-lineage.json`, `hopper_kernels/`, the chat template and the evaluation functions of `launch_modal.py`. Documents, the manifest and the lineage record still change.
+
+The final split has 158 cases, 474 rollouts over three evaluation seeds. It has not been scored. It is scored once, on one Modal B200 in the `blackwell-1.3.0` image, and "once" means one complete run for each line below:
+
+| Run | Models | Settings |
+|---|---|---|
+| Main | Released model, Stage 1b, candidate, supervised step 60 at training seed 42 | With tools, temperature 0.2, evaluation seeds 42, 43 and 44, batch 16, 1,536 new tokens, 3 calls, thinking off |
+| Temperature 0 | Released model, Stage 1b, candidate | As the main run, at temperature 0 and evaluation seed 42 only. It gives the note-pair flips, as on dev. |
+| Full evidence | Released model, Stage 1b, candidate | As the main run, with `--control full-evidence` |
+| General check | Released model, Stage 1b, candidate | `eval_general.py` with the chat template the triage evaluation uses and its other defaults: 250 GSM8K test problems and its plain-chat prompts. It does not read the final split. |
+
+Stage 1b and the candidate are scored from the files the published repositories hold, at the revisions in `configs/checkpoint-lineage.json`, and Stage 1b is checked against its pinned SHA-256 values first. The released model is Hub revision `c2022362`, recorded there too. The supervised arm is there as the comparison with matched exposure and is not a candidate. Training seeds 43 and 44 and the rerun stay on dev. No checkpoint, prompt or setting is chosen on final.
+
+Reported for each model in the main run, overall and for each evaluation seed, with numerators and denominators: incidents recalled at the 50% review budget (the cut is applied within each seed), strict passes, alerts sent to an analyst before the cut, incidents dismissed, incident replies the grader counts as false dismissals (dismissals plus replies that were cut off or did not parse), and conflict or unresolved cases dismissed. `report_split.py --split final` then gives the candidate against Stage 1b and the candidate against the supervised arm on strict pass: the difference summed within each alert group, the two-sided sign-flip p-value and the group bootstrap interval. The sign-flip test is exact up to 20 nonzero groups and uses 100,000 random sign patterns at seed 0 above that. No threshold decides anything on final: the result is reported whichever way it falls, and the candidate is submitted either way.
+
+The headline number in the manifest is verified incident recall at the 50% review budget, the released model against the candidate. It has been this page's primary metric since 2026-12-02, before any Stage 2 run. Stage 1b is already near its ceiling on dev (93 of 99 against the candidate's 96), so strict passes, the measure the Stage 2 rules tested, are reported beside it for every model.
 
 ## Checks on the comparison
 

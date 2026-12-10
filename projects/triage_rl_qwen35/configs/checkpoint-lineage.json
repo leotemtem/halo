@@ -533,7 +533,11 @@
     },
     "LeoTem/halo-alert-triage-train": {
       "content": "training data",
-      "revision": "eea40b8e51f83899f29df231c58ef2c6fa9b8db5"
+      "revision": "e94156152ff56c1b554ad42a807d934dc22910b7"
+    },
+    "Qwen/Qwen3.5-9B": {
+      "content": "the released model, not ours; the revision the Hub served on 2026-12-10, recorded for the final scoring",
+      "revision": "c202236235762e1c871ad0ccb60c8ee5ba337b9a"
     }
   },
   "env-grpo-s42-rerun": {

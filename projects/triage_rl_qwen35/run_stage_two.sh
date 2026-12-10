@@ -19,7 +19,9 @@
 # On one node with two GPUs, give the server and this script different CUDA_VISIBLE_DEVICES. In two containers, set
 # NCCL_IB_DISABLE=1 NCCL_NET=Socket on both when they share no InfiniBand, and VLLM_GROUP_HOST on the trainer to a
 # name the server can reach it by.
-# Everything is written under $root, outside the repository.
+# <root> is $TRIAGE_STAGE_TWO_ROOT, or ${HALO_DATA_ROOT:-/tmp}/triage_stage_two when that is unset, so with neither
+# variable set the server serves /tmp/triage_stage_two/stage1b/checkpoint. Everything is written under it, outside
+# the repository.
 set -euo pipefail
 
 seed="${1:-42}"

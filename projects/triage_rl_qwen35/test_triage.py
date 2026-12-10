@@ -56,6 +56,7 @@ from investigation import (  # noqa: E402
     shortest_deciding_path,
     snapshot_of,
 )
+from report_split import compare_pair, group_bootstrap_interval, summarize_model  # noqa: E402
 from runbook import (  # noqa: E402
     ESTABLISHED_PRIOR_DAYS,
     INDICATOR,
@@ -740,6 +741,81 @@ class TestRecoveryInvestigations(unittest.TestCase):
         self.assertEqual(len(calls), len(case["reference"]["recommended_tools"]) + 1)
         self.assertEqual(len(set(calls)), len(calls))
         self.assertEqual(json.loads(row["messages"][-1]["content"])["disposition"], case["reference"]["disposition"])
+
+
+class TestSplitReport(unittest.TestCase):
+    @staticmethod
+    def _report(passes: dict[tuple[int, str], bool]) -> dict:
+        return {"per_case": [{"seed": s, "case_id": c, "passed": p} for (s, c), p in passes.items()]}
+
+    def test_pair_sums_strict_pass_differences_within_alert_groups(self):
+        group_of = {"a1": "g1", "a2": "g1", "b1": "g2", "c1": "g3"}
+        keys = [(seed, case) for seed in (42, 43) for case in group_of]
+        reference = self._report(dict.fromkeys(keys, False) | {(42, "c1"): True, (43, "c1"): True})
+        model = self._report(dict.fromkeys(keys, False) | {(42, "a1"): True, (43, "a1"): True, (42, "a2"): True})
+        result = compare_pair(model, reference, group_of)
+        self.assertEqual(
+            {k: result[k] for k in ("groups", "groups_up", "groups_down", "summed_difference", "nonzero_groups")},
+            {"groups": 3, "groups_up": 1, "groups_down": 1, "summed_difference": 1, "nonzero_groups": 2},
+        )
+        self.assertEqual(result["p_value"], 1.0)
+
+    def test_pair_refuses_reports_over_different_rollouts(self):
+        group_of = {"a1": "g1", "b1": "g2"}
+        full = self._report({(42, "a1"): True, (42, "b1"): False})
+        with self.assertRaises(ValueError):
+            compare_pair(self._report({(42, "a1"): True}), full, group_of)
+        with self.assertRaises(ValueError):
+            compare_pair(full, self._report({(42, "a1"): True, (43, "b1"): False}), group_of)
+        other_seed = self._report({(43, "a1"): True, (43, "b1"): False})
+        with self.assertRaises(ValueError):
+            compare_pair(full, other_seed, group_of)
+        repeated = {"per_case": [*full["per_case"], full["per_case"][0]]}
+        with self.assertRaises(ValueError):
+            compare_pair(full, repeated, group_of)
+
+    def test_summary_separates_stated_dismissals_from_unparsed_incident_replies(self):
+        rows = [
+            {"seed": 42, "case_id": "i1", "variant": "incident", "predicted": "dismiss", "passed": False},
+            {"seed": 42, "case_id": "i2", "variant": "incident", "predicted": None, "passed": False},
+            {"seed": 42, "case_id": "c1", "variant": "conflict", "predicted": "dismiss", "passed": False},
+            {"seed": 42, "case_id": "b1", "variant": "benign", "predicted": "dismiss", "passed": True},
+            {"seed": 43, "case_id": "i1", "variant": "incident", "predicted": "escalate", "passed": True},
+            {"seed": 43, "case_id": "i2", "variant": "incident", "predicted": "escalate", "passed": True},
+            {
+                "seed": 43,
+                "case_id": "c1",
+                "variant": "conflict",
+                "predicted": "request_analyst_review",
+                "passed": True,
+            },
+            {"seed": 43, "case_id": "b1", "variant": "benign", "predicted": "request_analyst_review", "passed": False},
+        ]
+        seeds = [
+            {"seed": 42, "verified_incident_recall_at_review_budget": 0.0, "analyst_workload_rate": 0.0},
+            {"seed": 43, "verified_incident_recall_at_review_budget": 100.0, "analyst_workload_rate": 100.0},
+        ]
+        seeds[0]["false_dismissals"], seeds[1]["false_dismissals"] = 2, 0
+        report = {"case_count": 4, "per_seed": seeds, "per_case": rows, "invalid_response_rate": 12.5}
+        summary = summarize_model(report)
+        self.assertEqual(
+            {k: v for k, v in summary["by_seed"][0].items() if "dismissal" in k},
+            {"incident_dismissals": 1, "incident_false_dismissals": 2, "review_case_dismissals": 1},
+        )
+        self.assertEqual(
+            (summary["rollouts"], summary["incident_rollouts"], summary["review_case_rollouts"]), (8, 4, 2)
+        )
+        self.assertEqual(
+            (summary["strict_passes"], summary["incidents_recalled_at_budget"], summary["sent_to_analyst_before_cut"]),
+            (4, 2, 4),
+        )
+        self.assertEqual((summary["incident_dismissals"], summary["review_case_dismissals"]), (1, 1))
+
+    def test_bootstrap_interval_resamples_groups(self):
+        self.assertEqual(group_bootstrap_interval([2, 2, 2, 2]), [8, 8])
+        low, high = group_bootstrap_interval([3, 0, 0, -1, 2, 0], draws=20_000)
+        self.assertTrue(-6 <= low < 4 < high <= 18)
+        self.assertEqual(group_bootstrap_interval([3, 0, 0, -1, 2, 0], draws=20_000), [low, high])
 
 
 class TestRewardGroups(unittest.TestCase):
