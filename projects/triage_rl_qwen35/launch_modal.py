@@ -114,16 +114,10 @@ def _prep_and_build_private_data() -> None:
     if not link.exists():
         link.symlink_to("/mnt/halo/data/triage_rl_qwen35")
 
-    subprocess.run(
-        [
-            "python3",
-            "projects/triage_rl_qwen35/build_triage_data.py",
-            "--out-dir",
-            "/mnt/halo/data/triage_rl_qwen35",
-        ],
-        cwd="/workspace",
-        check=True,
-    )
+    for target in (["--out-dir", "/mnt/halo/data/triage_rl_qwen35"], ["--dev2-out", f"{ws_data}/env_dev2.jsonl"]):
+        subprocess.run(
+            ["python3", "projects/triage_rl_qwen35/build_triage_data.py", *target], cwd="/workspace", check=True
+        )
 
 
 @app.function(
@@ -366,7 +360,7 @@ def _evaluate(
         "--model",
         model,
         "--eval-data",
-        f"/mnt/halo/data/triage_rl_qwen35/env_{split}.jsonl",
+        "/workspace/data/env_dev2.jsonl" if split == "dev2" else f"/mnt/halo/data/triage_rl_qwen35/env_{split}.jsonl",
         "--chat-template",
         CHAT_TEMPLATE,
         "--control",

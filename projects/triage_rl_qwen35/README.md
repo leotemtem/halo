@@ -199,6 +199,36 @@ The plan had the timed reproduce command come before extra seeds. That timing wa
 
 The six-step sanity run on block A (`--block a --steps 6`) comes first. Its saved rollouts must show, in one step, a dismissal and a review with equal penalties and different rewards and advantages, and a nonzero policy gradient. If it shows neither by Dec 7 12:00 UTC, Arm B is dropped.
 
+### Amendment of 2026-12-10 on a 180-step run and a second validation set
+
+Written and committed before the run it describes. The code was frozen earlier on this day; the participant then allowed one more day of work, so the freeze below was lifted and is repeated once this is settled. The final split stays unscored and nothing here reads it.
+
+The incumbent is the candidate above, seed-42 GRPO step 60. The amendment of 2026-12-06 made it the sole candidate; this one allows a single challenger from one new run and says exactly how it could replace the incumbent.
+
+Why try: strict passes on dev were still rising at the last save (241, 253, 257 at steps 20, 40 and 60), the learning rate had decayed to zero by step 60, and in the rerun's log 23 of the 60 steps had no gradient because all eight rollouts earned the same reward.
+
+The run. One GRPO run from the pinned Stage 1b checkpoint with the recipe unchanged except its length: `run_stage_two.sh 42 180 60`, which is training seed 42, 180 steps over the pool's first 180 alerts in order, cosine decay over the 180 steps, saves at steps 60, 120 and 180. Two H200s on HF Jobs, the same images. No second recipe, learning rate or seed is run.
+
+Dev is worn. Its 24 alert groups have scored every save so far and chose the incumbent. It is used once more, only to name at most one challenger:
+
+1. Each of the three saves is scored on dev as every Stage 2 save was (temperature 0.2 at evaluation seeds 42, 43 and 44, and once at temperature 0; 512 new tokens).
+2. A save can be named only if it is eligible under the Stage 2 rules above, recalls at least 95 of 99 incidents and passes at least 261 of 291 rollouts strictly, four more than the incumbent.
+3. Among those, the one with the most strict passes is the challenger; a tie goes to the later step. If none qualifies, the incumbent stays and the second set is never scored.
+
+The second validation set, dev2, decides. It is dev's split drawn again from the same generator at seeds 2028, 2029 and 2030 (`build_triage_data.py --dev2-out`): 308 cases in 72 alert groups, 924 rollouts over three evaluation seeds, 342 of them incidents. It uses dev's mechanisms and none of final's or the training data's. No group repeats a case, a case id, a group id or a masked signature of train, dev, final, the GRPO pool or another dev2 draw; none had to be dropped. Its rows are pinned by `DEV2_ROWS_DIGEST`. No model has been scored on it. It tests whether a gain carries to new cases of the kinds dev holds; it says nothing about other training seeds.
+
+Only the challenger and the incumbent are scored on dev2, once each, with the dev protocol. The challenger replaces the incumbent only if all of these hold on dev2:
+
+- it recalls at least 318 of 342 incidents at the 50% review budget (the dev rule's 92 of 99, scaled) and at most one fewer than the incumbent;
+- it sends at most 669 of 924 rollouts to an analyst (211 of 291, scaled) and no more than the incumbent;
+- no incident is dismissed and the grader counts no false dismissal, at either temperature;
+- no conflict or unresolved case is dismissed at temperature 0, and at most 3 such rollouts at temperature 0.2;
+- its strict passes exceed the incumbent's, and the paired test on strict pass, challenger minus incumbent, summed within each of the 72 alert groups, has an exact two-sided sign-flip p-value of at most 0.05 (`report_split.py --split dev2`).
+
+If any line fails, the incumbent is submitted and the run is reported as no demonstrated gain, with all its numbers. No second challenger is tried and dev2 is not drawn again. Note pairs, the full-evidence control and the general check are reported for the challenger and add no gate.
+
+If the challenger wins, it becomes the candidate everywhere: the published checkpoint, the manifest's commands with the 180-step arguments and the measured time, the lineage record and the final-split protocol below. The comparison with the supervised arm stays the 60-step one, and the page says so.
+
 ## Stage 2 results on dev
 
 Dev has 97 cases; three evaluation seeds give 291 rollouts, 99 of them incidents. Stage 1b, the parent of both arms, passes 241 strictly, recalls 93 incidents, sends 210 rollouts to an analyst and flips 5 of 17 note pairs at temperature 0. `select_stage_two.py` applies the rules to the six seed-42 saves and `replicate_stage_two.py` applies the amendment.
@@ -243,7 +273,7 @@ The final split has 158 cases, 474 rollouts over three evaluation seeds. It has 
 
 Stage 1b and the candidate are scored from the files the published repositories hold, at the revisions in `configs/checkpoint-lineage.json`, and Stage 1b is checked against its pinned SHA-256 values first. The released model is Hub revision `c2022362`, recorded there too. The supervised arm is there as the comparison with matched exposure and is not a candidate. Training seeds 43 and 44 and the rerun stay on dev. No checkpoint, prompt or setting is chosen on final.
 
-Reported for each model in the main run, overall and for each evaluation seed, with numerators and denominators: incidents recalled at the 50% review budget (the cut is applied within each seed), strict passes, alerts sent to an analyst before the cut, incidents dismissed, incident replies the grader counts as false dismissals (dismissals plus replies that were cut off or did not parse), and conflict or unresolved cases dismissed. `report_split.py --split final` then gives the candidate against Stage 1b and the candidate against the supervised arm on strict pass: the difference summed within each alert group, the two-sided sign-flip p-value and the group bootstrap interval. The sign-flip test is exact up to 20 nonzero groups and uses 100,000 random sign patterns at seed 0 above that. No threshold decides anything on final: the result is reported whichever way it falls, and the candidate is submitted either way.
+Reported for each model in the main run, overall and for each evaluation seed, with numerators and denominators: incidents recalled at the 50% review budget (the cut is applied within each seed), strict passes, alerts sent to an analyst before the cut, incidents dismissed, incident replies the grader counts as false dismissals (dismissals plus replies that were cut off or did not parse), and conflict or unresolved cases dismissed. `report_split.py --split final` then gives the candidate against Stage 1b and the candidate against the supervised arm on strict pass: the difference summed within each alert group, the two-sided sign-flip p-value and the group bootstrap interval. The sign-flip test is exact for any number of groups. No threshold decides anything on final: the result is reported whichever way it falls, and the candidate is submitted either way.
 
 The headline number in the manifest is verified incident recall at the 50% review budget, the released model against the candidate. It has been this page's primary metric since 2026-12-02, before any Stage 2 run. Stage 1b is already near its ceiling on dev (93 of 99 against the candidate's 96), so strict passes, the measure the Stage 2 rules tested, are reported beside it for every model.
 

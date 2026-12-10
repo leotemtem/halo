@@ -4,7 +4,9 @@
 # This trains Stage 2 only. Stage 1 and Stage 1b are not trained here: their checkpoint is downloaded and checked
 # against configs/stage-two-pins.json. Their commands are in this project's README under "Reproducing it".
 #
-#   ROLLOUT_SERVER_URL=http://<server>:8000 bash projects/triage_rl_qwen35/run_stage_two.sh [seed]
+#   ROLLOUT_SERVER_URL=http://<server>:8000 bash projects/triage_rl_qwen35/run_stage_two.sh [seed] [steps] [save every]
+#
+# With the seed alone it runs 60 steps and saves every 20. The run keeps its last three saves.
 #
 # Start the server first, in the public.ecr.aws/whitecircle/halo:vllm-0.32.0-1.3.0 image on a second GPU that the
 # trainer reaches over the network, with VLLM_SERVER_DEV_MODE=1 (and NCCL_IB_DISABLE=1 NCCL_NET=Socket when the two
@@ -25,6 +27,8 @@
 set -euo pipefail
 
 seed="${1:-42}"
+steps="${2:-60}"
+save_steps="${3:-20}"
 project=projects/triage_rl_qwen35
 root="${TRIAGE_STAGE_TWO_ROOT:-${HALO_DATA_ROOT:-/tmp}/triage_stage_two}"
 parent="${TRIAGE_STAGE_ONE_B:-LeoTem/qwen3.5-9b-alert-triage-stage1b}"
@@ -64,5 +68,5 @@ PYTHONPATH="$python_path" exec torchrun --nproc_per_node=1 "$project/train_env_g
     --model_name_or_path="$root/stage1b/checkpoint" \
     --rollout_server_url="${ROLLOUT_SERVER_URL:-http://localhost:8000}" \
     --rollout_connection_timeout=480 --rollout_actor_budget=4 \
-    --max_steps=60 --warmup_steps=0 --save_steps=20 \
+    --max_steps="$steps" --warmup_steps=0 --save_steps="$save_steps" \
     --output_dir="$root/checkpoints/seed-$seed" --seed="$seed" --report_to=none

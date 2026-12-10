@@ -56,7 +56,12 @@ from investigation import (  # noqa: E402
     shortest_deciding_path,
     snapshot_of,
 )
-from report_split import compare_pair, group_bootstrap_interval, summarize_model  # noqa: E402
+from report_split import (  # noqa: E402
+    compare_pair,
+    exact_group_sign_flip,
+    group_bootstrap_interval,
+    summarize_model,
+)
 from runbook import (  # noqa: E402
     ESTABLISHED_PRIOR_DAYS,
     INDICATOR,
@@ -70,7 +75,7 @@ from runbook import (  # noqa: E402
     decide,
     parse_utc,
 )
-from scenarios import MECHANISMS, generate_all_cases, generate_rl_train_cases  # noqa: E402
+from scenarios import MECHANISMS, generate_all_cases, generate_rl_train_cases, masked_signature  # noqa: E402
 from tools import DEFAULT_MAX_CALLS, ReplaySession  # noqa: E402
 
 CASES = generate_all_cases()
@@ -810,6 +815,33 @@ class TestSplitReport(unittest.TestCase):
             (4, 2, 4),
         )
         self.assertEqual((summary["incident_dismissals"], summary["review_case_dismissals"]), (1, 1))
+
+    def test_exact_sign_flip_matches_enumeration_and_runs_past_twenty_groups(self):
+        totals = [3, -1, 2, 0, 4, -2, 1, 1, 5]
+        self.assertEqual(exact_group_sign_flip(totals), paired_group_sign_flip(totals))
+        self.assertEqual(exact_group_sign_flip([0, 0])["p_value"], 1.0)
+        many = exact_group_sign_flip([1] * 30)
+        self.assertEqual((many["nonzero_groups"], many["p_value"]), (30, 2 / 2**30))
+        self.assertEqual(exact_group_sign_flip([1] * 15 + [-1] * 15)["p_value"], 1.0)
+
+    def test_second_validation_set_uses_dev_mechanisms_and_repeats_nothing(self):
+        cases = build_triage_data.build_dev2_cases(DEFAULT_MAX_CALLS)
+        frozen = generate_all_cases()
+        pool = generate_rl_train_cases(frozen)
+        held = [c for split in frozen.values() for c in split] + pool
+
+        def used(drawn: list[dict]) -> set[str]:
+            return {mechanism for case in drawn for mechanism in case["mechanisms"].values()}
+
+        self.assertLessEqual(used(cases), used(frozen["dev"]))
+        self.assertFalse(used(cases) & (used(frozen["final"]) | used(frozen["train"]) | used(pool)))
+        self.assertFalse({c["id"] for c in cases} & {c["id"] for c in held})
+        self.assertFalse({c["group_id"] for c in cases} & {c["group_id"] for c in held})
+        self.assertFalse({masked_signature(c) for c in cases} & {masked_signature(c) for c in held})
+        self.assertEqual(len({masked_signature(c) for c in cases}), len(cases))
+        self.assertEqual(len({c["group_id"] for c in cases}), 72)
+        rows = [build_triage_data.build_env_row(c) for c in cases]
+        self.assertEqual(build_triage_data.rows_digest(rows), build_triage_data.DEV2_ROWS_DIGEST)
 
     def test_bootstrap_interval_resamples_groups(self):
         self.assertEqual(group_bootstrap_interval([2, 2, 2, 2]), [8, 8])

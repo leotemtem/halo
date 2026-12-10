@@ -50,6 +50,8 @@ RECOVERY_ROWS_PER_CASE = 2
 POOL_DATASET = "env_rl_train_dataset"
 # Environment GRPO at one alert a step reads the pool in file order, so both stage-two arms see these first rows.
 STAGE_TWO_DRAWS = 60
+DEV2_SEEDS = (2028, 2029, 2030)
+DEV2_ROWS_DIGEST = "9b80c574410c4306b6acf6efd6b2a21384f5296e2ab525165efba58df86374cd"
 # SHA-256 of the pool's environment rows as key-sorted JSON, in pool order.
 RL_TRAIN_ROWS_DIGEST = "e4ad62122c031629e906d329261eefaa96e1c6033f2b8de0375d4d18fb563f6c"
 # Benign pool alerts, one group each and two per benign mix, on which the Stage 1b checkpoint both dismissed and sent
@@ -272,11 +274,13 @@ def build_env_row(case: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def build_fresh_eval_rows(seed: int, max_calls: int) -> list[dict[str, Any]]:
-    """Environment rows of the ``final`` split drawn at ``seed``: held-out cases no run has trained on or scored.
+def draw_fresh_cases(
+    seed: int, max_calls: int, split: str, earlier: list[dict[str, Any]] | None = None
+) -> list[dict[str, Any]]:
+    """Cases of ``split`` drawn at ``seed``: its mechanisms, in cases no run has trained on or scored.
 
     Raises when ``seed`` is the one the frozen splits are drawn at, or when the draw fails the audit. An alert group
-    that repeats a case, a case id or a group id of the frozen splits or the GRPO pool is left out whole.
+    that repeats a case, a case id or a group id of the frozen splits, the GRPO pool or ``earlier`` is left out whole.
     """
     frozen = generate_all_cases(max_calls=max_calls)
     if generate_all_cases(seed=seed, max_calls=max_calls) == frozen:
@@ -284,15 +288,31 @@ def build_fresh_eval_rows(seed: int, max_calls: int) -> list[dict[str, Any]]:
     if not run_audit(seed=seed, max_calls=max_calls)["all_passed"]:
         raise ValueError(f"the cases drawn at seed {seed} fail the audit; pick another seed")
     held = [case for cases in frozen.values() for case in cases] + generate_rl_train_cases(frozen, max_calls=max_calls)
+    held += earlier or []
     case_ids, group_ids = {case["id"] for case in held}, {case["group_id"] for case in held}
     signatures = {masked_signature(case) for case in held}
-    fresh = generate_all_cases(seed=seed, max_calls=max_calls)["final"]
+    fresh = generate_all_cases(seed=seed, max_calls=max_calls)[split]
     repeated = {
         case["group_id"]
         for case in fresh
         if case["id"] in case_ids or case["group_id"] in group_ids or masked_signature(case) in signatures
     }
-    return [build_env_row(case) for case in fresh if case["group_id"] not in repeated]
+    return [case for case in fresh if case["group_id"] not in repeated]
+
+
+def build_fresh_eval_rows(seed: int, max_calls: int) -> list[dict[str, Any]]:
+    """Environment rows of the ``final`` split drawn at ``seed``, as ``draw_fresh_cases`` leaves them."""
+    return [build_env_row(case) for case in draw_fresh_cases(seed, max_calls, "final")]
+
+
+def build_dev2_cases(max_calls: int) -> list[dict[str, Any]]:
+    """The second validation set: the ``dev`` split drawn at each of ``DEV2_SEEDS``, a later draw dropping the alert
+    groups that repeat an earlier one. It uses dev's mechanisms and none of final's.
+    """
+    cases: list[dict[str, Any]] = []
+    for seed in DEV2_SEEDS:
+        cases += draw_fresh_cases(seed, max_calls, "dev", cases)
+    return cases
 
 
 def rows_digest(rows: list[dict[str, Any]]) -> str:
@@ -360,10 +380,21 @@ def main() -> int:
         "--fresh-eval-seed", type=int, default=None, help="Draw new held-out cases at this seed and write only them."
     )
     parser.add_argument("--fresh-eval-out", type=Path, default=None, help="Where --fresh-eval-seed writes its JSONL.")
+    parser.add_argument(
+        "--dev2-out", type=Path, default=None, help="Write only the second validation set, dev drawn at DEV2_SEEDS."
+    )
     args = parser.parse_args()
 
     if (args.fresh_eval_seed is None) != (args.fresh_eval_out is None):
         parser.error("--fresh-eval-seed and --fresh-eval-out are given together.")
+    if args.dev2_out is not None:
+        rows = [build_env_row(case) for case in build_dev2_cases(args.max_calls)]
+        if args.max_calls == DEFAULT_MAX_CALLS and rows_digest(rows) != DEV2_ROWS_DIGEST:
+            raise ValueError(f"the second validation set hashes to {rows_digest(rows)}, not DEV2_ROWS_DIGEST")
+        write_jsonl(args.dev2_out, rows)
+        report = {"dev2_out": str(args.dev2_out), "seeds": DEV2_SEEDS, "rows": len(rows), "sha256": rows_digest(rows)}
+        sys.stdout.write(json.dumps(report, indent=2) + "\n")
+        return 0
     if args.fresh_eval_seed is not None:
         rows = build_fresh_eval_rows(args.fresh_eval_seed, args.max_calls)
         write_jsonl(args.fresh_eval_out, rows)

@@ -18,8 +18,9 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
-from grader import paired_group_sign_flip  # noqa: E402
+from build_triage_data import build_dev2_cases  # noqa: E402
 from scenarios import generate_all_cases  # noqa: E402
+from tools import DEFAULT_MAX_CALLS  # noqa: E402
 
 REVIEW_VARIANTS = ("conflict", "unresolved")
 BOOTSTRAP_DRAWS = 100_000
@@ -77,6 +78,25 @@ def group_bootstrap_interval(group_totals: list[int], draws: int = BOOTSTRAP_DRA
     return [sums[int(0.025 * draws)], sums[int(0.975 * draws) - 1]]
 
 
+def exact_group_sign_flip(group_totals: list[int]) -> dict[str, float]:
+    """Two-sided sign-flip test that the differences summed within each alert group centre on zero, exact for any
+    number of groups: the share of the sign patterns over the nonzero totals whose sum is at least as far from zero
+    as the one observed. Returns the summed difference, the count of nonzero groups and the p-value (1.0 when every
+    total is zero).
+    """
+    totals = [total for total in group_totals if total]
+    ways = {0: 1}
+    for total in totals:
+        step: dict[int, int] = defaultdict(int)
+        for value, count in ways.items():
+            step[value + total] += count
+            step[value - total] += count
+        ways = step
+    observed = abs(sum(totals))
+    extreme = sum(count for value, count in ways.items() if abs(value) >= observed)
+    return {"summed_difference": sum(totals), "nonzero_groups": len(totals), "p_value": extreme / 2 ** len(totals)}
+
+
 def compare_pair(model: dict, reference: dict, group_of: dict[str, str]) -> dict:
     """Strict pass, model minus reference, summed within each alert group: the sign-flip test and a group bootstrap.
     Raises when either report misses a rollout of the split or the two differ in evaluation seeds.
@@ -93,7 +113,7 @@ def compare_pair(model: dict, reference: dict, group_of: dict[str, str]) -> dict
         "groups": len(ordered),
         "groups_up": sum(t > 0 for t in ordered),
         "groups_down": sum(t < 0 for t in ordered),
-        **paired_group_sign_flip(ordered),
+        **exact_group_sign_flip(ordered),
         "group_bootstrap_95": group_bootstrap_interval(ordered),
     }
 
@@ -101,12 +121,13 @@ def compare_pair(model: dict, reference: dict, group_of: dict[str, str]) -> dict
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--reports", type=Path, required=True)
-    parser.add_argument("--split", choices=["dev", "final"], required=True)
+    parser.add_argument("--split", choices=["dev", "dev2", "final"], required=True)
     parser.add_argument("--models", nargs="+", required=True, help="Report tags.")
     parser.add_argument("--pairs", nargs="*", default=[], help="<tag>:<reference tag>, each tag one of --models.")
     args = parser.parse_args()
 
-    group_of = {case["id"]: case["group_id"] for case in generate_all_cases()[args.split]}
+    cases = build_dev2_cases(DEFAULT_MAX_CALLS) if args.split == "dev2" else generate_all_cases()[args.split]
+    group_of = {case["id"]: case["group_id"] for case in cases}
     reports = {
         tag: json.loads((args.reports / f"eval_{tag}_{args.split}.json").read_text(encoding="utf-8"))
         for tag in args.models
