@@ -598,5 +598,34 @@
       "reports/triage/v2/eval_env-grpo-s42-stage2-60_dev2.json",
       "and the -t0 report of each"
     ]
+  },
+  "final-scoring": {
+    "purpose": "the one scoring of the final split, after the freeze, on the participant's word",
+    "date": "2026-12-10",
+    "project_revision": "d56727657eece22a130c686843937f648ee505f5",
+    "weights_check": "before the launch, the Stage 1b and candidate files on the scoring volume matched by SHA-256 the files the two HuggingFace repositories hold at the revisions under published",
+    "platform": "Modal, one B200 a job, image public.ecr.aws/whitecircle/halo:blackwell-1.3.0",
+    "volume_dir": "reports/triage/v2",
+    "models": {
+      "final-base": "Qwen/Qwen3.5-9B",
+      "final-stage1b": "sft_recovery_s42 merged",
+      "final-candidate": "env-grpo-s42-stage2 checkpoint-60 merged",
+      "final-supervised": "sft-continuation-s42 step 60 merged"
+    },
+    "reports_sha256": {
+      "eval_final-base-t0_final.json": "35f07c715c5daebbb8b4f82924c2fafa9cafed6b39985011df10483e7ee54c8e",
+      "eval_final-base_final.json": "ce79414e97ebcc795059ff88faf7d6d79dab419960435186c0a3088b34f1c19f",
+      "eval_final-base_final_full-evidence.json": "8c2cf28b60574dfc6c02dd2c9576ade5a27158719e9a7d5a0b282f6536cb7a54",
+      "eval_final-candidate-t0_final.json": "c9ff2bea41ce6962359425ac31950da19de4e2d616c0d2478e8db4229e4bc915",
+      "eval_final-candidate_final.json": "572d80739a87aa5098e7bb20229599f544f4d4c2c13259822576837aef397f46",
+      "eval_final-candidate_final_full-evidence.json": "b35c1db0ba46d25ad092162f17a0edc348c582a6ddd373b9fdd799622aa69af2",
+      "eval_final-stage1b-t0_final.json": "9e169c4e44cdd64e50d48273e871bd812c397bb27546f125aa05ab59dae45ebf",
+      "eval_final-stage1b_final.json": "0f952735e4d35af66458698fa895ee1420364cfe9b49755b79a9f279bb718a36",
+      "eval_final-stage1b_final_full-evidence.json": "0e8619134cd12e0e0dd8c298312533f883c9eb50ac1d0c94e6112570b4a14d2f",
+      "eval_final-supervised_final.json": "3fa4db9b81fbfc41fd2bf3b5bcb79db79ee33a989a484ea960e0330526059b94",
+      "general_final-base.json": "a87649c01c99559a179e932dfc85f18466640d3f02cd952731b4ff1c99a8e63e",
+      "general_final-candidate.json": "d4815f8c9b41ebde960858bdeca3ac0caaee18680624d8c487cafa0bcd369e82",
+      "general_final-stage1b.json": "1558340839cc49e04726b256b096c52ade94387c279aa9ecf476baf259bdef9b"
+    }
   }
 }

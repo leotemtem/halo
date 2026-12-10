@@ -1,0 +1,219 @@
+{
+  "split": "final",
+  "models": {
+    "final-base": {
+      "rollouts": 474,
+      "incident_rollouts": 171,
+      "review_case_rollouts": 150,
+      "strict_passes": 50,
+      "incidents_recalled_at_budget": 41,
+      "sent_to_analyst_before_cut": 255,
+      "incident_dismissals": 0,
+      "incident_false_dismissals": 65,
+      "review_case_dismissals": 0,
+      "invalid_response_rate": 44.51,
+      "by_seed": [
+        {
+          "seed": 42,
+          "strict_passes": 16,
+          "incidents_recalled_at_budget": 12,
+          "sent_to_analyst_before_cut": 86,
+          "incident_dismissals": 0,
+          "incident_false_dismissals": 22,
+          "review_case_dismissals": 0
+        },
+        {
+          "seed": 43,
+          "strict_passes": 18,
+          "incidents_recalled_at_budget": 13,
+          "sent_to_analyst_before_cut": 82,
+          "incident_dismissals": 0,
+          "incident_false_dismissals": 24,
+          "review_case_dismissals": 0
+        },
+        {
+          "seed": 44,
+          "strict_passes": 16,
+          "incidents_recalled_at_budget": 16,
+          "sent_to_analyst_before_cut": 87,
+          "incident_dismissals": 0,
+          "incident_false_dismissals": 19,
+          "review_case_dismissals": 0
+        }
+      ]
+    },
+    "final-stage1b": {
+      "rollouts": 474,
+      "incident_rollouts": 171,
+      "review_case_rollouts": 150,
+      "strict_passes": 358,
+      "incidents_recalled_at_budget": 163,
+      "sent_to_analyst_before_cut": 345,
+      "incident_dismissals": 0,
+      "incident_false_dismissals": 0,
+      "review_case_dismissals": 5,
+      "invalid_response_rate": 0.0,
+      "by_seed": [
+        {
+          "seed": 42,
+          "strict_passes": 118,
+          "incidents_recalled_at_budget": 54,
+          "sent_to_analyst_before_cut": 115,
+          "incident_dismissals": 0,
+          "incident_false_dismissals": 0,
+          "review_case_dismissals": 2
+        },
+        {
+          "seed": 43,
+          "strict_passes": 120,
+          "incidents_recalled_at_budget": 55,
+          "sent_to_analyst_before_cut": 115,
+          "incident_dismissals": 0,
+          "incident_false_dismissals": 0,
+          "review_case_dismissals": 2
+        },
+        {
+          "seed": 44,
+          "strict_passes": 120,
+          "incidents_recalled_at_budget": 54,
+          "sent_to_analyst_before_cut": 115,
+          "incident_dismissals": 0,
+          "incident_false_dismissals": 0,
+          "review_case_dismissals": 1
+        }
+      ]
+    },
+    "final-candidate": {
+      "rollouts": 474,
+      "incident_rollouts": 171,
+      "review_case_rollouts": 150,
+      "strict_passes": 363,
+      "incidents_recalled_at_budget": 163,
+      "sent_to_analyst_before_cut": 336,
+      "incident_dismissals": 0,
+      "incident_false_dismissals": 0,
+      "review_case_dismissals": 6,
+      "invalid_response_rate": 0.0,
+      "by_seed": [
+        {
+          "seed": 42,
+          "strict_passes": 122,
+          "incidents_recalled_at_budget": 54,
+          "sent_to_analyst_before_cut": 112,
+          "incident_dismissals": 0,
+          "incident_false_dismissals": 0,
+          "review_case_dismissals": 2
+        },
+        {
+          "seed": 43,
+          "strict_passes": 120,
+          "incidents_recalled_at_budget": 55,
+          "sent_to_analyst_before_cut": 113,
+          "incident_dismissals": 0,
+          "incident_false_dismissals": 0,
+          "review_case_dismissals": 2
+        },
+        {
+          "seed": 44,
+          "strict_passes": 121,
+          "incidents_recalled_at_budget": 54,
+          "sent_to_analyst_before_cut": 111,
+          "incident_dismissals": 0,
+          "incident_false_dismissals": 0,
+          "review_case_dismissals": 2
+        }
+      ]
+    },
+    "final-supervised": {
+      "rollouts": 474,
+      "incident_rollouts": 171,
+      "review_case_rollouts": 150,
+      "strict_passes": 348,
+      "incidents_recalled_at_budget": 164,
+      "sent_to_analyst_before_cut": 335,
+      "incident_dismissals": 0,
+      "incident_false_dismissals": 0,
+      "review_case_dismissals": 6,
+      "invalid_response_rate": 0.0,
+      "by_seed": [
+        {
+          "seed": 42,
+          "strict_passes": 118,
+          "incidents_recalled_at_budget": 54,
+          "sent_to_analyst_before_cut": 113,
+          "incident_dismissals": 0,
+          "incident_false_dismissals": 0,
+          "review_case_dismissals": 2
+        },
+        {
+          "seed": 43,
+          "strict_passes": 115,
+          "incidents_recalled_at_budget": 55,
+          "sent_to_analyst_before_cut": 111,
+          "incident_dismissals": 0,
+          "incident_false_dismissals": 0,
+          "review_case_dismissals": 2
+        },
+        {
+          "seed": 44,
+          "strict_passes": 115,
+          "incidents_recalled_at_budget": 55,
+          "sent_to_analyst_before_cut": 111,
+          "incident_dismissals": 0,
+          "incident_false_dismissals": 0,
+          "review_case_dismissals": 2
+        }
+      ]
+    }
+  },
+  "pairs": {
+    "final-candidate:final-stage1b": {
+      "groups": 40,
+      "groups_up": 6,
+      "groups_down": 2,
+      "summed_difference": 5,
+      "nonzero_groups": 8,
+      "p_value": 0.34375,
+      "group_bootstrap_95": [
+        -3,
+        13
+      ]
+    },
+    "final-candidate:final-supervised": {
+      "groups": 40,
+      "groups_up": 10,
+      "groups_down": 2,
+      "summed_difference": 15,
+      "nonzero_groups": 12,
+      "p_value": 0.02490234375,
+      "group_bootstrap_95": [
+        4,
+        27
+      ]
+    },
+    "final-candidate:final-base": {
+      "groups": 40,
+      "groups_up": 40,
+      "groups_down": 0,
+      "summed_difference": 313,
+      "nonzero_groups": 40,
+      "p_value": 1.8189894035458565e-12,
+      "group_bootstrap_95": [
+        274,
+        352
+      ]
+    },
+    "final-stage1b:final-base": {
+      "groups": 40,
+      "groups_up": 40,
+      "groups_down": 0,
+      "summed_difference": 308,
+      "nonzero_groups": 40,
+      "p_value": 1.8189894035458565e-12,
+      "group_bootstrap_95": [
+        269,
+        347
+      ]
+    }
+  }
+}

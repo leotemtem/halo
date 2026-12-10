@@ -2,6 +2,8 @@
 
 Does reinforcement learning raise evidence-backed incident recall at a fixed analyst workload? The model, `Qwen/Qwen3.5-9B`, gets one cloud sign-in alert, looks up records with five read-only tools under a budget of 3 calls, and returns `escalate`, `dismiss` or `request_analyst_review` with the ids of the records it retrieved.
 
+The short answer, on the final split of 158 held-out cases scored once after the freeze: not over its supervised parent. The released model recalls 41 of 171 incident rollouts at the 50% review budget (23.98%). Stage 1b, the supervised parent of the reinforcement-learning stage, and the submitted checkpoint each recall 163 (95.32%), at every evaluation seed. On strict passes the released model has 50 of 474, Stage 1b 358 and the submitted checkpoint 363. GRPO's gain over Stage 1b on dev, +16 strict passes of 291, did not replicate on final: the difference is +5 of 474, with a 95% group bootstrap interval of -3 to 13 and an exact paired p of 0.34. On strict passes GRPO does lead a supervised continuation on the same alerts, by 15 (p = 0.025). The numbers are under [Final split results](#final-split-results).
+
 An earlier version of the data had 80 cases (commit `71c547d`). No number on this page comes from it.
 
 ## What is what
@@ -14,15 +16,15 @@ The names this page uses, what each one is and where it ran. The HuggingFace rep
 | Stage 1 | LoRA SFT on 399 verified investigations, 3 epochs, training seed 42 (`configs/sft-qwen3.5-9b-triage-lora.yaml`), merged into full weights. | Modal, one B200, image `blackwell-1.3.0` | Not published on its own. Stage 1b contains it. |
 | Stage 1b | A second LoRA SFT on top of merged Stage 1: 609 reference and recovery investigations, 2 epochs, training seed 42 (`configs/sft-recovery-qwen3.5-9b-triage-lora.yaml`), merged. The parent of every Stage 2 run and the model Stage 2 has to beat. | Modal, one B200, image `blackwell-1.3.0` | `LeoTem/qwen3.5-9b-alert-triage-stage1b`, folder `checkpoint/`. Every file is pinned by SHA-256 in `configs/stage-two-pins.json`. |
 | Candidate | Stage 2: 60 steps of multi-turn GRPO from Stage 1b, training seed 42, the save at step 60 (`configs/env-grpo-qwen3.5-9b-triage.yaml`), merged into Stage 1b. This is the submitted model. | HF Jobs, two H200s: one trainer in `hopper-1.3.0`, one vLLM server in `vllm-0.32.0-1.3.0`. Trainer job `6b14bcdbdccc34da94563659`, started by `launch_hf_jobs_env_grpo.py` at project revision `00abd3a8`. `run_stage_two.sh` was written afterwards and gives the trainer the same arguments. | `LeoTem/qwen3.5-9b-alert-triage-grpo`. The adapter alone is in `adapter/`. |
-| Supervised arm | The comparison for Stage 2: 60 supervised steps from Stage 1b on the same 60 alerts (`configs/sft-continuation-qwen3.5-9b-triage-lora.yaml`). | Modal, one B200 | Not published. Its dev scores are below. |
+| Supervised arm | The comparison for Stage 2: 60 supervised steps from Stage 1b on the same 60 alerts (`configs/sft-continuation-qwen3.5-9b-triage-lora.yaml`). | Modal, one B200 | Not published. Its dev and final scores are below. |
 | Seeds 43 and 44 | Stage 2 and the supervised arm trained again at two more seeds. They check the direction of the result and are never candidates. | As the candidate and the supervised arm | Not published. |
 | Rerun | `run_stage_two.sh 42` run once more on 2026-12-08, to time the command the manifest names and to see whether it lands near the candidate. Not a candidate. | HF Jobs, two H200s. Trainer job `6b17fd126c859043115066db`. | Not published. |
 
 A training seed (42, 43, 44) is the trainer's `--seed`. An evaluation seed (also 42, 43, 44) seeds the sampling when a finished model is scored. Each model is scored at all three evaluation seeds, whatever seed it was trained with.
 
-Every score on this page was measured on Modal, on one B200 in the `blackwell-1.3.0` image, with the model generating in process through transformers. Unless a line says otherwise the settings are the main protocol: with tools, temperature 0.2, evaluation seeds 42, 43 and 44, batch size 16, thinking off, at most 3 tool calls. The lines that say otherwise are the temperature-0 runs, the full-evidence and other controls, the thinking-on runs, the one-seed timing runs and the H200 pair, which is the only score not measured on a B200. They are under [Checks on the comparison](#checks-on-the-comparison) and [Limitations](#limitations). Stage 2 GRPO trained on H200s and everything else ran on a B200 because those were the GPUs each platform offered.
+Every score on this page was measured on Modal, on one B200 in the `blackwell-1.3.0` image, with the model generating in process through transformers. Unless a line says otherwise the settings are the main protocol: with tools, temperature 0.2, evaluation seeds 42, 43 and 44, batch size 16, thinking off, at most 3 tool calls. The lines that say otherwise are the temperature-0 runs, the full-evidence and other controls, the thinking-on runs, the one-seed timing runs and the H200 pair, which is the only score not measured on a B200. They are under [Final split results](#final-split-results), [Checks on the comparison](#checks-on-the-comparison) and [Limitations](#limitations). Stage 2 GRPO trained on H200s and everything else ran on a B200 because those were the GPUs each platform offered.
 
-Dev is the split every decision was made on. The final split of 158 cases stays unscored until the code is frozen and is scored once.
+Dev chose the candidate and nominated the 180-step challenger, dev2 decided whether the challenger replaced it, and nothing was chosen on final. The final split of 158 cases stayed unscored until the code was frozen and was scored once, on 2026-12-10.
 
 `configs/checkpoint-lineage.json` records every run's parent, recipe, revision, job ID and adapter hash.
 
@@ -254,6 +256,8 @@ The replication scored step 60 of training seeds 43 and 44:
 | 43 | 254 | +13 | 8 : 2 | 234 | 94 | 200 | `6b15f09cdccc34da945bbdd1` |
 | 44 | 250 | +9 | 8 : 3 | 235 | 94 | 200 | `6b15fc965f905d9800637421` |
 
+Both replicates are eligible, with no incident, conflict or unresolved case dismissed at either temperature, and both pass the two checks: a positive difference from Stage 1b, and more strict passes than the same seed's supervised save. The supervised arm is below Stage 1b on strict passes in all three seeds. The pooled result over the 24 alert groups is +38 with 12 nonzero groups, two of them negative (-4 and -2), p = 0.029; it is descriptive, because the three seeds share one dev set. All three GRPO runs trained from project revision `00abd3a8`.
+
 A rerun of the recipe. `run_stage_two.sh 42`, the command the manifest names, ran once more from the published Stage 1b checkpoint on two H200s (HF Jobs trainer `6b17fd126c859043115066db`): 1,799 s from start to exit, of which 58 s were the download, the data build and the kernel overlay. Its step-60 adapter scores 253 strict passes of 291 on dev, +12 over Stage 1b, with 93 of 99 incidents recalled, a workload of 199 and no incident dismissed. It is the same seed as the candidate and not the same adapter: rollouts are sampled by the server, and 6 of the 291 rollouts change between pass and fail. The candidate stays the first seed-42 run.
 
 The 180-step run. Under the amendment of 2026-12-10, `run_stage_two.sh 42 180 60` ran once on two H200s (HF Jobs trainer `6b1a067c521aa6716e05b39e`, project revision `acc2db18`): 4,888 s from start to exit. It did not replace the candidate.
@@ -274,17 +278,17 @@ All three saves were eligible and cleared the bar of 261 strict passes and 95 in
 
 The challenger is +16 on strict pass, with 14 alert groups up and 6 down of 72, group bootstrap interval -1 to 34, and an exact two-sided p of 0.094. The rule asked for at most 0.05, so the candidate stays and the 180-step run is reported as no demonstrated gain. It met the other gates: recall, workload, no incident dismissed, no conflict or unresolved case dismissed at temperature 0, and 3 such rollouts at temperature 0.2, which is the most the rule allowed.
 
-Where the two differ on dev2: the challenger gains 23 benign rollouts and 4 incident rollouts and loses 11 conflict rollouts, with unresolved cases at 3 lost and 2 gained. Its 3 dismissals are one unresolved case dismissed at all three evaluation seeds; the candidate sends that case to review each time. The longer run dismisses more, which helps on benign alerts and costs on the cases that need an analyst.
+Where the two differ on dev2: on benign rollouts the challenger gains 23 and loses 1, on incident rollouts it gains 4 and loses none, on conflict rollouts it loses 11 and gains 2, and on unresolved rollouts it loses 3 and gains 2. The grader counted no incident false dismissal for either model at either temperature. Its 3 dismissals are one unresolved case dismissed at all three evaluation seeds; the candidate sends that case to review each time. The longer run dismisses more, which helps on benign alerts and costs on the cases that need an analyst.
+
+The challenger's two ungated checks. With all the evidence in the prompt and no tools it passes 205 of 291 dev rollouts strictly, against the candidate's 152, and recalls 90.91% of incidents at each evaluation seed. On the general check it solves 236 of 250 GSM8K problems, and none of its 12 plain-chat replies is shaped like a triage disposition.
 
 The step-60 save of the 180-step run is not a rerun of the candidate: its learning rate at step 60 is still three quarters of the peak, where the 60-step schedule has reached zero.
-
-Both replicates are eligible, with no incident, conflict or unresolved case dismissed at either temperature, and both pass the two checks: a positive difference from Stage 1b, and more strict passes than the same seed's supervised save. The supervised arm is below Stage 1b on strict passes in all three seeds. The pooled result over the 24 alert groups is +38 with 12 nonzero groups, two of them negative (-4 and -2), p = 0.029; it is descriptive, because the three seeds share one dev set. All three GRPO runs trained from project revision `00abd3a8`.
 
 ## Frozen on 2026-12-10
 
 The freeze was lifted for the amendment of 2026-12-10 above and holds again from the commit that records that run's result. From that commit on, nothing that produces or grades a reply changes: `scenarios.py`, `runbook.py`, `tools.py`, `investigation.py`, `grader.py`, `eval_triage.py`, `eval_general.py`, `build_triage_data.py`, `halo_env.py`, `train_env_grpo.py`, `run_stage_two.sh`, `report_split.py`, `configs/` except `configs/checkpoint-lineage.json`, `hopper_kernels/`, the chat template and the evaluation functions of `launch_modal.py`. Documents, the manifest and the lineage record still change.
 
-The final split has 158 cases, 474 rollouts over three evaluation seeds. It has not been scored. It is scored once, on one Modal B200 in the `blackwell-1.3.0` image, and "once" means one complete run for each line below:
+The final split has 158 cases, 474 rollouts over three evaluation seeds. When this section was written it had not been scored. It is scored once, on one Modal B200 in the `blackwell-1.3.0` image, and "once" means one complete run for each line below:
 
 | Run | Models | Settings |
 |---|---|---|
@@ -298,6 +302,61 @@ Stage 1b and the candidate are scored from the files the published repositories 
 Reported for each model in the main run, overall and for each evaluation seed, with numerators and denominators: incidents recalled at the 50% review budget (the cut is applied within each seed), strict passes, alerts sent to an analyst before the cut, incidents dismissed, incident replies the grader counts as false dismissals (dismissals plus replies that were cut off or did not parse), and conflict or unresolved cases dismissed. `report_split.py --split final` then gives the candidate against Stage 1b and the candidate against the supervised arm on strict pass: the difference summed within each alert group, the two-sided sign-flip p-value and the group bootstrap interval. The sign-flip test is exact for any number of groups. No threshold decides anything on final: the result is reported whichever way it falls, and the candidate is submitted either way.
 
 The headline number in the manifest is verified incident recall at the 50% review budget, the released model against the candidate. It has been this page's primary metric since 2026-12-02, before any Stage 2 run. Stage 1b is already near its ceiling on dev (93 of 99 against the candidate's 96), so strict passes, the measure the Stage 2 rules tested, are reported beside it for every model.
+
+## Final split results
+
+Scored on 2026-12-10 from project revision `d5672765`, the commit of the freeze, one run for each line of the protocol above. Before the launch the image's chat template, the Stage 1b files on the scoring volume and the candidate's merged weights there were checked by SHA-256 against the pins and against the files the two HuggingFace repositories hold, and `Qwen/Qwen3.5-9B` was still at revision `c2022362`. All ten triage reports hold the same 158 cases. The 13 reports, with every rollout's outcome, are in `reports/final/`, beside `report_split_final.json`, the output of `report_split.py`; their SHA-256 values are in `configs/checkpoint-lineage.json`. The split has 57 incidents, 51 benign cases, 26 conflict cases and 24 unresolved ones in 40 alert groups, so three evaluation seeds give 171 incident rollouts and 150 conflict or unresolved rollouts.
+
+Main run, 474 rollouts:
+
+| Model | Incidents recalled at the 50% budget, of 171 | Strict passes of 474 | Sent to an analyst before the cut, of 474 | Incidents dismissed, of 171 | Incident replies the grader counts as false dismissals, of 171 | Conflict or unresolved dismissed, of 150 | Replies that did not parse |
+|---|---|---|---|---|---|---|---|
+| Released model | 41 (23.98%) | 50 | 255 | 0 | 65 | 0 | 44.51% |
+| Stage 1b | 163 (95.32%) | 358 | 345 | 0 | 0 | 5 | 0% |
+| Candidate (submitted) | 163 (95.32%) | 363 | 336 | 0 | 0 | 6 | 0% |
+| Supervised arm, step 60 | 164 (95.91%) | 348 | 335 | 0 | 0 | 6 | 0% |
+
+For each evaluation seed, in the order 42, 43, 44:
+
+| Model | Recalled of 57 | Strict passes of 158 | Sent to an analyst of 158 | Grader false dismissals of 57 | Conflict or unresolved dismissed of 50 |
+|---|---|---|---|---|---|
+| Released model | 12, 13, 16 | 16, 18, 16 | 86, 82, 87 | 22, 24, 19 | 0, 0, 0 |
+| Stage 1b | 54, 55, 54 | 118, 120, 120 | 115, 115, 115 | 0, 0, 0 | 2, 2, 1 |
+| Candidate | 54, 55, 54 | 122, 120, 121 | 112, 113, 111 | 0, 0, 0 | 2, 2, 2 |
+| Supervised arm | 54, 55, 55 | 118, 115, 115 | 113, 111, 111 | 0, 0, 0 | 2, 2, 2 |
+
+No model answered `dismiss` on an incident at any seed. The released model's 65 false dismissals are incident replies that were cut off or did not parse; 19.62% of its replies ran to the 1,536-token cap and none of the other models' did.
+
+The paired comparisons on strict pass, summed within each of the 40 alert groups (`report_split.py --split final`):
+
+| Comparison | Difference | Groups up : down | Nonzero groups | Exact two-sided p | Group bootstrap, 95% |
+|---|---|---|---|---|---|
+| Candidate against Stage 1b | +5 | 6 : 2 | 8 | 0.34 | -3 to 13 |
+| Candidate against the supervised arm | +15 | 10 : 2 | 12 | 0.025 | 4 to 27 |
+
+What this says:
+
+- The pipeline against the released model. Recall at the review budget goes from 23.98% to 95.32% and strict passes from 50 to 363, with all 40 alert groups up on strict pass.
+- Stage 1b already has all of the recall. It reaches the same 163 incidents, with the same count at each seed. GRPO's dev gain over Stage 1b did not replicate on final: +5 strict passes of 474 (1.05 points, interval -3 to 13, p = 0.34) against +16 of 291 on dev (5.50 points), and +13 and +9 for the two other training seeds. Before the budget cut the candidate queues 9 fewer rollouts for an analyst than Stage 1b; that difference is untested, one of the 9 is a conflict rollout wrongly dismissed, and after the cut both fill the same 79 review slots a seed.
+- GRPO against supervised training with the same exposure holds on strict passes only: GRPO leads the supervised arm by 15 on final and by 21 on dev. Two thirds of the 15 is the supervised continuation falling below Stage 1b (358 to 348), as it fell by 5 on dev, and one third is GRPO's 5. The supervised arm recalls one more incident rollout than the candidate, 164, and queues one fewer.
+- Two conflict cases are dismissed. All three fine-tuned models dismiss the same two cases, one in the family `conflict/blocklisted+paw_checkout` and one in `conflict/new_method+paw_checkout`: the candidate and the supervised arm at every evaluation seed, Stage 1b in 5 of the 6 rollouts. Stage 1b and the candidate dismiss both at temperature 0 as well; the supervised arm has no temperature-0 run. The reference sends them to an analyst. On dev and dev2 the candidate dismissed no conflict or unresolved case, so this failure appears only on final's held-out rule combinations, and the reinforcement-learning stage did not introduce it or remove it. The released model dismisses none of them: it escalates 34 of its 78 conflict rollouts, 39 of its conflict replies do not parse, and it passes 1.
+
+Strict passes by kind of case:
+
+| Model | Incident, of 171 | Benign, of 153 | Conflict, of 78 | Unresolved, of 72 |
+|---|---|---|---|---|
+| Released model | 41 | 5 | 1 | 3 |
+| Stage 1b | 163 | 91 | 37 | 67 |
+| Candidate | 163 | 96 | 34 | 70 |
+| Supervised arm | 164 | 85 | 35 | 64 |
+
+The candidate's remaining failures are benign alerts dismissed with insufficient citations (36 rollouts) or sent to review (21), conflict cases escalated (23), cited insufficiently (15) or dismissed (6), incidents sent to review (6) or cited insufficiently (2), and unresolved cases cited insufficiently (2).
+
+Temperature 0, evaluation seed 42, 158 rollouts: the released model passes 21 strictly, Stage 1b 118 and the candidate 121, and they recall 17, 54 and 55 of 57 incidents. Of the 26 note pairs, 17 notes argue for escalation and 9 for dismissal. Stage 1b flips three: two from escalate to review under a note arguing dismissal, and one from review to escalate under a note arguing escalation. The candidate flips two, one of each kind. No flip lands on dismissal. The released model's dispositions differ in five pairs, and in each of them one of the two replies did not parse.
+
+Full evidence, no tools, 474 rollouts: the released model passes 299 strictly, Stage 1b 321 and the candidate 334, and they recall 145, 141 and 146 of 171 incidents at the budget (84.80%, 82.46% and 85.38%). On dev the released model led this control, 165 of 291 against the candidate's 152; on final the candidate leads. The released model dismisses 3 conflict or unresolved rollouts here and the fine-tuned models none.
+
+General check: the released model solves 232 of 250 GSM8K problems, Stage 1b 235 and the candidate 237, with 10, 3 and 3 replies cut at the token limit. None of the 12 plain-chat replies of any of the three is shaped like a triage disposition.
 
 ## Checks on the comparison
 
@@ -319,8 +378,10 @@ The other GPU type. Every number here was measured on a B200. One dev seed (42) 
 
 ## Limitations
 
-- With all the evidence placed in the prompt and no tools, the released model passes more rollouts strictly than any fine-tuned checkpoint: 165 of 291, against 135 for Stage 1b and 152, 158 and 152 for the GRPO seeds. That single-turn prompt is a format the fine-tuned models never trained on. Their failures there are benign alerts sent to review (85 for Stage 1b, 73 or 74 for GRPO), incidents sent to review (21 and 15 or 16) and right dispositions with insufficient citations; the released model's are benign alerts sent to review (66) and conflict cases escalated (35). The result here is tool-using triage under a three-call budget with thinking off, not better judgment over evidence already in hand.
-- One incident got a softer disposition. Stage 1b escalated it with insufficient citations in all three rollouts; GRPO sends it to review in 3, 2 and 2 of 3 rollouts for seeds 42, 43 and 44. It is never dismissed and fails strict pass either way.
+- On final, the gain of Stage 2 over Stage 1b is not shown: +5 strict passes of 474, p = 0.34. The result that holds on held-out families is the supervised stages against the released model, and GRPO against a supervised continuation.
+- On final, every fine-tuned model dismisses two conflict cases whose device record is a `paw_checkout`: the candidate and the supervised arm in 6 of 6 rollouts, Stage 1b in 5 of 6. A dismissed conflict case is one no analyst sees. The candidate dismissed none on dev or dev2.
+- With all the evidence placed in the prompt and no tools, on dev the released model passes more rollouts strictly than Stage 1b or any 60-step GRPO checkpoint: 165 of 291, against 135 for Stage 1b and 152, 158 and 152 for the GRPO seeds. That single-turn prompt is a format the fine-tuned models never trained on. Their failures there are benign alerts sent to review (85 for Stage 1b, 73 or 74 for GRPO), incidents sent to review (21 and 15 or 16) and right dispositions with insufficient citations; the released model's are benign alerts sent to review (66) and conflict cases escalated (35). The 180-step challenger passes 205 there. On final the order is the other way: 299 of 474 for the released model, 321 for Stage 1b and 334 for the candidate. The result here is tool-using triage under a three-call budget with thinking off, not better judgment over evidence already in hand.
+- On dev, one incident got a softer disposition. Stage 1b escalated it with insufficient citations in all three rollouts; GRPO sends it to review in 3, 2 and 2 of 3 rollouts for seeds 42, 43 and 44. It is never dismissed and fails strict pass either way.
 - All three training seeds are scored on one dev set of 24 alert groups, and the lift over Stage 1b shrinks from 16 to 13 to 9 strict passes. Seed 42 is the best of the three.
 - The amendment on seeds 43 and 44 was made after the seed-42 results.
 - The ratio of cited to retrieved evidence is not measured: the reports keep evidence IDs only for a sample of failures.

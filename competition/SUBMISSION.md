@@ -18,7 +18,16 @@ Training has three stages: LoRA SFT on verified investigations, a supervised con
 
 ## Result
 
-Pending. The headline result is measured once on the sealed final split after the freeze and goes into `competition/submission.yaml` with this file. Dev results, the selection rules and their amendment are in `projects/triage_rl_qwen35/README.md`.
+Measured once on the sealed final split of 158 held-out cases, after the code freeze, at three evaluation seeds (474 rollouts, 171 of them incidents):
+
+| Model | Incidents recalled at a 50% review budget, of 171 | Strict passes of 474 | Sent to an analyst, of 474 | Conflict or unresolved cases dismissed, of 150 |
+|---|---|---|---|---|
+| `Qwen/Qwen3.5-9B`, released | 41 (23.98%) | 50 | 255 | 0 |
+| Stage 1b, supervised | 163 (95.32%) | 358 | 345 | 5 |
+| Submitted checkpoint, Stage 1b plus GRPO | 163 (95.32%) | 363 | 336 | 6 |
+| Supervised continuation on the same alerts | 164 (95.91%) | 348 | 335 | 6 |
+
+The headline number in the manifest is recall at the review budget, 23.98% for the released model and 95.32% for the checkpoint. Stage 1b carries all of that recall gain: it recalls the same 163. GRPO's dev gain over Stage 1b, +16 strict passes of 291, did not replicate on final: +5 of 474, with a 95% group bootstrap interval of -3 to 13 and an exact paired p of 0.34 over 40 alert groups. On strict passes GRPO leads a supervised continuation with the same exposure by 15 (p = 0.025). No model answered `dismiss` on an incident; the released model's low recall comes from replies that were cut off or did not parse (44.51% of its replies, 65 of its 171 incident rollouts). All numbers, the other runs of the protocol and the dev results are in `projects/triage_rl_qwen35/README.md`.
 
 ## How to reproduce
 
@@ -41,8 +50,9 @@ The names of every model, run, platform and job are in the table "What is what" 
 ## Limits
 
 - The data is synthetic and covers one alert type. The model reads telemetry and recommends; it takes no action.
-- With all the evidence placed in the prompt and no tools, the released model passes more dev rollouts than the trained one. The result is tool-using triage under a call budget with thinking off.
-- One training seed is the candidate. Two more confirm the direction on the same dev set with a smaller lift.
+- On the final split the GRPO stage is not shown to add to Stage 1b, and every fine-tuned model dismisses the same two conflict cases that the reference sends to an analyst, the checkpoint in 6 of 6 rollouts.
+- With all the evidence placed in the prompt and no tools, the released model passes more dev rollouts than the trained one; on final the trained one leads. The result is tool-using triage under a call budget with thinking off.
+- One training seed is the submitted checkpoint. Two more confirm the direction on the same dev set with a smaller lift, and a 180-step run was tried under a rule set beforehand and not adopted.
 
 ## Acknowledgment
 
