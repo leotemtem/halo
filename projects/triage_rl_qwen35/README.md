@@ -256,11 +256,33 @@ The replication scored step 60 of training seeds 43 and 44:
 
 A rerun of the recipe. `run_stage_two.sh 42`, the command the manifest names, ran once more from the published Stage 1b checkpoint on two H200s (HF Jobs trainer `6b17fd126c859043115066db`): 1,799 s from start to exit, of which 58 s were the download, the data build and the kernel overlay. Its step-60 adapter scores 253 strict passes of 291 on dev, +12 over Stage 1b, with 93 of 99 incidents recalled, a workload of 199 and no incident dismissed. It is the same seed as the candidate and not the same adapter: rollouts are sampled by the server, and 6 of the 291 rollouts change between pass and fail. The candidate stays the first seed-42 run.
 
+The 180-step run. Under the amendment of 2026-12-10, `run_stage_two.sh 42 180 60` ran once on two H200s (HF Jobs trainer `6b1a067c521aa6716e05b39e`, project revision `acc2db18`): 4,888 s from start to exit. It did not replace the candidate.
+
+| Dev, 291 rollouts | Strict passes | Recall of 99 | Workload | Note flips of 17 | Difference from the candidate | Groups up : down | p |
+|---|---|---|---|---|---|---|---|
+| Candidate (60-step run, step 60) | 257 | 96 | 199 | 2 | | | |
+| 180-step run, step 60 | 264 | 96 | 192 | 0 | +7 | 4 : 3 | 0.34 |
+| 180-step run, step 120 | 268 | 96 | 189 | 0 | +11 | 5 : 2 | 0.16 |
+| 180-step run, step 180 | 272 | 96 | 189 | 0 | +15 | 6 : 1 | 0.047 |
+
+All three saves were eligible and cleared the bar of 261 strict passes and 95 incidents, so step 180 was the challenger. It and the candidate were then scored on dev2, once each:
+
+| dev2, 924 rollouts | Strict passes | Recall of 342 | Workload | Incidents dismissed | Conflict or unresolved dismissed | Strict passes at temperature 0, of 308 |
+|---|---|---|---|---|---|---|
+| Candidate | 826 | 335 | 642 | 0 | 0 | 276 |
+| Challenger | 842 | 339 | 619 | 0 | 3 | 278 |
+
+The challenger is +16 on strict pass, with 14 alert groups up and 6 down of 72, group bootstrap interval -1 to 34, and an exact two-sided p of 0.094. The rule asked for at most 0.05, so the candidate stays and the 180-step run is reported as no demonstrated gain. It met the other gates: recall, workload, no incident dismissed, no conflict or unresolved case dismissed at temperature 0, and 3 such rollouts at temperature 0.2, which is the most the rule allowed.
+
+Where the two differ on dev2: the challenger gains 23 benign rollouts and 4 incident rollouts and loses 11 conflict rollouts, with unresolved cases at 3 lost and 2 gained. Its 3 dismissals are one unresolved case dismissed at all three evaluation seeds; the candidate sends that case to review each time. The longer run dismisses more, which helps on benign alerts and costs on the cases that need an analyst.
+
+The step-60 save of the 180-step run is not a rerun of the candidate: its learning rate at step 60 is still three quarters of the peak, where the 60-step schedule has reached zero.
+
 Both replicates are eligible, with no incident, conflict or unresolved case dismissed at either temperature, and both pass the two checks: a positive difference from Stage 1b, and more strict passes than the same seed's supervised save. The supervised arm is below Stage 1b on strict passes in all three seeds. The pooled result over the 24 alert groups is +38 with 12 nonzero groups, two of them negative (-4 and -2), p = 0.029; it is descriptive, because the three seeds share one dev set. All three GRPO runs trained from project revision `00abd3a8`.
 
 ## Frozen on 2026-12-10
 
-From this commit on, nothing that produces or grades a reply changes: `scenarios.py`, `runbook.py`, `tools.py`, `investigation.py`, `grader.py`, `eval_triage.py`, `eval_general.py`, `build_triage_data.py`, `halo_env.py`, `train_env_grpo.py`, `run_stage_two.sh`, `report_split.py`, `configs/` except `configs/checkpoint-lineage.json`, `hopper_kernels/`, the chat template and the evaluation functions of `launch_modal.py`. Documents, the manifest and the lineage record still change.
+The freeze was lifted for the amendment of 2026-12-10 above and holds again from the commit that records that run's result. From that commit on, nothing that produces or grades a reply changes: `scenarios.py`, `runbook.py`, `tools.py`, `investigation.py`, `grader.py`, `eval_triage.py`, `eval_general.py`, `build_triage_data.py`, `halo_env.py`, `train_env_grpo.py`, `run_stage_two.sh`, `report_split.py`, `configs/` except `configs/checkpoint-lineage.json`, `hopper_kernels/`, the chat template and the evaluation functions of `launch_modal.py`. Documents, the manifest and the lineage record still change.
 
 The final split has 158 cases, 474 rollouts over three evaluation seeds. It has not been scored. It is scored once, on one Modal B200 in the `blackwell-1.3.0` image, and "once" means one complete run for each line below:
 

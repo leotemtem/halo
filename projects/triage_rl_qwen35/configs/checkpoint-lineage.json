@@ -559,5 +559,44 @@
       "checkpoint-60": "451468e71eb635709e9deb98eaeea43a9012cb6027225ca0618e5e74e0ad8d11"
     },
     "dev_strict_passes_of_291": 253
+  },
+  "env-grpo-s42-x180": {
+    "purpose": "the one 180-step run of the amendment of 2026-12-10; step 180 was the challenger and did not replace the candidate",
+    "command": "run_stage_two.sh 42 180 60",
+    "seed": 42,
+    "steps": 180,
+    "project_revision": "acc2db18d2d0ba25bd45804cbb708a36f9e31772",
+    "platform": "HF Jobs, 2x H200",
+    "trainer_job": "6b1a067c521aa6716e05b39e",
+    "server_job": "6b1a067b27757469b971236e",
+    "images": [
+      "public.ecr.aws/whitecircle/halo:hopper-1.3.0",
+      "public.ecr.aws/whitecircle/halo:vllm-0.32.0-1.3.0"
+    ],
+    "bucket_dir": "LeoTem/halo-triage-runs/runs/halo-triage-x180-20261210-015507",
+    "run_seconds": 4888,
+    "setup_seconds": 59,
+    "trainer_runtime_seconds": 4722,
+    "adapter_sha256": {
+      "checkpoint-60": "e27c9f9467bd229551b2a1c636dead280ff832a0fb515ed43c9cfa20a00be827",
+      "checkpoint-120": "1ec8651a7b49c45e0390f35ddd516a57897080933ee7ecc0fdc0fc0a3a885740",
+      "checkpoint-180": "fd45e7348e049c503759961445fb197095b06ad3892b42862d71339a1b2a8943"
+    },
+    "dev_strict_passes_of_291": {
+      "checkpoint-60": 264,
+      "checkpoint-120": 268,
+      "checkpoint-180": 272
+    },
+    "dev2_strict_passes_of_924": {
+      "checkpoint-180": 842,
+      "candidate env-grpo-s42-stage2 checkpoint-60": 826
+    },
+    "dev2_paired_p": 0.09353065490722656,
+    "reports": [
+      "reports/triage/v2/eval_env-grpo-s42-x180-{60,120,180}_dev.json",
+      "reports/triage/v2/eval_env-grpo-s42-x180-180_dev2.json",
+      "reports/triage/v2/eval_env-grpo-s42-stage2-60_dev2.json",
+      "and the -t0 report of each"
+    ]
   }
 }
