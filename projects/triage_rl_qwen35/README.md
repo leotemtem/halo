@@ -451,6 +451,60 @@ Reported and not gated. CyberSOCEval threat intelligence reasoning, a second loo
 
 What the two runs show together. On draw A the consolidation checkpoint is the better triage model: 18 more strict passes than the submitted checkpoint, 8 more incidents recalled and half the conflict or unresolved dismissals, for 10 more rollouts sent to an analyst. Starting from the GRPO checkpoint and replaying its own graded investigations kept the benign review count the first run lost, 40 against 57. Neither run showed defensive ability beyond triage on a benchmark it was not built against. Draw A informed both designs, so these counts are selection-split numbers and not a headline. The reports of both runs are in `reports/extensions/`; external reports hold item indices and letters only.
 
+## Third amendment of 2026-12-11: one analyst run, at the participant's direction
+
+The second rule ended with "no third run". The participant read the consolidation verdict and overrode that line: the sign-in checkpoint is to be tuned until it does well on defensive work beyond sign-in alerts. This section was written and committed before any baseline below was scored and before the run trained.
+
+### Why the second run did not move the quiz
+
+The consolidation run trained on 1,120 multiple-choice rows about detections and was gated on CTIBench's multiple-choice set, which asks for catalogue facts from ATT&CK, CWE and CAPEC. An adapter trained on that few quiz rows does not add catalogue knowledge, so the quiz stayed where it was (1,781 to 1,775 of 2,500). What sat closer to the training rows did move: the held-out detection questions (615 to 672 of 871), CyberSOCEval (281 to 297 of 588) and strict triage on draw A (364 to 382 of 483). The third run therefore trains and measures tasks a defender does on public records with their own labels.
+
+### The run
+
+The parent is again the 60-step GRPO checkpoint. `build_analyst_data.py` writes 3,319 rows:
+
+| Rows | Count | Source |
+|---|---|---|
+| Triage replay, the same 323 graded rows, three copies | 969 | the GRPO checkpoint's own passing investigations |
+| Detection questions, drawn from the second run's 1,120 | 600 | Sigma, Splunk security content, D3FEND |
+| CVE description to its weakness (CWE) | 700 | NVD 2025 feed, CWE catalogue 4.18 |
+| CVE description to its CVSS v3.1 base vector | 700 | NVD 2025 feed |
+| Text about a piece of software to its ATT&CK techniques | 350 | ATT&CK v20.1 procedure sentences |
+
+No model writes any of the new rows. An answer is the record's own label in a fixed form: the CWE id with its catalogue name and first sentence, each CVSS metric and then the vector, each technique with its name and then the ids. The recipe is the second run's: LoRA rank 32, learning rate 5e-5, two epochs, seed 42 (`analyst/sft-analyst-qwen3.5-9b-lora.yaml`).
+
+NVD rows keep only records published in 2025 whose status is Analyzed or Modified, with the label NVD itself assigned (`nvd@nist.gov`, Primary), exactly one CWE, and a well-formed v3.1 vector. A description that names a CWE or a CVSS vector is dropped. No CWE holds more than 30 rows and no exact vector more than 20. NVD rewrites its feed daily, so the build reads the copy fetched on 2026-12-11 and checks its SHA-256.
+
+### What is kept out of training
+
+CTIBench scores CVEs and ATT&CK software pages, so the builder reads its files for exclusion only:
+
+- all 2,000 CVE ids of `cti-rcm`, `cti-rcm-2021` and `cti-vsp`, which date from 2010 to 2024 while the training feed is 2025;
+- any 2025 record whose description equals a benchmark description once digits are removed, or shares half of its eight-word sequences with benchmark descriptions;
+- the 60 software pages of `cti-ate`, and any procedure sentence sharing an eight-word sequence with a `cti-ate` text.
+
+The training prompts are this project's own wording. CTIBench's prompt text is not used in any row.
+
+### Measures
+
+CTIBench at revision `9237e163`, scored only: `cti-rcm` (1,000 CVEs, the last CWE id in the reply against the reference), `cti-vsp` (1,000 CVEs, the absolute difference between the CVSS v3.1 score of the reply's vector and of the reference), `cti-rcm-2021` (1,000 older CVEs, reported), and `cti-ate` (60 texts, micro F1, reported only because 60 is too few to gate on). The request is the file's own prompt as the user turn with no system prompt, thinking off, temperature 0, 512 new tokens. The CVSS calculator in `eval_external.py` reproduces NVD's own base score for all 50,803 v3.1 vectors in the 2025 feed.
+
+CTIBench's multiple-choice set and CyberSOCEval are scored again. For both this is no longer a first look, and the table will say so. Draw A is used for selection a third time.
+
+### The rule
+
+The analyst checkpoint replaces the GRPO checkpoint as the judged model only if every line holds:
+
+1. Triage on draw A: strict at least 352 of 483, incidents recalled at least 149, queued at most 350, benign reviews at most 44, conflict and unresolved cases dismissed at most 20, and no incident dismissed and no false dismissal by the grader at temperature 0.2 or at temperature 0.
+2. GSM8K slice at least 233 of 250, with no triage-shaped chat reply.
+3. `cti-rcm` correct at least 30 above the better of the released model and the GRPO checkpoint.
+4. `cti-vsp` mean absolute deviation over all 1,000 rows, a reply without a vector charged 10.0, at least 0.10 below the better of the two; replies without a vector no more than the fewer of the two. The deviation over parsed replies and over rows both models parsed is reported beside it.
+5. CTIBench multiple choice, single-answer prompt, at least 1,756 of 2,500: it need not rise, it must not fall.
+6. CyberSOCEval threat-intelligence reasoning at least 281 of 588, the released model's count.
+7. One clean-start timed run, finished by 2026-12-12 20:00 UTC.
+
+If it passes, draw B (seed 2032) is scored once for the released model, the GRPO checkpoint and the analyst checkpoint as the headline, and the weights, data and documents are republished on the participant's word. If it fails, the GRPO checkpoint stays the judged model and this run is a third labelled extension.
+
 ## Checks on the comparison
 
 `analyze_stage_two.py` breaks the saved dev reports down by failure class, risk ordering, note flips and agreement across evaluation seeds.

@@ -7,11 +7,13 @@ changes nothing there:
 from __future__ import annotations
 
 import json
+import shutil
 import subprocess
 import sys
 import tarfile
 import time
 import urllib.request
+import zipfile
 from pathlib import Path
 
 import modal
@@ -324,6 +326,109 @@ def train_consolidation(
             "python3",
             "scripts/training/sft.py",
             "projects/triage_rl_qwen35/consolidation/sft-consolidation-qwen3.5-9b-lora.yaml",
+            f"--model_name_or_path={parent}",
+            f"--output_dir={adapter_out}",
+            f"--seed={seed}",
+            "--report_to=none",
+        ],
+        cwd="/workspace",
+        check=True,
+    )
+    trained = time.monotonic()
+    _merge_adapter(_saved_adapter_dir(adapter_out), merged_out)
+    volume.commit()
+    return {
+        "merged_dir": merged_out,
+        "data_seconds": round(built - started, 1),
+        "train_seconds": round(trained - built, 1),
+        "merge_seconds": round(time.monotonic() - trained, 1),
+        "data": build_report,
+    }
+
+
+ANALYST_SOURCES = "/mnt/halo/sources/analyst"
+
+
+def _fetch_analyst_sources(root: Path) -> dict[str, Path]:
+    """The CWE catalogue, ATT&CK and the CTIBench files read for exclusion; the NVD feed is the volume's pinned copy."""
+    from huggingface_hub import hf_hub_download  # noqa: PLC0415
+
+    sys.path.insert(0, "/workspace/projects/triage_rl_qwen35")
+    import build_analyst_data  # noqa: PLC0415
+    import build_defense_data  # noqa: PLC0415
+    import eval_external  # noqa: PLC0415
+
+    root.mkdir(parents=True, exist_ok=True)
+    archive = root / "cwec.xml.zip"
+    urllib.request.urlretrieve(build_analyst_data.CWE_CATALOGUE, archive)  # noqa: S310
+    with zipfile.ZipFile(archive) as handle:
+        name = handle.namelist()[0]
+        handle.extract(name, root)
+    attack = root / "enterprise-attack.json"
+    urllib.request.urlretrieve(build_defense_data.ATTACK_URL, attack)  # noqa: S310
+    benchmark = root / "benchmark"
+    benchmark.mkdir(exist_ok=True)
+    for file in (*build_analyst_data.BENCHMARK_CVE_FILES, build_analyst_data.BENCHMARK_SOFTWARE_FILE):
+        path = hf_hub_download(
+            eval_external.CTI_BENCH, file, repo_type="dataset", revision=eval_external.CTI_BENCH_REVISION
+        )
+        shutil.copyfile(path, benchmark / file)
+    return {
+        "nvd": Path(ANALYST_SOURCES, "nvdcve-2.0-2025.json.gz"),
+        "cwe": root / name,
+        "attack": attack,
+        "benchmark": benchmark,
+    }
+
+
+@app.function(
+    image=code_image,
+    gpu=GPU_TYPE,
+    volumes={"/mnt/halo": volume},
+    secrets=[modal.Secret.from_name("huggingface-secret")],
+    timeout=4 * 3600,
+)
+def train_analyst(
+    seed: int = 42,
+    tag: str = "analyst-s42",
+    parent: str = GRPO_MERGED,
+    replay_tag: str = "grpo60",
+    triage_copies: int = 3,
+    build_only: bool = False,
+) -> dict:
+    """The one analyst run: builds the set from the frozen replay and detection rows, trains from ``parent``, merges."""
+    started = time.monotonic()
+    _prep_and_build_private_data()
+    sources = _fetch_analyst_sources(Path("/tmp/analyst_sources"))  # noqa: S108
+    subprocess.run(
+        [
+            "python3",
+            "projects/triage_rl_qwen35/build_analyst_data.py",
+            f"--triage-rows={DATA_DIR}/replay_{replay_tag}/replay_train.jsonl",
+            f"--triage-copies={triage_copies}",
+            f"--triage-dir={DATA_DIR}",
+            f"--detection-rows={DATA_DIR}/detection_train.jsonl",
+            f"--nvd={sources['nvd']}",
+            f"--cwe={sources['cwe']}",
+            f"--attack={sources['attack']}",
+            f"--benchmark-dir={sources['benchmark']}",
+            f"--out-dir={DATA_DIR}",
+        ],
+        cwd="/workspace",
+        check=True,
+    )
+    volume.commit()
+    build_report = json.loads(Path(DATA_DIR, "analyst_build_report.json").read_text(encoding="utf-8"))
+    if build_only:
+        return build_report
+    built = time.monotonic()
+    adapter_out = f"/mnt/halo/checkpoints/{tag}-lora"
+    merged_out = f"/mnt/halo/checkpoints/{tag}-merged"
+    subprocess.run(
+        [
+            "python3",
+            "scripts/training/sft.py",
+            "projects/triage_rl_qwen35/analyst/sft-analyst-qwen3.5-9b-lora.yaml",
             f"--model_name_or_path={parent}",
             f"--output_dir={adapter_out}",
             f"--seed={seed}",

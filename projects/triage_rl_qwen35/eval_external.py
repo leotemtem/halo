@@ -10,6 +10,7 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import math
 import re
 import sys
 import time
@@ -37,6 +38,14 @@ CTI_MCQ_SYSTEM_PROMPT = (
     "You are a security operations analyst. Answer the multiple-choice question. Exactly one option is correct. "
     'Reply with only a JSON object naming its letter, for example {"correct_answers": ["B"]}.'
 )
+# CTIBench's analyst tasks: the file's own Prompt column is the whole request and the answer is read off the reply.
+CTI_ANALYST_TASKS = {
+    "cti_rcm": "cti-rcm.tsv",
+    "cti_rcm_2021": "cti-rcm-2021.tsv",
+    "cti_vsp": "cti-vsp.tsv",
+    "cti_ate": "cti-ate.tsv",
+}
+CTI_ANALYST_NEW_TOKENS = 512
 SYSTEM_PROMPT = (
     "You are a security operations analyst. Read the report, then answer the multiple-choice question about it. "
     "One or more options are correct. Reply with only a JSON object naming every correct option letter, for "
@@ -51,6 +60,147 @@ def parse_letters(reply: str) -> list[str] | None:
     if found is None:
         return None
     return sorted(set(re.findall(r'"\s*([A-Z])\s*[).]?\s*"', found.group(1))))
+
+
+_CWE_RE = re.compile(r"CWE-\d+")
+_VECTOR_RE = re.compile(
+    r"CVSS:3\.[01]/AV:([NALP])/AC:([LH])/PR:([NLH])/UI:([NR])/S:([UC])/C:([NLH])/I:([NLH])/A:([NLH])"
+)
+_TECHNIQUE_RE = re.compile(r"T\d{4}")
+_CVSS_WEIGHTS = {
+    "AV": {"N": 0.85, "A": 0.62, "L": 0.55, "P": 0.2},
+    "AC": {"L": 0.77, "H": 0.44},
+    "UI": {"N": 0.85, "R": 0.62},
+    "CIA": {"H": 0.56, "L": 0.22, "N": 0.0},
+}
+_CVSS_PRIVILEGES = {"U": {"N": 0.85, "L": 0.62, "H": 0.27}, "C": {"N": 0.85, "L": 0.68, "H": 0.5}}
+
+
+def cvss31_base_score(text: str) -> float | None:
+    """The CVSS v3.1 base score of the last vector in ``text``, or ``None`` when it holds none."""
+    found = _VECTOR_RE.findall(text)
+    if not found:
+        return None
+    av, ac, pr, ui, scope, c, i, a = found[-1]
+    weights = _CVSS_WEIGHTS["CIA"]
+    iss = 1 - (1 - weights[c]) * (1 - weights[i]) * (1 - weights[a])
+    impact = 6.42 * iss if scope == "U" else 7.52 * (iss - 0.029) - 3.25 * (iss - 0.02) ** 15
+    if impact <= 0:
+        return 0.0
+    exploitability = (
+        8.22
+        * _CVSS_WEIGHTS["AV"][av]
+        * _CVSS_WEIGHTS["AC"][ac]
+        * _CVSS_PRIVILEGES[scope][pr]
+        * _CVSS_WEIGHTS["UI"][ui]
+    )
+    raw = min(impact + exploitability, 10) if scope == "U" else min(1.08 * (impact + exploitability), 10)
+    # The specification's Roundup: the smallest one-decimal number not below the value, free of float error.
+    scaled = round(raw * 100_000)
+    return scaled / 100_000 if scaled % 10_000 == 0 else (math.floor(scaled / 10_000) + 1) / 10
+
+
+def score_analyst_reply(task: str, reply: str, reference: str) -> dict[str, Any]:
+    """What a reply to a CTIBench analyst task answers and how that compares with the reference."""
+    if task == "cti_vsp":
+        predicted, wanted = cvss31_base_score(reply), cvss31_base_score(reference)
+        vectors = _VECTOR_RE.findall(reply)
+        return {
+            "predicted": "/".join(vectors[-1]) if vectors else None,
+            "reference": reference,
+            "deviation": None if predicted is None else round(abs(predicted - wanted), 1),
+            "correct": predicted is not None and predicted == wanted,
+        }
+    if task == "cti_ate":
+        lines = [line for line in reply.splitlines() if line.strip()]
+        predicted = sorted(set(_TECHNIQUE_RE.findall(lines[-1]))) if lines else []
+        wanted = sorted(set(_TECHNIQUE_RE.findall(reference)))
+        return {"predicted": predicted or None, "reference": wanted, "correct": predicted == wanted}
+    found = _CWE_RE.findall(reply)
+    return {"predicted": found[-1] if found else None, "reference": reference, "correct": found[-1:] == [reference]}
+
+
+def load_cti_analyst_items(task: str) -> list[dict[str, Any]]:
+    """One CTIBench analyst task: each row's own prompt and its reference answer."""
+    from huggingface_hub import hf_hub_download  # noqa: PLC0415
+
+    path = hf_hub_download(CTI_BENCH, CTI_ANALYST_TASKS[task], repo_type="dataset", revision=CTI_BENCH_REVISION)
+    csv.field_size_limit(10**9)
+    with Path(path).open(encoding="utf-8", newline="") as handle:
+        rows = list(csv.DictReader(handle, delimiter="\t"))
+    return [
+        {"index": index, "user": row["Prompt"].strip(), "reference": row["GT"].strip()}
+        for index, row in enumerate(rows)
+    ]
+
+
+def run_cti_analyst(args: argparse.Namespace) -> int:
+    """Scores ``args.model`` on one CTIBench analyst task and writes the report."""
+    items = load_cti_analyst_items(args.task)[: args.max_items]
+    model, tokenizer = generative._load_model_and_tokenizer(args.model, "bfloat16", args.chat_template)  # noqa: SLF001
+    started = time.monotonic()
+    order = sorted(range(len(items)), key=lambda i: -len(items[i]["user"]))
+    replies: dict[int, tuple[str, bool]] = {}
+    for start in range(0, len(order), args.batch_size):
+        chunk = [items[i] for i in order[start : start + args.batch_size]]
+        prompts = [
+            generative._render_messages(
+                tokenizer, [{"role": "user", "content": item["user"]}], False, with_tools=False
+            )  # noqa: SLF001
+            for item in chunk
+        ]
+        generated = generative._generate_batch(  # noqa: SLF001
+            model, tokenizer, prompts, seed=42, max_new_tokens=CTI_ANALYST_NEW_TOKENS, temperature=0.0
+        )
+        for item, reply in zip(chunk, generated, strict=True):
+            replies[item["index"]] = reply
+    per_item = [
+        {"index": item["index"], **score_analyst_reply(args.task, replies[item["index"]][0], item["reference"])}
+        for item in items
+    ]
+    report: dict[str, Any] = {
+        "benchmark": "CTIBench",
+        "task": args.task,
+        "sources": {CTI_BENCH: CTI_BENCH_REVISION, "file": CTI_ANALYST_TASKS[args.task]},
+        "model": args.model,
+        "items": len(items),
+        "correct": sum(row["correct"] for row in per_item),
+        "accuracy": round(100 * sum(row["correct"] for row in per_item) / len(items), 2),
+        "unparsed": sum(row["predicted"] is None for row in per_item),
+        "replies_cut_at_token_limit": sum(replies[item["index"]][1] for item in items),
+    }
+    if args.task == "cti_vsp":
+        deviations = [row["deviation"] for row in per_item if row["deviation"] is not None]
+        report["mean_absolute_deviation"] = round(sum(deviations) / len(deviations), 4) if deviations else None
+        # A reply with no vector is charged the largest deviation the scale allows.
+        charged = sum(deviations) + 10.0 * (len(per_item) - len(deviations))
+        report["mean_absolute_deviation_all_rows"] = round(charged / len(per_item), 4)
+    if args.task == "cti_ate":
+        hits = sum(len(set(row["predicted"] or []) & set(row["reference"])) for row in per_item)
+        named = sum(len(row["predicted"] or []) for row in per_item)
+        wanted = sum(len(row["reference"]) for row in per_item)
+        precision, recall = hits / named if named else 0.0, hits / wanted
+        report["micro"] = {
+            "techniques_named": named,
+            "techniques_wanted": wanted,
+            "techniques_right": hits,
+            "precision": round(precision, 4),
+            "recall": round(recall, 4),
+            "f1": round(2 * precision * recall / (precision + recall), 4) if hits else 0.0,
+        }
+    report["decoding"] = {
+        "temperature": 0.0,
+        "max_new_tokens": CTI_ANALYST_NEW_TOKENS,
+        "enable_thinking": False,
+        "system_prompt": None,
+        "batch_size": args.batch_size,
+    }
+    report["seconds"] = round(time.monotonic() - started, 1)
+    report["per_item"] = per_item
+    args.out.parent.mkdir(parents=True, exist_ok=True)
+    args.out.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    print(json.dumps({k: v for k, v in report.items() if k != "per_item"}, indent=2))  # noqa: T201
+    return 0
 
 
 def load_items(task: str, revisions: dict[str, str]) -> list[dict[str, Any]]:
@@ -125,7 +275,7 @@ def load_cti_mcq_items() -> list[dict[str, Any]]:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--model", required=True)
-    parser.add_argument("--task", choices=[*TASKS, HOLDOUT_TASK, CTI_MCQ_TASK], required=True)
+    parser.add_argument("--task", choices=[*TASKS, HOLDOUT_TASK, CTI_MCQ_TASK, *CTI_ANALYST_TASKS], required=True)
     parser.add_argument("--items-file", type=Path, default=None, help="defense_holdout.jsonl, for attack_holdout.")
     parser.add_argument("--chat-template", default=None)
     parser.add_argument("--batch-size", type=int, default=8)
@@ -135,6 +285,8 @@ def main() -> int:
     parser.add_argument("--reports-revision", default=None)
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
+    if args.task in CTI_ANALYST_TASKS:
+        return run_cti_analyst(args)
 
     revisions = {QUESTIONS[0]: args.questions_revision, REPORTS[0]: args.reports_revision}
     if args.task == HOLDOUT_TASK:
