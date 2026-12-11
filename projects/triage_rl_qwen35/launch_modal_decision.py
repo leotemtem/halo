@@ -68,3 +68,42 @@ def decide(
     volume.commit()
     report = json.loads(Path(out_path).read_text(encoding="utf-8"))
     return {name: {k: v for k, v in path.items() if k != "per_case"} for name, path in report["paths"].items()}
+
+
+@app.function(
+    image=code_image,
+    gpu=GPU_TYPE,
+    volumes={"/mnt/halo": volume},
+    secrets=[modal.Secret.from_name("huggingface-secret")],
+    timeout=3 * 3600,
+)
+def external(
+    model: str,
+    tag: str,
+    task: str = "threat_intel_reasoning",
+    questions_revision: str = "",
+    reports_revision: str = "",
+    batch_size: int = 8,
+    max_items: int = 0,
+) -> dict:
+    """Scores ``model`` on one CyberSOCEval task. Evaluation only; the report holds no benchmark text."""
+    out_path = f"/mnt/halo/reports/triage/v2/external_{tag}_{task}.json"
+    cmd = [
+        "python3",
+        "projects/triage_rl_qwen35/eval_external.py",
+        f"--model={model}",
+        f"--task={task}",
+        f"--chat-template={CHAT_TEMPLATE}",
+        f"--batch-size={batch_size}",
+        f"--out={out_path}",
+    ]
+    if questions_revision:
+        cmd.append(f"--questions-revision={questions_revision}")
+    if reports_revision:
+        cmd.append(f"--reports-revision={reports_revision}")
+    if max_items:
+        cmd.append(f"--max-items={max_items}")
+    subprocess.run(cmd, cwd="/workspace", check=True)
+    volume.commit()
+    report = json.loads(Path(out_path).read_text(encoding="utf-8"))
+    return {k: v for k, v in report.items() if k != "per_item"}
