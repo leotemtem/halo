@@ -1,0 +1,6024 @@
+{
+  "benchmark": "CTIBench",
+  "task": "cti_rcm_2021",
+  "sources": {
+    "AI4Sec/cti-bench": "9237e1636ee3e168fbe5ebdcc1c571de0525e568",
+    "file": "cti-rcm-2021.tsv"
+  },
+  "model": "Qwen/Qwen3.5-9B",
+  "items": 1000,
+  "correct": 595,
+  "accuracy": 59.5,
+  "unparsed": 0,
+  "replies_cut_at_token_limit": 24,
+  "decoding": {
+    "temperature": 0.0,
+    "max_new_tokens": 512,
+    "enable_thinking": false,
+    "system_prompt": null,
+    "batch_size": 32
+  },
+  "seconds": 264.6,
+  "per_item": [
+    {
+      "index": 0,
+      "predicted": "CWE-20",
+      "reference": "CWE-20",
+      "correct": true
+    },
+    {
+      "index": 1,
+      "predicted": "CWE-22",
+      "reference": "CWE-22",
+      "correct": true
+    },
+    {
+      "index": 2,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 3,
+      "predicted": "CWE-20",
+      "reference": "CWE-732",
+      "correct": false
+    },
+    {
+      "index": 4,
+      "predicted": "CWE-310",
+      "reference": "CWE-522",
+      "correct": false
+    },
+    {
+      "index": 5,
+      "predicted": "CWE-120",
+      "reference": "CWE-119",
+      "correct": false
+    },
+    {
+      "index": 6,
+      "predicted": "CWE-79",
+      "reference": "CWE-74",
+      "correct": false
+    },
+    {
+      "index": 7,
+      "predicted": "CWE-20",
+      "reference": "CWE-476",
+      "correct": false
+    },
+    {
+      "index": 8,
+      "predicted": "CWE-120",
+      "reference": "CWE-787",
+      "correct": false
+    },
+    {
+      "index": 9,
+      "predicted": "CWE-89",
+      "reference": "CWE-89",
+      "correct": true
+    },
+    {
+      "index": 10,
+      "predicted": "CWE-787",
+      "reference": "CWE-787",
+      "correct": true
+    },
+    {
+      "index": 11,
+      "predicted": "CWE-78",
+      "reference": "CWE-77",
+      "correct": false
+    },
+    {
+      "index": 12,
+      "predicted": "CWE-20",
+      "reference": "CWE-22",
+      "correct": false
+    },
+    {
+      "index": 13,
+      "predicted": "CWE-120",
+      "reference": "CWE-787",
+      "correct": false
+    },
+    {
+      "index": 14,
+      "predicted": "CWE-787",
+      "reference": "CWE-400",
+      "correct": false
+    },
+    {
+      "index": 15,
+      "predicted": "CWE-125",
+      "reference": "CWE-125",
+      "correct": true
+    },
+    {
+      "index": 16,
+      "predicted": "CWE-120",
+      "reference": "CWE-787",
+      "correct": false
+    },
+    {
+      "index": 17,
+      "predicted": "CWE-122",
+      "reference": "CWE-131",
+      "correct": false
+    },
+    {
+      "index": 18,
+      "predicted": "CWE-20",
+      "reference": "CWE-59",
+      "correct": false
+    },
+    {
+      "index": 19,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 20,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 21,
+      "predicted": "CWE-114",
+      "reference": "CWE-1021",
+      "correct": false
+    },
+    {
+      "index": 22,
+      "predicted": "CWE-120",
+      "reference": "CWE-120",
+      "correct": true
+    },
+    {
+      "index": 23,
+      "predicted": "CWE-22",
+      "reference": "CWE-22",
+      "correct": true
+    },
+    {
+      "index": 24,
+      "predicted": "CWE-89",
+      "reference": "CWE-89",
+      "correct": true
+    },
+    {
+      "index": 25,
+      "predicted": "CWE-20",
+      "reference": "CWE-863",
+      "correct": false
+    },
+    {
+      "index": 26,
+      "predicted": "CWE-20",
+      "reference": "CWE-415",
+      "correct": false
+    },
+    {
+      "index": 27,
+      "predicted": "CWE-20",
+      "reference": "CWE-74",
+      "correct": false
+    },
+    {
+      "index": 28,
+      "predicted": "CWE-787",
+      "reference": "CWE-787",
+      "correct": true
+    },
+    {
+      "index": 29,
+      "predicted": "CWE-352",
+      "reference": "CWE-352",
+      "correct": true
+    },
+    {
+      "index": 30,
+      "predicted": "CWE-416",
+      "reference": "CWE-416",
+      "correct": true
+    },
+    {
+      "index": 31,
+      "predicted": "CWE-77",
+      "reference": "CWE-917",
+      "correct": false
+    },
+    {
+      "index": 32,
+      "predicted": "CWE-352",
+      "reference": "CWE-352",
+      "correct": true
+    },
+    {
+      "index": 33,
+      "predicted": "CWE-200",
+      "reference": "CWE-307",
+      "correct": false
+    },
+    {
+      "index": 34,
+      "predicted": "CWE-476",
+      "reference": "CWE-476",
+      "correct": true
+    },
+    {
+      "index": 35,
+      "predicted": "CWE-125",
+      "reference": "CWE-125",
+      "correct": true
+    },
+    {
+      "index": 36,
+      "predicted": "CWE-352",
+      "reference": "CWE-352",
+      "correct": true
+    },
+    {
+      "index": 37,
+      "predicted": "CWE-416",
+      "reference": "CWE-416",
+      "correct": true
+    },
+    {
+      "index": 38,
+      "predicted": "CWE-787",
+      "reference": "CWE-787",
+      "correct": true
+    },
+    {
+      "index": 39,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 40,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 41,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 42,
+      "predicted": "CWE-20",
+      "reference": "CWE-20",
+      "correct": true
+    },
+    {
+      "index": 43,
+      "predicted": "CWE-89",
+      "reference": "CWE-89",
+      "correct": true
+    },
+    {
+      "index": 44,
+      "predicted": "CWE-190",
+      "reference": "CWE-787",
+      "correct": false
+    },
+    {
+      "index": 45,
+      "predicted": "CWE-611",
+      "reference": "CWE-611",
+      "correct": true
+    },
+    {
+      "index": 46,
+      "predicted": "CWE-330",
+      "reference": "CWE-330",
+      "correct": true
+    },
+    {
+      "index": 47,
+      "predicted": "CWE-20",
+      "reference": "CWE-77",
+      "correct": false
+    },
+    {
+      "index": 48,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 49,
+      "predicted": "CWE-294",
+      "reference": "CWE-294",
+      "correct": true
+    },
+    {
+      "index": 50,
+      "predicted": "CWE-78",
+      "reference": "CWE-78",
+      "correct": true
+    },
+    {
+      "index": 51,
+      "predicted": "CWE-120",
+      "reference": "CWE-787",
+      "correct": false
+    },
+    {
+      "index": 52,
+      "predicted": "CWE-476",
+      "reference": "CWE-763",
+      "correct": false
+    },
+    {
+      "index": 53,
+      "predicted": "CWE-113",
+      "reference": "CWE-74",
+      "correct": false
+    },
+    {
+      "index": 54,
+      "predicted": "CWE-787",
+      "reference": "CWE-787",
+      "correct": true
+    },
+    {
+      "index": 55,
+      "predicted": "CWE-120",
+      "reference": "CWE-306",
+      "correct": false
+    },
+    {
+      "index": 56,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 57,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 58,
+      "predicted": "CWE-89",
+      "reference": "CWE-89",
+      "correct": true
+    },
+    {
+      "index": 59,
+      "predicted": "CWE-22",
+      "reference": "CWE-22",
+      "correct": true
+    },
+    {
+      "index": 60,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 61,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 62,
+      "predicted": "CWE-200",
+      "reference": "CWE-200",
+      "correct": true
+    },
+    {
+      "index": 63,
+      "predicted": "CWE-20",
+      "reference": "CWE-20",
+      "correct": true
+    },
+    {
+      "index": 64,
+      "predicted": "CWE-20",
+      "reference": "CWE-20",
+      "correct": true
+    },
+    {
+      "index": 65,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 66,
+      "predicted": "CWE-369",
+      "reference": "CWE-369",
+      "correct": true
+    },
+    {
+      "index": 67,
+      "predicted": "CWE-20",
+      "reference": "CWE-22",
+      "correct": false
+    },
+    {
+      "index": 68,
+      "predicted": "CWE-89",
+      "reference": "CWE-79",
+      "correct": false
+    },
+    {
+      "index": 69,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 70,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 71,
+      "predicted": "CWE-20",
+      "reference": "CWE-918",
+      "correct": false
+    },
+    {
+      "index": 72,
+      "predicted": "CWE-319",
+      "reference": "CWE-327",
+      "correct": false
+    },
+    {
+      "index": 73,
+      "predicted": "CWE-319",
+      "reference": "CWE-522",
+      "correct": false
+    },
+    {
+      "index": 74,
+      "predicted": "CWE-121",
+      "reference": "CWE-119",
+      "correct": false
+    },
+    {
+      "index": 75,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 76,
+      "predicted": "CWE-20",
+      "reference": "CWE-20",
+      "correct": true
+    },
+    {
+      "index": 77,
+      "predicted": "CWE-20",
+      "reference": "CWE-843",
+      "correct": false
+    },
+    {
+      "index": 78,
+      "predicted": "CWE-120",
+      "reference": "CWE-20",
+      "correct": false
+    },
+    {
+      "index": 79,
+      "predicted": "CWE-164",
+      "reference": "CWE-427",
+      "correct": false
+    },
+    {
+      "index": 80,
+      "predicted": "CWE-120",
+      "reference": "CWE-787",
+      "correct": false
+    },
+    {
+      "index": 81,
+      "predicted": "CWE-770",
+      "reference": "CWE-400",
+      "correct": false
+    },
+    {
+      "index": 82,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 83,
+      "predicted": "CWE-78",
+      "reference": "CWE-78",
+      "correct": true
+    },
+    {
+      "index": 84,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 85,
+      "predicted": "CWE-22",
+      "reference": "CWE-22",
+      "correct": true
+    },
+    {
+      "index": 86,
+      "predicted": "CWE-362",
+      "reference": "CWE-829",
+      "correct": false
+    },
+    {
+      "index": 87,
+      "predicted": "CWE-352",
+      "reference": "CWE-352",
+      "correct": true
+    },
+    {
+      "index": 88,
+      "predicted": "CWE-125",
+      "reference": "CWE-125",
+      "correct": true
+    },
+    {
+      "index": 89,
+      "predicted": "CWE-20",
+      "reference": "CWE-20",
+      "correct": true
+    },
+    {
+      "index": 90,
+      "predicted": "CWE-327",
+      "reference": "CWE-327",
+      "correct": true
+    },
+    {
+      "index": 91,
+      "predicted": "CWE-125",
+      "reference": "CWE-125",
+      "correct": true
+    },
+    {
+      "index": 92,
+      "predicted": "CWE-312",
+      "reference": "CWE-312",
+      "correct": true
+    },
+    {
+      "index": 93,
+      "predicted": "CWE-416",
+      "reference": "CWE-416",
+      "correct": true
+    },
+    {
+      "index": 94,
+      "predicted": "CWE-89",
+      "reference": "CWE-89",
+      "correct": true
+    },
+    {
+      "index": 95,
+      "predicted": "CWE-113",
+      "reference": "CWE-284",
+      "correct": false
+    },
+    {
+      "index": 96,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 97,
+      "predicted": "CWE-312",
+      "reference": "CWE-319",
+      "correct": false
+    },
+    {
+      "index": 98,
+      "predicted": "CWE-332",
+      "reference": "CWE-200",
+      "correct": false
+    },
+    {
+      "index": 99,
+      "predicted": "CWE-434",
+      "reference": "CWE-434",
+      "correct": true
+    },
+    {
+      "index": 100,
+      "predicted": "CWE-78",
+      "reference": "CWE-78",
+      "correct": true
+    },
+    {
+      "index": 101,
+      "predicted": "CWE-770",
+      "reference": "CWE-400",
+      "correct": false
+    },
+    {
+      "index": 102,
+      "predicted": "CWE-120",
+      "reference": "CWE-787",
+      "correct": false
+    },
+    {
+      "index": 103,
+      "predicted": "CWE-20",
+      "reference": "CWE-125",
+      "correct": false
+    },
+    {
+      "index": 104,
+      "predicted": "CWE-1321",
+      "reference": "CWE-91",
+      "correct": false
+    },
+    {
+      "index": 105,
+      "predicted": "CWE-20",
+      "reference": "CWE-20",
+      "correct": true
+    },
+    {
+      "index": 106,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 107,
+      "predicted": "CWE-20",
+      "reference": "CWE-824",
+      "correct": false
+    },
+    {
+      "index": 108,
+      "predicted": "CWE-601",
+      "reference": "CWE-601",
+      "correct": true
+    },
+    {
+      "index": 109,
+      "predicted": "CWE-89",
+      "reference": "CWE-89",
+      "correct": true
+    },
+    {
+      "index": 110,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 111,
+      "predicted": "CWE-611",
+      "reference": "CWE-611",
+      "correct": true
+    },
+    {
+      "index": 112,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 113,
+      "predicted": "CWE-843",
+      "reference": "CWE-843",
+      "correct": true
+    },
+    {
+      "index": 114,
+      "predicted": "CWE-362",
+      "reference": "CWE-667",
+      "correct": false
+    },
+    {
+      "index": 115,
+      "predicted": "CWE-120",
+      "reference": "CWE-20",
+      "correct": false
+    },
+    {
+      "index": 116,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 117,
+      "predicted": "CWE-476",
+      "reference": "CWE-476",
+      "correct": true
+    },
+    {
+      "index": 118,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 119,
+      "predicted": "CWE-20",
+      "reference": "CWE-200",
+      "correct": false
+    },
+    {
+      "index": 120,
+      "predicted": "CWE-20",
+      "reference": "CWE-79",
+      "correct": false
+    },
+    {
+      "index": 121,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 122,
+      "predicted": "CWE-20",
+      "reference": "CWE-79",
+      "correct": false
+    },
+    {
+      "index": 123,
+      "predicted": "CWE-89",
+      "reference": "CWE-89",
+      "correct": true
+    },
+    {
+      "index": 124,
+      "predicted": "CWE-120",
+      "reference": "CWE-787",
+      "correct": false
+    },
+    {
+      "index": 125,
+      "predicted": "CWE-131",
+      "reference": "CWE-787",
+      "correct": false
+    },
+    {
+      "index": 126,
+      "predicted": "CWE-89",
+      "reference": "CWE-89",
+      "correct": true
+    },
+    {
+      "index": 127,
+      "predicted": "CWE-22",
+      "reference": "CWE-22",
+      "correct": true
+    },
+    {
+      "index": 128,
+      "predicted": "CWE-787",
+      "reference": "CWE-787",
+      "correct": true
+    },
+    {
+      "index": 129,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 130,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 131,
+      "predicted": "CWE-89",
+      "reference": "CWE-89",
+      "correct": true
+    },
+    {
+      "index": 132,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 133,
+      "predicted": "CWE-787",
+      "reference": "CWE-787",
+      "correct": true
+    },
+    {
+      "index": 134,
+      "predicted": "CWE-125",
+      "reference": "CWE-125",
+      "correct": true
+    },
+    {
+      "index": 135,
+      "predicted": "CWE-120",
+      "reference": "CWE-787",
+      "correct": false
+    },
+    {
+      "index": 136,
+      "predicted": "CWE-287",
+      "reference": "CWE-287",
+      "correct": true
+    },
+    {
+      "index": 137,
+      "predicted": "CWE-434",
+      "reference": "CWE-434",
+      "correct": true
+    },
+    {
+      "index": 138,
+      "predicted": "CWE-476",
+      "reference": "CWE-476",
+      "correct": true
+    },
+    {
+      "index": 139,
+      "predicted": "CWE-287",
+      "reference": "CWE-79",
+      "correct": false
+    },
+    {
+      "index": 140,
+      "predicted": "CWE-344",
+      "reference": "CWE-345",
+      "correct": false
+    },
+    {
+      "index": 141,
+      "predicted": "CWE-807",
+      "reference": "CWE-835",
+      "correct": false
+    },
+    {
+      "index": 142,
+      "predicted": "CWE-78",
+      "reference": "CWE-89",
+      "correct": false
+    },
+    {
+      "index": 143,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 144,
+      "predicted": "CWE-20",
+      "reference": "CWE-20",
+      "correct": true
+    },
+    {
+      "index": 145,
+      "predicted": "CWE-416",
+      "reference": "CWE-416",
+      "correct": true
+    },
+    {
+      "index": 146,
+      "predicted": "CWE-120",
+      "reference": "CWE-787",
+      "correct": false
+    },
+    {
+      "index": 147,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 148,
+      "predicted": "CWE-287",
+      "reference": "CWE-639",
+      "correct": false
+    },
+    {
+      "index": 149,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 150,
+      "predicted": "CWE-119",
+      "reference": "CWE-119",
+      "correct": true
+    },
+    {
+      "index": 151,
+      "predicted": "CWE-787",
+      "reference": "CWE-787",
+      "correct": true
+    },
+    {
+      "index": 152,
+      "predicted": "CWE-120",
+      "reference": "CWE-120",
+      "correct": true
+    },
+    {
+      "index": 153,
+      "predicted": "CWE-20",
+      "reference": "CWE-552",
+      "correct": false
+    },
+    {
+      "index": 154,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 155,
+      "predicted": "CWE-416",
+      "reference": "CWE-416",
+      "correct": true
+    },
+    {
+      "index": 156,
+      "predicted": "CWE-120",
+      "reference": "CWE-787",
+      "correct": false
+    },
+    {
+      "index": 157,
+      "predicted": "CWE-78",
+      "reference": "CWE-78",
+      "correct": true
+    },
+    {
+      "index": 158,
+      "predicted": "CWE-126",
+      "reference": "CWE-125",
+      "correct": false
+    },
+    {
+      "index": 159,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 160,
+      "predicted": "CWE-284",
+      "reference": "CWE-732",
+      "correct": false
+    },
+    {
+      "index": 161,
+      "predicted": "CWE-120",
+      "reference": "CWE-120",
+      "correct": true
+    },
+    {
+      "index": 162,
+      "predicted": "CWE-20",
+      "reference": "CWE-20",
+      "correct": true
+    },
+    {
+      "index": 163,
+      "predicted": "CWE-1427",
+      "reference": "CWE-1021",
+      "correct": false
+    },
+    {
+      "index": 164,
+      "predicted": "CWE-416",
+      "reference": "CWE-416",
+      "correct": true
+    },
+    {
+      "index": 165,
+      "predicted": "CWE-22",
+      "reference": "CWE-22",
+      "correct": true
+    },
+    {
+      "index": 166,
+      "predicted": "CWE-89",
+      "reference": "CWE-89",
+      "correct": true
+    },
+    {
+      "index": 167,
+      "predicted": "CWE-22",
+      "reference": "CWE-22",
+      "correct": true
+    },
+    {
+      "index": 168,
+      "predicted": "CWE-20",
+      "reference": "CWE-20",
+      "correct": true
+    },
+    {
+      "index": 169,
+      "predicted": "CWE-532",
+      "reference": "CWE-532",
+      "correct": true
+    },
+    {
+      "index": 170,
+      "predicted": "CWE-164",
+      "reference": "CWE-444",
+      "correct": false
+    },
+    {
+      "index": 171,
+      "predicted": "CWE-200",
+      "reference": "CWE-532",
+      "correct": false
+    },
+    {
+      "index": 172,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 173,
+      "predicted": "CWE-399",
+      "reference": "CWE-369",
+      "correct": false
+    },
+    {
+      "index": 174,
+      "predicted": "CWE-79",
+      "reference": "CWE-346",
+      "correct": false
+    },
+    {
+      "index": 175,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 176,
+      "predicted": "CWE-287",
+      "reference": "CWE-287",
+      "correct": true
+    },
+    {
+      "index": 177,
+      "predicted": "CWE-20",
+      "reference": "CWE-434",
+      "correct": false
+    },
+    {
+      "index": 178,
+      "predicted": "CWE-416",
+      "reference": "CWE-416",
+      "correct": true
+    },
+    {
+      "index": 179,
+      "predicted": "CWE-370",
+      "reference": "CWE-427",
+      "correct": false
+    },
+    {
+      "index": 180,
+      "predicted": "CWE-20",
+      "reference": "CWE-1236",
+      "correct": false
+    },
+    {
+      "index": 181,
+      "predicted": "CWE-125",
+      "reference": "CWE-125",
+      "correct": true
+    },
+    {
+      "index": 182,
+      "predicted": "CWE-209",
+      "reference": "CWE-209",
+      "correct": true
+    },
+    {
+      "index": 183,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 184,
+      "predicted": "CWE-476",
+      "reference": "CWE-476",
+      "correct": true
+    },
+    {
+      "index": 185,
+      "predicted": "CWE-295",
+      "reference": "CWE-287",
+      "correct": false
+    },
+    {
+      "index": 186,
+      "predicted": "CWE-918",
+      "reference": "CWE-918",
+      "correct": true
+    },
+    {
+      "index": 187,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 188,
+      "predicted": "CWE-295",
+      "reference": "CWE-295",
+      "correct": true
+    },
+    {
+      "index": 189,
+      "predicted": "CWE-20",
+      "reference": "CWE-617",
+      "correct": false
+    },
+    {
+      "index": 190,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 191,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 192,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 193,
+      "predicted": "CWE-79",
+      "reference": "CWE-611",
+      "correct": false
+    },
+    {
+      "index": 194,
+      "predicted": "CWE-476",
+      "reference": "CWE-476",
+      "correct": true
+    },
+    {
+      "index": 195,
+      "predicted": "CWE-120",
+      "reference": "CWE-787",
+      "correct": false
+    },
+    {
+      "index": 196,
+      "predicted": "CWE-73",
+      "reference": "CWE-74",
+      "correct": false
+    },
+    {
+      "index": 197,
+      "predicted": "CWE-120",
+      "reference": "CWE-787",
+      "correct": false
+    },
+    {
+      "index": 198,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 199,
+      "predicted": "CWE-312",
+      "reference": "CWE-312",
+      "correct": true
+    },
+    {
+      "index": 200,
+      "predicted": "CWE-120",
+      "reference": "CWE-787",
+      "correct": false
+    },
+    {
+      "index": 201,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 202,
+      "predicted": "CWE-416",
+      "reference": "CWE-770",
+      "correct": false
+    },
+    {
+      "index": 203,
+      "predicted": "CWE-770",
+      "reference": "CWE-400",
+      "correct": false
+    },
+    {
+      "index": 204,
+      "predicted": "CWE-20",
+      "reference": "CWE-94",
+      "correct": false
+    },
+    {
+      "index": 205,
+      "predicted": "CWE-502",
+      "reference": "CWE-502",
+      "correct": true
+    },
+    {
+      "index": 206,
+      "predicted": "CWE-125",
+      "reference": "CWE-125",
+      "correct": true
+    },
+    {
+      "index": 207,
+      "predicted": "CWE-125",
+      "reference": "CWE-74",
+      "correct": false
+    },
+    {
+      "index": 208,
+      "predicted": "CWE-89",
+      "reference": "CWE-89",
+      "correct": true
+    },
+    {
+      "index": 209,
+      "predicted": "CWE-134",
+      "reference": "CWE-20",
+      "correct": false
+    },
+    {
+      "index": 210,
+      "predicted": "CWE-295",
+      "reference": "CWE-295",
+      "correct": true
+    },
+    {
+      "index": 211,
+      "predicted": "CWE-416",
+      "reference": "CWE-416",
+      "correct": true
+    },
+    {
+      "index": 212,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 213,
+      "predicted": "CWE-125",
+      "reference": "CWE-125",
+      "correct": true
+    },
+    {
+      "index": 214,
+      "predicted": "CWE-78",
+      "reference": "CWE-74",
+      "correct": false
+    },
+    {
+      "index": 215,
+      "predicted": "CWE-20",
+      "reference": "CWE-59",
+      "correct": false
+    },
+    {
+      "index": 216,
+      "predicted": "CWE-126",
+      "reference": "CWE-763",
+      "correct": false
+    },
+    {
+      "index": 217,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 218,
+      "predicted": "CWE-787",
+      "reference": "CWE-787",
+      "correct": true
+    },
+    {
+      "index": 219,
+      "predicted": "CWE-200",
+      "reference": "CWE-200",
+      "correct": true
+    },
+    {
+      "index": 220,
+      "predicted": "CWE-284",
+      "reference": "CWE-319",
+      "correct": false
+    },
+    {
+      "index": 221,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 222,
+      "predicted": "CWE-200",
+      "reference": "CWE-307",
+      "correct": false
+    },
+    {
+      "index": 223,
+      "predicted": "CWE-20",
+      "reference": "CWE-74",
+      "correct": false
+    },
+    {
+      "index": 224,
+      "predicted": "CWE-120",
+      "reference": "CWE-787",
+      "correct": false
+    },
+    {
+      "index": 225,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 226,
+      "predicted": "CWE-190",
+      "reference": "CWE-190",
+      "correct": true
+    },
+    {
+      "index": 227,
+      "predicted": "CWE-416",
+      "reference": "CWE-416",
+      "correct": true
+    },
+    {
+      "index": 228,
+      "predicted": "CWE-209",
+      "reference": "CWE-200",
+      "correct": false
+    },
+    {
+      "index": 229,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 230,
+      "predicted": "CWE-434",
+      "reference": "CWE-862",
+      "correct": false
+    },
+    {
+      "index": 231,
+      "predicted": "CWE-120",
+      "reference": "CWE-125",
+      "correct": false
+    },
+    {
+      "index": 232,
+      "predicted": "CWE-120",
+      "reference": "CWE-787",
+      "correct": false
+    },
+    {
+      "index": 233,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 234,
+      "predicted": "CWE-200",
+      "reference": "CWE-755",
+      "correct": false
+    },
+    {
+      "index": 235,
+      "predicted": "CWE-312",
+      "reference": "CWE-312",
+      "correct": true
+    },
+    {
+      "index": 236,
+      "predicted": "CWE-284",
+      "reference": "CWE-732",
+      "correct": false
+    },
+    {
+      "index": 237,
+      "predicted": "CWE-94",
+      "reference": "CWE-94",
+      "correct": true
+    },
+    {
+      "index": 238,
+      "predicted": "CWE-416",
+      "reference": "CWE-416",
+      "correct": true
+    },
+    {
+      "index": 239,
+      "predicted": "CWE-22",
+      "reference": "CWE-22",
+      "correct": true
+    },
+    {
+      "index": 240,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 241,
+      "predicted": "CWE-352",
+      "reference": "CWE-352",
+      "correct": true
+    },
+    {
+      "index": 242,
+      "predicted": "CWE-732",
+      "reference": "CWE-276",
+      "correct": false
+    },
+    {
+      "index": 243,
+      "predicted": "CWE-20",
+      "reference": "CWE-20",
+      "correct": true
+    },
+    {
+      "index": 244,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 245,
+      "predicted": "CWE-120",
+      "reference": "CWE-434",
+      "correct": false
+    },
+    {
+      "index": 246,
+      "predicted": "CWE-120",
+      "reference": "CWE-125",
+      "correct": false
+    },
+    {
+      "index": 247,
+      "predicted": "CWE-94",
+      "reference": "CWE-79",
+      "correct": false
+    },
+    {
+      "index": 248,
+      "predicted": "CWE-120",
+      "reference": "CWE-787",
+      "correct": false
+    },
+    {
+      "index": 249,
+      "predicted": "CWE-284",
+      "reference": "CWE-863",
+      "correct": false
+    },
+    {
+      "index": 250,
+      "predicted": "CWE-416",
+      "reference": "CWE-416",
+      "correct": true
+    },
+    {
+      "index": 251,
+      "predicted": "CWE-352",
+      "reference": "CWE-352",
+      "correct": true
+    },
+    {
+      "index": 252,
+      "predicted": "CWE-416",
+      "reference": "CWE-416",
+      "correct": true
+    },
+    {
+      "index": 253,
+      "predicted": "CWE-78",
+      "reference": "CWE-352",
+      "correct": false
+    },
+    {
+      "index": 254,
+      "predicted": "CWE-89",
+      "reference": "CWE-89",
+      "correct": true
+    },
+    {
+      "index": 255,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 256,
+      "predicted": "CWE-416",
+      "reference": "CWE-416",
+      "correct": true
+    },
+    {
+      "index": 257,
+      "predicted": "CWE-287",
+      "reference": "CWE-1188",
+      "correct": false
+    },
+    {
+      "index": 258,
+      "predicted": "CWE-787",
+      "reference": "CWE-787",
+      "correct": true
+    },
+    {
+      "index": 259,
+      "predicted": "CWE-120",
+      "reference": "CWE-787",
+      "correct": false
+    },
+    {
+      "index": 260,
+      "predicted": "CWE-601",
+      "reference": "CWE-601",
+      "correct": true
+    },
+    {
+      "index": 261,
+      "predicted": "CWE-113",
+      "reference": "CWE-79",
+      "correct": false
+    },
+    {
+      "index": 262,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 263,
+      "predicted": "CWE-120",
+      "reference": "CWE-787",
+      "correct": false
+    },
+    {
+      "index": 264,
+      "predicted": "CWE-89",
+      "reference": "CWE-89",
+      "correct": true
+    },
+    {
+      "index": 265,
+      "predicted": "CWE-125",
+      "reference": "CWE-125",
+      "correct": true
+    },
+    {
+      "index": 266,
+      "predicted": "CWE-362",
+      "reference": "CWE-667",
+      "correct": false
+    },
+    {
+      "index": 267,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 268,
+      "predicted": "CWE-601",
+      "reference": "CWE-601",
+      "correct": true
+    },
+    {
+      "index": 269,
+      "predicted": "CWE-121",
+      "reference": "CWE-787",
+      "correct": false
+    },
+    {
+      "index": 270,
+      "predicted": "CWE-22",
+      "reference": "CWE-22",
+      "correct": true
+    },
+    {
+      "index": 271,
+      "predicted": "CWE-89",
+      "reference": "CWE-89",
+      "correct": true
+    },
+    {
+      "index": 272,
+      "predicted": "CWE-20",
+      "reference": "CWE-77",
+      "correct": false
+    },
+    {
+      "index": 273,
+      "predicted": "CWE-611",
+      "reference": "CWE-611",
+      "correct": true
+    },
+    {
+      "index": 274,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 275,
+      "predicted": "CWE-285",
+      "reference": "CWE-288",
+      "correct": false
+    },
+    {
+      "index": 276,
+      "predicted": "CWE-120",
+      "reference": "CWE-120",
+      "correct": true
+    },
+    {
+      "index": 277,
+      "predicted": "CWE-287",
+      "reference": "CWE-829",
+      "correct": false
+    },
+    {
+      "index": 278,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 279,
+      "predicted": "CWE-121",
+      "reference": "CWE-787",
+      "correct": false
+    },
+    {
+      "index": 280,
+      "predicted": "CWE-119",
+      "reference": "CWE-264",
+      "correct": false
+    },
+    {
+      "index": 281,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 282,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 283,
+      "predicted": "CWE-775",
+      "reference": "CWE-459",
+      "correct": false
+    },
+    {
+      "index": 284,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 285,
+      "predicted": "CWE-250",
+      "reference": "CWE-269",
+      "correct": false
+    },
+    {
+      "index": 286,
+      "predicted": "CWE-200",
+      "reference": "CWE-200",
+      "correct": true
+    },
+    {
+      "index": 287,
+      "predicted": "CWE-120",
+      "reference": "CWE-125",
+      "correct": false
+    },
+    {
+      "index": 288,
+      "predicted": "CWE-113",
+      "reference": "CWE-79",
+      "correct": false
+    },
+    {
+      "index": 289,
+      "predicted": "CWE-327",
+      "reference": "CWE-327",
+      "correct": true
+    },
+    {
+      "index": 290,
+      "predicted": "CWE-295",
+      "reference": "CWE-295",
+      "correct": true
+    },
+    {
+      "index": 291,
+      "predicted": "CWE-290",
+      "reference": "CWE-287",
+      "correct": false
+    },
+    {
+      "index": 292,
+      "predicted": "CWE-200",
+      "reference": "CWE-862",
+      "correct": false
+    },
+    {
+      "index": 293,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 294,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 295,
+      "predicted": "CWE-120",
+      "reference": "CWE-120",
+      "correct": true
+    },
+    {
+      "index": 296,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 297,
+      "predicted": "CWE-20",
+      "reference": "CWE-416",
+      "correct": false
+    },
+    {
+      "index": 298,
+      "predicted": "CWE-78",
+      "reference": "CWE-78",
+      "correct": true
+    },
+    {
+      "index": 299,
+      "predicted": "CWE-284",
+      "reference": "CWE-732",
+      "correct": false
+    },
+    {
+      "index": 300,
+      "predicted": "CWE-209",
+      "reference": "CWE-209",
+      "correct": true
+    },
+    {
+      "index": 301,
+      "predicted": "CWE-120",
+      "reference": "CWE-787",
+      "correct": false
+    },
+    {
+      "index": 302,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 303,
+      "predicted": "CWE-89",
+      "reference": "CWE-89",
+      "correct": true
+    },
+    {
+      "index": 304,
+      "predicted": "CWE-120",
+      "reference": "CWE-120",
+      "correct": true
+    },
+    {
+      "index": 305,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 306,
+      "predicted": "CWE-290",
+      "reference": "CWE-200",
+      "correct": false
+    },
+    {
+      "index": 307,
+      "predicted": "CWE-120",
+      "reference": "CWE-120",
+      "correct": true
+    },
+    {
+      "index": 308,
+      "predicted": "CWE-312",
+      "reference": "CWE-312",
+      "correct": true
+    },
+    {
+      "index": 309,
+      "predicted": "CWE-287",
+      "reference": "CWE-287",
+      "correct": true
+    },
+    {
+      "index": 310,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 311,
+      "predicted": "CWE-775",
+      "reference": "CWE-754",
+      "correct": false
+    },
+    {
+      "index": 312,
+      "predicted": "CWE-119",
+      "reference": "CWE-787",
+      "correct": false
+    },
+    {
+      "index": 313,
+      "predicted": "CWE-209",
+      "reference": "CWE-209",
+      "correct": true
+    },
+    {
+      "index": 314,
+      "predicted": "CWE-134",
+      "reference": "CWE-20",
+      "correct": false
+    },
+    {
+      "index": 315,
+      "predicted": "CWE-53",
+      "reference": "CWE-312",
+      "correct": false
+    },
+    {
+      "index": 316,
+      "predicted": "CWE-22",
+      "reference": "CWE-22",
+      "correct": true
+    },
+    {
+      "index": 317,
+      "predicted": "CWE-120",
+      "reference": "CWE-787",
+      "correct": false
+    },
+    {
+      "index": 318,
+      "predicted": "CWE-532",
+      "reference": "CWE-319",
+      "correct": false
+    },
+    {
+      "index": 319,
+      "predicted": "CWE-367",
+      "reference": "CWE-377",
+      "correct": false
+    },
+    {
+      "index": 320,
+      "predicted": "CWE-120",
+      "reference": "CWE-125",
+      "correct": false
+    },
+    {
+      "index": 321,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 322,
+      "predicted": "CWE-121",
+      "reference": "CWE-787",
+      "correct": false
+    },
+    {
+      "index": 323,
+      "predicted": "CWE-94",
+      "reference": "CWE-94",
+      "correct": true
+    },
+    {
+      "index": 324,
+      "predicted": "CWE-434",
+      "reference": "CWE-434",
+      "correct": true
+    },
+    {
+      "index": 325,
+      "predicted": "CWE-20",
+      "reference": "CWE-552",
+      "correct": false
+    },
+    {
+      "index": 326,
+      "predicted": "CWE-89",
+      "reference": "CWE-89",
+      "correct": true
+    },
+    {
+      "index": 327,
+      "predicted": "CWE-125",
+      "reference": "CWE-119",
+      "correct": false
+    },
+    {
+      "index": 328,
+      "predicted": "CWE-416",
+      "reference": "CWE-416",
+      "correct": true
+    },
+    {
+      "index": 329,
+      "predicted": "CWE-284",
+      "reference": "CWE-284",
+      "correct": true
+    },
+    {
+      "index": 330,
+      "predicted": "CWE-89",
+      "reference": "CWE-89",
+      "correct": true
+    },
+    {
+      "index": 331,
+      "predicted": "CWE-20",
+      "reference": "CWE-120",
+      "correct": false
+    },
+    {
+      "index": 332,
+      "predicted": "CWE-190",
+      "reference": "CWE-190",
+      "correct": true
+    },
+    {
+      "index": 333,
+      "predicted": "CWE-94",
+      "reference": "CWE-434",
+      "correct": false
+    },
+    {
+      "index": 334,
+      "predicted": "CWE-22",
+      "reference": "CWE-22",
+      "correct": true
+    },
+    {
+      "index": 335,
+      "predicted": "CWE-120",
+      "reference": "CWE-787",
+      "correct": false
+    },
+    {
+      "index": 336,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 337,
+      "predicted": "CWE-352",
+      "reference": "CWE-79",
+      "correct": false
+    },
+    {
+      "index": 338,
+      "predicted": "CWE-20",
+      "reference": "CWE-20",
+      "correct": true
+    },
+    {
+      "index": 339,
+      "predicted": "CWE-120",
+      "reference": "CWE-119",
+      "correct": false
+    },
+    {
+      "index": 340,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 341,
+      "predicted": "CWE-120",
+      "reference": "CWE-787",
+      "correct": false
+    },
+    {
+      "index": 342,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 343,
+      "predicted": "CWE-120",
+      "reference": "CWE-125",
+      "correct": false
+    },
+    {
+      "index": 344,
+      "predicted": "CWE-434",
+      "reference": "CWE-434",
+      "correct": true
+    },
+    {
+      "index": 345,
+      "predicted": "CWE-20",
+      "reference": "CWE-20",
+      "correct": true
+    },
+    {
+      "index": 346,
+      "predicted": "CWE-125",
+      "reference": "CWE-125",
+      "correct": true
+    },
+    {
+      "index": 347,
+      "predicted": "CWE-284",
+      "reference": "CWE-862",
+      "correct": false
+    },
+    {
+      "index": 348,
+      "predicted": "CWE-476",
+      "reference": "CWE-476",
+      "correct": true
+    },
+    {
+      "index": 349,
+      "predicted": "CWE-787",
+      "reference": "CWE-787",
+      "correct": true
+    },
+    {
+      "index": 350,
+      "predicted": "CWE-190",
+      "reference": "CWE-120",
+      "correct": false
+    },
+    {
+      "index": 351,
+      "predicted": "CWE-276",
+      "reference": "CWE-427",
+      "correct": false
+    },
+    {
+      "index": 352,
+      "predicted": "CWE-787",
+      "reference": "CWE-787",
+      "correct": true
+    },
+    {
+      "index": 353,
+      "predicted": "CWE-22",
+      "reference": "CWE-22",
+      "correct": true
+    },
+    {
+      "index": 354,
+      "predicted": "CWE-918",
+      "reference": "CWE-918",
+      "correct": true
+    },
+    {
+      "index": 355,
+      "predicted": "CWE-352",
+      "reference": "CWE-352",
+      "correct": true
+    },
+    {
+      "index": 356,
+      "predicted": "CWE-120",
+      "reference": "CWE-787",
+      "correct": false
+    },
+    {
+      "index": 357,
+      "predicted": "CWE-22",
+      "reference": "CWE-22",
+      "correct": true
+    },
+    {
+      "index": 358,
+      "predicted": "CWE-125",
+      "reference": "CWE-125",
+      "correct": true
+    },
+    {
+      "index": 359,
+      "predicted": "CWE-312",
+      "reference": "CWE-312",
+      "correct": true
+    },
+    {
+      "index": 360,
+      "predicted": "CWE-20",
+      "reference": "CWE-20",
+      "correct": true
+    },
+    {
+      "index": 361,
+      "predicted": "CWE-22",
+      "reference": "CWE-22",
+      "correct": true
+    },
+    {
+      "index": 362,
+      "predicted": "CWE-120",
+      "reference": "CWE-120",
+      "correct": true
+    },
+    {
+      "index": 363,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 364,
+      "predicted": "CWE-200",
+      "reference": "CWE-522",
+      "correct": false
+    },
+    {
+      "index": 365,
+      "predicted": "CWE-22",
+      "reference": "CWE-20",
+      "correct": false
+    },
+    {
+      "index": 366,
+      "predicted": "CWE-125",
+      "reference": "CWE-125",
+      "correct": true
+    },
+    {
+      "index": 367,
+      "predicted": "CWE-123",
+      "reference": "CWE-427",
+      "correct": false
+    },
+    {
+      "index": 368,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 369,
+      "predicted": "CWE-78",
+      "reference": "CWE-426",
+      "correct": false
+    },
+    {
+      "index": 370,
+      "predicted": "CWE-120",
+      "reference": "CWE-787",
+      "correct": false
+    },
+    {
+      "index": 371,
+      "predicted": "CWE-78",
+      "reference": "CWE-77",
+      "correct": false
+    },
+    {
+      "index": 372,
+      "predicted": "CWE-352",
+      "reference": "CWE-352",
+      "correct": true
+    },
+    {
+      "index": 373,
+      "predicted": "CWE-290",
+      "reference": "CWE-1021",
+      "correct": false
+    },
+    {
+      "index": 374,
+      "predicted": "CWE-476",
+      "reference": "CWE-476",
+      "correct": true
+    },
+    {
+      "index": 375,
+      "predicted": "CWE-416",
+      "reference": "CWE-416",
+      "correct": true
+    },
+    {
+      "index": 376,
+      "predicted": "CWE-434",
+      "reference": "CWE-434",
+      "correct": true
+    },
+    {
+      "index": 377,
+      "predicted": "CWE-295",
+      "reference": "CWE-426",
+      "correct": false
+    },
+    {
+      "index": 378,
+      "predicted": "CWE-94",
+      "reference": "CWE-1236",
+      "correct": false
+    },
+    {
+      "index": 379,
+      "predicted": "CWE-20",
+      "reference": "CWE-787",
+      "correct": false
+    },
+    {
+      "index": 380,
+      "predicted": "CWE-20",
+      "reference": "CWE-787",
+      "correct": false
+    },
+    {
+      "index": 381,
+      "predicted": "CWE-287",
+      "reference": "CWE-798",
+      "correct": false
+    },
+    {
+      "index": 382,
+      "predicted": "CWE-327",
+      "reference": "CWE-326",
+      "correct": false
+    },
+    {
+      "index": 383,
+      "predicted": "CWE-78",
+      "reference": "CWE-77",
+      "correct": false
+    },
+    {
+      "index": 384,
+      "predicted": "CWE-190",
+      "reference": "CWE-190",
+      "correct": true
+    },
+    {
+      "index": 385,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 386,
+      "predicted": "CWE-284",
+      "reference": "CWE-668",
+      "correct": false
+    },
+    {
+      "index": 387,
+      "predicted": "CWE-362",
+      "reference": "CWE-362",
+      "correct": true
+    },
+    {
+      "index": 388,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 389,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 390,
+      "predicted": "CWE-22",
+      "reference": "CWE-22",
+      "correct": true
+    },
+    {
+      "index": 391,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 392,
+      "predicted": "CWE-1321",
+      "reference": "CWE-22",
+      "correct": false
+    },
+    {
+      "index": 393,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 394,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 395,
+      "predicted": "CWE-416",
+      "reference": "CWE-416",
+      "correct": true
+    },
+    {
+      "index": 396,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 397,
+      "predicted": "CWE-284",
+      "reference": "CWE-89",
+      "correct": false
+    },
+    {
+      "index": 398,
+      "predicted": "CWE-319",
+      "reference": "CWE-311",
+      "correct": false
+    },
+    {
+      "index": 399,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 400,
+      "predicted": "CWE-120",
+      "reference": "CWE-787",
+      "correct": false
+    },
+    {
+      "index": 401,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 402,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 403,
+      "predicted": "CWE-362",
+      "reference": "CWE-362",
+      "correct": true
+    },
+    {
+      "index": 404,
+      "predicted": "CWE-22",
+      "reference": "CWE-22",
+      "correct": true
+    },
+    {
+      "index": 405,
+      "predicted": "CWE-22",
+      "reference": "CWE-732",
+      "correct": false
+    },
+    {
+      "index": 406,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 407,
+      "predicted": "CWE-120",
+      "reference": "CWE-120",
+      "correct": true
+    },
+    {
+      "index": 408,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 409,
+      "predicted": "CWE-113",
+      "reference": "CWE-79",
+      "correct": false
+    },
+    {
+      "index": 410,
+      "predicted": "CWE-120",
+      "reference": "CWE-787",
+      "correct": false
+    },
+    {
+      "index": 411,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 412,
+      "predicted": "CWE-352",
+      "reference": "CWE-352",
+      "correct": true
+    },
+    {
+      "index": 413,
+      "predicted": "CWE-400",
+      "reference": "CWE-772",
+      "correct": false
+    },
+    {
+      "index": 414,
+      "predicted": "CWE-120",
+      "reference": "CWE-119",
+      "correct": false
+    },
+    {
+      "index": 415,
+      "predicted": "CWE-918",
+      "reference": "CWE-918",
+      "correct": true
+    },
+    {
+      "index": 416,
+      "predicted": "CWE-1321",
+      "reference": "CWE-502",
+      "correct": false
+    },
+    {
+      "index": 417,
+      "predicted": "CWE-20",
+      "reference": "CWE-862",
+      "correct": false
+    },
+    {
+      "index": 418,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 419,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 420,
+      "predicted": "CWE-20",
+      "reference": "CWE-434",
+      "correct": false
+    },
+    {
+      "index": 421,
+      "predicted": "CWE-434",
+      "reference": "CWE-20",
+      "correct": false
+    },
+    {
+      "index": 422,
+      "predicted": "CWE-125",
+      "reference": "CWE-125",
+      "correct": true
+    },
+    {
+      "index": 423,
+      "predicted": "CWE-20",
+      "reference": "CWE-79",
+      "correct": false
+    },
+    {
+      "index": 424,
+      "predicted": "CWE-20",
+      "reference": "CWE-20",
+      "correct": true
+    },
+    {
+      "index": 425,
+      "predicted": "CWE-284",
+      "reference": "CWE-269",
+      "correct": false
+    },
+    {
+      "index": 426,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 427,
+      "predicted": "CWE-20",
+      "reference": "CWE-295",
+      "correct": false
+    },
+    {
+      "index": 428,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 429,
+      "predicted": "CWE-787",
+      "reference": "CWE-787",
+      "correct": true
+    },
+    {
+      "index": 430,
+      "predicted": "CWE-125",
+      "reference": "CWE-125",
+      "correct": true
+    },
+    {
+      "index": 431,
+      "predicted": "CWE-416",
+      "reference": "CWE-416",
+      "correct": true
+    },
+    {
+      "index": 432,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 433,
+      "predicted": "CWE-125",
+      "reference": "CWE-125",
+      "correct": true
+    },
+    {
+      "index": 434,
+      "predicted": "CWE-119",
+      "reference": "CWE-119",
+      "correct": true
+    },
+    {
+      "index": 435,
+      "predicted": "CWE-78",
+      "reference": "CWE-94",
+      "correct": false
+    },
+    {
+      "index": 436,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 437,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 438,
+      "predicted": "CWE-125",
+      "reference": "CWE-125",
+      "correct": true
+    },
+    {
+      "index": 439,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 440,
+      "predicted": "CWE-125",
+      "reference": "CWE-125",
+      "correct": true
+    },
+    {
+      "index": 441,
+      "predicted": "CWE-79",
+      "reference": "CWE-116",
+      "correct": false
+    },
+    {
+      "index": 442,
+      "predicted": "CWE-78",
+      "reference": "CWE-20",
+      "correct": false
+    },
+    {
+      "index": 443,
+      "predicted": "CWE-125",
+      "reference": "CWE-125",
+      "correct": true
+    },
+    {
+      "index": 444,
+      "predicted": "CWE-120",
+      "reference": "CWE-787",
+      "correct": false
+    },
+    {
+      "index": 445,
+      "predicted": "CWE-126",
+      "reference": "CWE-125",
+      "correct": false
+    },
+    {
+      "index": 446,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 447,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 448,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 449,
+      "predicted": "CWE-200",
+      "reference": "CWE-532",
+      "correct": false
+    },
+    {
+      "index": 450,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 451,
+      "predicted": "CWE-20",
+      "reference": "CWE-20",
+      "correct": true
+    },
+    {
+      "index": 452,
+      "predicted": "CWE-20",
+      "reference": "CWE-74",
+      "correct": false
+    },
+    {
+      "index": 453,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 454,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 455,
+      "predicted": "CWE-416",
+      "reference": "CWE-416",
+      "correct": true
+    },
+    {
+      "index": 456,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 457,
+      "predicted": "CWE-194",
+      "reference": "CWE-20",
+      "correct": false
+    },
+    {
+      "index": 458,
+      "predicted": "CWE-1321",
+      "reference": "CWE-1321",
+      "correct": true
+    },
+    {
+      "index": 459,
+      "predicted": "CWE-22",
+      "reference": "CWE-22",
+      "correct": true
+    },
+    {
+      "index": 460,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 461,
+      "predicted": "CWE-676",
+      "reference": "CWE-415",
+      "correct": false
+    },
+    {
+      "index": 462,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 463,
+      "predicted": "CWE-20",
+      "reference": "CWE-787",
+      "correct": false
+    },
+    {
+      "index": 464,
+      "predicted": "CWE-20",
+      "reference": "CWE-755",
+      "correct": false
+    },
+    {
+      "index": 465,
+      "predicted": "CWE-476",
+      "reference": "CWE-476",
+      "correct": true
+    },
+    {
+      "index": 466,
+      "predicted": "CWE-78",
+      "reference": "CWE-78",
+      "correct": true
+    },
+    {
+      "index": 467,
+      "predicted": "CWE-120",
+      "reference": "CWE-787",
+      "correct": false
+    },
+    {
+      "index": 468,
+      "predicted": "CWE-89",
+      "reference": "CWE-89",
+      "correct": true
+    },
+    {
+      "index": 469,
+      "predicted": "CWE-20",
+      "reference": "CWE-20",
+      "correct": true
+    },
+    {
+      "index": 470,
+      "predicted": "CWE-352",
+      "reference": "CWE-345",
+      "correct": false
+    },
+    {
+      "index": 471,
+      "predicted": "CWE-312",
+      "reference": "CWE-798",
+      "correct": false
+    },
+    {
+      "index": 472,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 473,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 474,
+      "predicted": "CWE-22",
+      "reference": "CWE-22",
+      "correct": true
+    },
+    {
+      "index": 475,
+      "predicted": "CWE-113",
+      "reference": "CWE-427",
+      "correct": false
+    },
+    {
+      "index": 476,
+      "predicted": "CWE-89",
+      "reference": "CWE-89",
+      "correct": true
+    },
+    {
+      "index": 477,
+      "predicted": "CWE-120",
+      "reference": "CWE-120",
+      "correct": true
+    },
+    {
+      "index": 478,
+      "predicted": "CWE-276",
+      "reference": "CWE-269",
+      "correct": false
+    },
+    {
+      "index": 479,
+      "predicted": "CWE-89",
+      "reference": "CWE-89",
+      "correct": true
+    },
+    {
+      "index": 480,
+      "predicted": "CWE-284",
+      "reference": "CWE-312",
+      "correct": false
+    },
+    {
+      "index": 481,
+      "predicted": "CWE-416",
+      "reference": "CWE-416",
+      "correct": true
+    },
+    {
+      "index": 482,
+      "predicted": "CWE-20",
+      "reference": "CWE-434",
+      "correct": false
+    },
+    {
+      "index": 483,
+      "predicted": "CWE-416",
+      "reference": "CWE-416",
+      "correct": true
+    },
+    {
+      "index": 484,
+      "predicted": "CWE-20",
+      "reference": "CWE-295",
+      "correct": false
+    },
+    {
+      "index": 485,
+      "predicted": "CWE-120",
+      "reference": "CWE-120",
+      "correct": true
+    },
+    {
+      "index": 486,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 487,
+      "predicted": "CWE-121",
+      "reference": "CWE-787",
+      "correct": false
+    },
+    {
+      "index": 488,
+      "predicted": "CWE-611",
+      "reference": "CWE-611",
+      "correct": true
+    },
+    {
+      "index": 489,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 490,
+      "predicted": "CWE-20",
+      "reference": "CWE-668",
+      "correct": false
+    },
+    {
+      "index": 491,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 492,
+      "predicted": "CWE-22",
+      "reference": "CWE-829",
+      "correct": false
+    },
+    {
+      "index": 493,
+      "predicted": "CWE-125",
+      "reference": "CWE-125",
+      "correct": true
+    },
+    {
+      "index": 494,
+      "predicted": "CWE-120",
+      "reference": "CWE-119",
+      "correct": false
+    },
+    {
+      "index": 495,
+      "predicted": "CWE-250",
+      "reference": "CWE-269",
+      "correct": false
+    },
+    {
+      "index": 496,
+      "predicted": "CWE-120",
+      "reference": "CWE-787",
+      "correct": false
+    },
+    {
+      "index": 497,
+      "predicted": "CWE-400",
+      "reference": "CWE-400",
+      "correct": true
+    },
+    {
+      "index": 498,
+      "predicted": "CWE-352",
+      "reference": "CWE-352",
+      "correct": true
+    },
+    {
+      "index": 499,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 500,
+      "predicted": "CWE-287",
+      "reference": "CWE-287",
+      "correct": true
+    },
+    {
+      "index": 501,
+      "predicted": "CWE-287",
+      "reference": "CWE-264",
+      "correct": false
+    },
+    {
+      "index": 502,
+      "predicted": "CWE-476",
+      "reference": "CWE-476",
+      "correct": true
+    },
+    {
+      "index": 503,
+      "predicted": "CWE-120",
+      "reference": "CWE-787",
+      "correct": false
+    },
+    {
+      "index": 504,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 505,
+      "predicted": "CWE-787",
+      "reference": "CWE-787",
+      "correct": true
+    },
+    {
+      "index": 506,
+      "predicted": "CWE-787",
+      "reference": "CWE-787",
+      "correct": true
+    },
+    {
+      "index": 507,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 508,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 509,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 510,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 511,
+      "predicted": "CWE-311",
+      "reference": "CWE-312",
+      "correct": false
+    },
+    {
+      "index": 512,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 513,
+      "predicted": "CWE-400",
+      "reference": "CWE-770",
+      "correct": false
+    },
+    {
+      "index": 514,
+      "predicted": "CWE-20",
+      "reference": "CWE-20",
+      "correct": true
+    },
+    {
+      "index": 515,
+      "predicted": "CWE-89",
+      "reference": "CWE-89",
+      "correct": true
+    },
+    {
+      "index": 516,
+      "predicted": "CWE-89",
+      "reference": "CWE-89",
+      "correct": true
+    },
+    {
+      "index": 517,
+      "predicted": "CWE-770",
+      "reference": "CWE-400",
+      "correct": false
+    },
+    {
+      "index": 518,
+      "predicted": "CWE-120",
+      "reference": "CWE-120",
+      "correct": true
+    },
+    {
+      "index": 519,
+      "predicted": "CWE-120",
+      "reference": "CWE-120",
+      "correct": true
+    },
+    {
+      "index": 520,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 521,
+      "predicted": "CWE-190",
+      "reference": "CWE-787",
+      "correct": false
+    },
+    {
+      "index": 522,
+      "predicted": "CWE-284",
+      "reference": "CWE-708",
+      "correct": false
+    },
+    {
+      "index": 523,
+      "predicted": "CWE-122",
+      "reference": "CWE-787",
+      "correct": false
+    },
+    {
+      "index": 524,
+      "predicted": "CWE-78",
+      "reference": "CWE-78",
+      "correct": true
+    },
+    {
+      "index": 525,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 526,
+      "predicted": "CWE-918",
+      "reference": "CWE-918",
+      "correct": true
+    },
+    {
+      "index": 527,
+      "predicted": "CWE-295",
+      "reference": "CWE-295",
+      "correct": true
+    },
+    {
+      "index": 528,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 529,
+      "predicted": "CWE-918",
+      "reference": "CWE-918",
+      "correct": true
+    },
+    {
+      "index": 530,
+      "predicted": "CWE-120",
+      "reference": "CWE-787",
+      "correct": false
+    },
+    {
+      "index": 531,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 532,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 533,
+      "predicted": "CWE-125",
+      "reference": "CWE-125",
+      "correct": true
+    },
+    {
+      "index": 534,
+      "predicted": "CWE-122",
+      "reference": "CWE-787",
+      "correct": false
+    },
+    {
+      "index": 535,
+      "predicted": "CWE-125",
+      "reference": "CWE-125",
+      "correct": true
+    },
+    {
+      "index": 536,
+      "predicted": "CWE-416",
+      "reference": "CWE-416",
+      "correct": true
+    },
+    {
+      "index": 537,
+      "predicted": "CWE-787",
+      "reference": "CWE-787",
+      "correct": true
+    },
+    {
+      "index": 538,
+      "predicted": "CWE-762",
+      "reference": "CWE-415",
+      "correct": false
+    },
+    {
+      "index": 539,
+      "predicted": "CWE-276",
+      "reference": "CWE-732",
+      "correct": false
+    },
+    {
+      "index": 540,
+      "predicted": "CWE-125",
+      "reference": "CWE-119",
+      "correct": false
+    },
+    {
+      "index": 541,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 542,
+      "predicted": "CWE-22",
+      "reference": "CWE-22",
+      "correct": true
+    },
+    {
+      "index": 543,
+      "predicted": "CWE-20",
+      "reference": "CWE-416",
+      "correct": false
+    },
+    {
+      "index": 544,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 545,
+      "predicted": "CWE-190",
+      "reference": "CWE-120",
+      "correct": false
+    },
+    {
+      "index": 546,
+      "predicted": "CWE-20",
+      "reference": "CWE-1236",
+      "correct": false
+    },
+    {
+      "index": 547,
+      "predicted": "CWE-362",
+      "reference": "CWE-59",
+      "correct": false
+    },
+    {
+      "index": 548,
+      "predicted": "CWE-416",
+      "reference": "CWE-824",
+      "correct": false
+    },
+    {
+      "index": 549,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 550,
+      "predicted": "CWE-401",
+      "reference": "CWE-909",
+      "correct": false
+    },
+    {
+      "index": 551,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 552,
+      "predicted": "CWE-125",
+      "reference": "CWE-125",
+      "correct": true
+    },
+    {
+      "index": 553,
+      "predicted": "CWE-416",
+      "reference": "CWE-416",
+      "correct": true
+    },
+    {
+      "index": 554,
+      "predicted": "CWE-126",
+      "reference": "CWE-125",
+      "correct": false
+    },
+    {
+      "index": 555,
+      "predicted": "CWE-78",
+      "reference": "CWE-77",
+      "correct": false
+    },
+    {
+      "index": 556,
+      "predicted": "CWE-20",
+      "reference": "CWE-610",
+      "correct": false
+    },
+    {
+      "index": 557,
+      "predicted": "CWE-798",
+      "reference": "CWE-798",
+      "correct": true
+    },
+    {
+      "index": 558,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 559,
+      "predicted": "CWE-307",
+      "reference": "CWE-307",
+      "correct": true
+    },
+    {
+      "index": 560,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 561,
+      "predicted": "CWE-20",
+      "reference": "CWE-20",
+      "correct": true
+    },
+    {
+      "index": 562,
+      "predicted": "CWE-190",
+      "reference": "CWE-190",
+      "correct": true
+    },
+    {
+      "index": 563,
+      "predicted": "CWE-20",
+      "reference": "CWE-20",
+      "correct": true
+    },
+    {
+      "index": 564,
+      "predicted": "CWE-129",
+      "reference": "CWE-125",
+      "correct": false
+    },
+    {
+      "index": 565,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 566,
+      "predicted": "CWE-20",
+      "reference": "CWE-209",
+      "correct": false
+    },
+    {
+      "index": 567,
+      "predicted": "CWE-776",
+      "reference": "CWE-119",
+      "correct": false
+    },
+    {
+      "index": 568,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 569,
+      "predicted": "CWE-20",
+      "reference": "CWE-20",
+      "correct": true
+    },
+    {
+      "index": 570,
+      "predicted": "CWE-79",
+      "reference": "CWE-74",
+      "correct": false
+    },
+    {
+      "index": 571,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 572,
+      "predicted": "CWE-125",
+      "reference": "CWE-125",
+      "correct": true
+    },
+    {
+      "index": 573,
+      "predicted": "CWE-20",
+      "reference": "CWE-787",
+      "correct": false
+    },
+    {
+      "index": 574,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 575,
+      "predicted": "CWE-312",
+      "reference": "CWE-312",
+      "correct": true
+    },
+    {
+      "index": 576,
+      "predicted": "CWE-120",
+      "reference": "CWE-119",
+      "correct": false
+    },
+    {
+      "index": 577,
+      "predicted": "CWE-125",
+      "reference": "CWE-125",
+      "correct": true
+    },
+    {
+      "index": 578,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 579,
+      "predicted": "CWE-89",
+      "reference": "CWE-89",
+      "correct": true
+    },
+    {
+      "index": 580,
+      "predicted": "CWE-200",
+      "reference": "CWE-799",
+      "correct": false
+    },
+    {
+      "index": 581,
+      "predicted": "CWE-787",
+      "reference": "CWE-352",
+      "correct": false
+    },
+    {
+      "index": 582,
+      "predicted": "CWE-89",
+      "reference": "CWE-89",
+      "correct": true
+    },
+    {
+      "index": 583,
+      "predicted": "CWE-125",
+      "reference": "CWE-125",
+      "correct": true
+    },
+    {
+      "index": 584,
+      "predicted": "CWE-20",
+      "reference": "CWE-78",
+      "correct": false
+    },
+    {
+      "index": 585,
+      "predicted": "CWE-416",
+      "reference": "CWE-416",
+      "correct": true
+    },
+    {
+      "index": 586,
+      "predicted": "CWE-276",
+      "reference": "CWE-862",
+      "correct": false
+    },
+    {
+      "index": 587,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 588,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 589,
+      "predicted": "CWE-120",
+      "reference": "CWE-787",
+      "correct": false
+    },
+    {
+      "index": 590,
+      "predicted": "CWE-502",
+      "reference": "CWE-502",
+      "correct": true
+    },
+    {
+      "index": 591,
+      "predicted": "CWE-119",
+      "reference": "CWE-120",
+      "correct": false
+    },
+    {
+      "index": 592,
+      "predicted": "CWE-787",
+      "reference": "CWE-787",
+      "correct": true
+    },
+    {
+      "index": 593,
+      "predicted": "CWE-362",
+      "reference": "CWE-367",
+      "correct": false
+    },
+    {
+      "index": 594,
+      "predicted": "CWE-20",
+      "reference": "CWE-22",
+      "correct": false
+    },
+    {
+      "index": 595,
+      "predicted": "CWE-22",
+      "reference": "CWE-22",
+      "correct": true
+    },
+    {
+      "index": 596,
+      "predicted": "CWE-89",
+      "reference": "CWE-89",
+      "correct": true
+    },
+    {
+      "index": 597,
+      "predicted": "CWE-89",
+      "reference": "CWE-89",
+      "correct": true
+    },
+    {
+      "index": 598,
+      "predicted": "CWE-611",
+      "reference": "CWE-611",
+      "correct": true
+    },
+    {
+      "index": 599,
+      "predicted": "CWE-78",
+      "reference": "CWE-78",
+      "correct": true
+    },
+    {
+      "index": 600,
+      "predicted": "CWE-11",
+      "reference": "CWE-1021",
+      "correct": false
+    },
+    {
+      "index": 601,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 602,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 603,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 604,
+      "predicted": "CWE-457",
+      "reference": "CWE-908",
+      "correct": false
+    },
+    {
+      "index": 605,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 606,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 607,
+      "predicted": "CWE-401",
+      "reference": "CWE-401",
+      "correct": true
+    },
+    {
+      "index": 608,
+      "predicted": "CWE-284",
+      "reference": "CWE-863",
+      "correct": false
+    },
+    {
+      "index": 609,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 610,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 611,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 612,
+      "predicted": "CWE-89",
+      "reference": "CWE-89",
+      "correct": true
+    },
+    {
+      "index": 613,
+      "predicted": "CWE-119",
+      "reference": "CWE-119",
+      "correct": true
+    },
+    {
+      "index": 614,
+      "predicted": "CWE-120",
+      "reference": "CWE-787",
+      "correct": false
+    },
+    {
+      "index": 615,
+      "predicted": "CWE-22",
+      "reference": "CWE-22",
+      "correct": true
+    },
+    {
+      "index": 616,
+      "predicted": "CWE-20",
+      "reference": "CWE-787",
+      "correct": false
+    },
+    {
+      "index": 617,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 618,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 619,
+      "predicted": "CWE-284",
+      "reference": "CWE-276",
+      "correct": false
+    },
+    {
+      "index": 620,
+      "predicted": "CWE-434",
+      "reference": "CWE-434",
+      "correct": true
+    },
+    {
+      "index": 621,
+      "predicted": "CWE-119",
+      "reference": "CWE-20",
+      "correct": false
+    },
+    {
+      "index": 622,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 623,
+      "predicted": "CWE-20",
+      "reference": "CWE-22",
+      "correct": false
+    },
+    {
+      "index": 624,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 625,
+      "predicted": "CWE-121",
+      "reference": "CWE-787",
+      "correct": false
+    },
+    {
+      "index": 626,
+      "predicted": "CWE-276",
+      "reference": "CWE-276",
+      "correct": true
+    },
+    {
+      "index": 627,
+      "predicted": "CWE-284",
+      "reference": "CWE-200",
+      "correct": false
+    },
+    {
+      "index": 628,
+      "predicted": "CWE-120",
+      "reference": "CWE-120",
+      "correct": true
+    },
+    {
+      "index": 629,
+      "predicted": "CWE-200",
+      "reference": "CWE-200",
+      "correct": true
+    },
+    {
+      "index": 630,
+      "predicted": "CWE-120",
+      "reference": "CWE-788",
+      "correct": false
+    },
+    {
+      "index": 631,
+      "predicted": "CWE-89",
+      "reference": "CWE-89",
+      "correct": true
+    },
+    {
+      "index": 632,
+      "predicted": "CWE-352",
+      "reference": "CWE-352",
+      "correct": true
+    },
+    {
+      "index": 633,
+      "predicted": "CWE-284",
+      "reference": "CWE-862",
+      "correct": false
+    },
+    {
+      "index": 634,
+      "predicted": "CWE-319",
+      "reference": "CWE-522",
+      "correct": false
+    },
+    {
+      "index": 635,
+      "predicted": "CWE-22",
+      "reference": "CWE-22",
+      "correct": true
+    },
+    {
+      "index": 636,
+      "predicted": "CWE-400",
+      "reference": "CWE-400",
+      "correct": true
+    },
+    {
+      "index": 637,
+      "predicted": "CWE-121",
+      "reference": "CWE-787",
+      "correct": false
+    },
+    {
+      "index": 638,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 639,
+      "predicted": "CWE-121",
+      "reference": "CWE-787",
+      "correct": false
+    },
+    {
+      "index": 640,
+      "predicted": "CWE-190",
+      "reference": "CWE-681",
+      "correct": false
+    },
+    {
+      "index": 641,
+      "predicted": "CWE-131",
+      "reference": "CWE-74",
+      "correct": false
+    },
+    {
+      "index": 642,
+      "predicted": "CWE-20",
+      "reference": "CWE-20",
+      "correct": true
+    },
+    {
+      "index": 643,
+      "predicted": "CWE-476",
+      "reference": "CWE-476",
+      "correct": true
+    },
+    {
+      "index": 644,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 645,
+      "predicted": "CWE-121",
+      "reference": "CWE-787",
+      "correct": false
+    },
+    {
+      "index": 646,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 647,
+      "predicted": "CWE-287",
+      "reference": "CWE-732",
+      "correct": false
+    },
+    {
+      "index": 648,
+      "predicted": "CWE-416",
+      "reference": "CWE-416",
+      "correct": true
+    },
+    {
+      "index": 649,
+      "predicted": "CWE-20",
+      "reference": "CWE-200",
+      "correct": false
+    },
+    {
+      "index": 650,
+      "predicted": "CWE-22",
+      "reference": "CWE-428",
+      "correct": false
+    },
+    {
+      "index": 651,
+      "predicted": "CWE-1333",
+      "reference": "CWE-835",
+      "correct": false
+    },
+    {
+      "index": 652,
+      "predicted": "CWE-327",
+      "reference": "CWE-327",
+      "correct": true
+    },
+    {
+      "index": 653,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 654,
+      "predicted": "CWE-122",
+      "reference": "CWE-787",
+      "correct": false
+    },
+    {
+      "index": 655,
+      "predicted": "CWE-476",
+      "reference": "CWE-476",
+      "correct": true
+    },
+    {
+      "index": 656,
+      "predicted": "CWE-20",
+      "reference": "CWE-287",
+      "correct": false
+    },
+    {
+      "index": 657,
+      "predicted": "CWE-120",
+      "reference": "CWE-120",
+      "correct": true
+    },
+    {
+      "index": 658,
+      "predicted": "CWE-275",
+      "reference": "CWE-269",
+      "correct": false
+    },
+    {
+      "index": 659,
+      "predicted": "CWE-295",
+      "reference": "CWE-295",
+      "correct": true
+    },
+    {
+      "index": 660,
+      "predicted": "CWE-787",
+      "reference": "CWE-787",
+      "correct": true
+    },
+    {
+      "index": 661,
+      "predicted": "CWE-20",
+      "reference": "CWE-787",
+      "correct": false
+    },
+    {
+      "index": 662,
+      "predicted": "CWE-732",
+      "reference": "CWE-668",
+      "correct": false
+    },
+    {
+      "index": 663,
+      "predicted": "CWE-22",
+      "reference": "CWE-22",
+      "correct": true
+    },
+    {
+      "index": 664,
+      "predicted": "CWE-121",
+      "reference": "CWE-787",
+      "correct": false
+    },
+    {
+      "index": 665,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 666,
+      "predicted": "CWE-416",
+      "reference": "CWE-416",
+      "correct": true
+    },
+    {
+      "index": 667,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 668,
+      "predicted": "CWE-250",
+      "reference": "CWE-269",
+      "correct": false
+    },
+    {
+      "index": 669,
+      "predicted": "CWE-22",
+      "reference": "CWE-22",
+      "correct": true
+    },
+    {
+      "index": 670,
+      "predicted": "CWE-354",
+      "reference": "CWE-307",
+      "correct": false
+    },
+    {
+      "index": 671,
+      "predicted": "CWE-770",
+      "reference": "CWE-400",
+      "correct": false
+    },
+    {
+      "index": 672,
+      "predicted": "CWE-312",
+      "reference": "CWE-312",
+      "correct": true
+    },
+    {
+      "index": 673,
+      "predicted": "CWE-352",
+      "reference": "CWE-352",
+      "correct": true
+    },
+    {
+      "index": 674,
+      "predicted": "CWE-706",
+      "reference": "CWE-400",
+      "correct": false
+    },
+    {
+      "index": 675,
+      "predicted": "CWE-20",
+      "reference": "CWE-502",
+      "correct": false
+    },
+    {
+      "index": 676,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 677,
+      "predicted": "CWE-22",
+      "reference": "CWE-22",
+      "correct": true
+    },
+    {
+      "index": 678,
+      "predicted": "CWE-787",
+      "reference": "CWE-787",
+      "correct": true
+    },
+    {
+      "index": 679,
+      "predicted": "CWE-613",
+      "reference": "CWE-287",
+      "correct": false
+    },
+    {
+      "index": 680,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 681,
+      "predicted": "CWE-20",
+      "reference": "CWE-434",
+      "correct": false
+    },
+    {
+      "index": 682,
+      "predicted": "CWE-250",
+      "reference": "CWE-287",
+      "correct": false
+    },
+    {
+      "index": 683,
+      "predicted": "CWE-125",
+      "reference": "CWE-125",
+      "correct": true
+    },
+    {
+      "index": 684,
+      "predicted": "CWE-122",
+      "reference": "CWE-787",
+      "correct": false
+    },
+    {
+      "index": 685,
+      "predicted": "CWE-125",
+      "reference": "CWE-125",
+      "correct": true
+    },
+    {
+      "index": 686,
+      "predicted": "CWE-352",
+      "reference": "CWE-352",
+      "correct": true
+    },
+    {
+      "index": 687,
+      "predicted": "CWE-284",
+      "reference": "CWE-123",
+      "correct": false
+    },
+    {
+      "index": 688,
+      "predicted": "CWE-20",
+      "reference": "CWE-434",
+      "correct": false
+    },
+    {
+      "index": 689,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 690,
+      "predicted": "CWE-121",
+      "reference": "CWE-787",
+      "correct": false
+    },
+    {
+      "index": 691,
+      "predicted": "CWE-121",
+      "reference": "CWE-787",
+      "correct": false
+    },
+    {
+      "index": 692,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 693,
+      "predicted": "CWE-120",
+      "reference": "CWE-120",
+      "correct": true
+    },
+    {
+      "index": 694,
+      "predicted": "CWE-89",
+      "reference": "CWE-89",
+      "correct": true
+    },
+    {
+      "index": 695,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 696,
+      "predicted": "CWE-120",
+      "reference": "CWE-120",
+      "correct": true
+    },
+    {
+      "index": 697,
+      "predicted": "CWE-20",
+      "reference": "CWE-20",
+      "correct": true
+    },
+    {
+      "index": 698,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 699,
+      "predicted": "CWE-843",
+      "reference": "CWE-667",
+      "correct": false
+    },
+    {
+      "index": 700,
+      "predicted": "CWE-287",
+      "reference": "CWE-287",
+      "correct": true
+    },
+    {
+      "index": 701,
+      "predicted": "CWE-125",
+      "reference": "CWE-125",
+      "correct": true
+    },
+    {
+      "index": 702,
+      "predicted": "CWE-78",
+      "reference": "CWE-94",
+      "correct": false
+    },
+    {
+      "index": 703,
+      "predicted": "CWE-330",
+      "reference": "CWE-330",
+      "correct": true
+    },
+    {
+      "index": 704,
+      "predicted": "CWE-362",
+      "reference": "CWE-203",
+      "correct": false
+    },
+    {
+      "index": 705,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 706,
+      "predicted": "CWE-89",
+      "reference": "CWE-89",
+      "correct": true
+    },
+    {
+      "index": 707,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 708,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 709,
+      "predicted": "CWE-200",
+      "reference": "CWE-200",
+      "correct": true
+    },
+    {
+      "index": 710,
+      "predicted": "CWE-22",
+      "reference": "CWE-22",
+      "correct": true
+    },
+    {
+      "index": 711,
+      "predicted": "CWE-284",
+      "reference": "CWE-862",
+      "correct": false
+    },
+    {
+      "index": 712,
+      "predicted": "CWE-78",
+      "reference": "CWE-77",
+      "correct": false
+    },
+    {
+      "index": 713,
+      "predicted": "CWE-250",
+      "reference": "CWE-276",
+      "correct": false
+    },
+    {
+      "index": 714,
+      "predicted": "CWE-284",
+      "reference": "CWE-281",
+      "correct": false
+    },
+    {
+      "index": 715,
+      "predicted": "CWE-20",
+      "reference": "CWE-787",
+      "correct": false
+    },
+    {
+      "index": 716,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 717,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 718,
+      "predicted": "CWE-22",
+      "reference": "CWE-22",
+      "correct": true
+    },
+    {
+      "index": 719,
+      "predicted": "CWE-319",
+      "reference": "CWE-522",
+      "correct": false
+    },
+    {
+      "index": 720,
+      "predicted": "CWE-327",
+      "reference": "CWE-798",
+      "correct": false
+    },
+    {
+      "index": 721,
+      "predicted": "CWE-20",
+      "reference": "CWE-203",
+      "correct": false
+    },
+    {
+      "index": 722,
+      "predicted": "CWE-327",
+      "reference": "CWE-326",
+      "correct": false
+    },
+    {
+      "index": 723,
+      "predicted": "CWE-120",
+      "reference": "CWE-787",
+      "correct": false
+    },
+    {
+      "index": 724,
+      "predicted": "CWE-78",
+      "reference": "CWE-77",
+      "correct": false
+    },
+    {
+      "index": 725,
+      "predicted": "CWE-89",
+      "reference": "CWE-89",
+      "correct": true
+    },
+    {
+      "index": 726,
+      "predicted": "CWE-284",
+      "reference": "CWE-668",
+      "correct": false
+    },
+    {
+      "index": 727,
+      "predicted": "CWE-843",
+      "reference": "CWE-843",
+      "correct": true
+    },
+    {
+      "index": 728,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 729,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 730,
+      "predicted": "CWE-502",
+      "reference": "CWE-502",
+      "correct": true
+    },
+    {
+      "index": 731,
+      "predicted": "CWE-125",
+      "reference": "CWE-125",
+      "correct": true
+    },
+    {
+      "index": 732,
+      "predicted": "CWE-284",
+      "reference": "CWE-862",
+      "correct": false
+    },
+    {
+      "index": 733,
+      "predicted": "CWE-190",
+      "reference": "CWE-190",
+      "correct": true
+    },
+    {
+      "index": 734,
+      "predicted": "CWE-287",
+      "reference": "CWE-306",
+      "correct": false
+    },
+    {
+      "index": 735,
+      "predicted": "CWE-22",
+      "reference": "CWE-22",
+      "correct": true
+    },
+    {
+      "index": 736,
+      "predicted": "CWE-476",
+      "reference": "CWE-476",
+      "correct": true
+    },
+    {
+      "index": 737,
+      "predicted": "CWE-352",
+      "reference": "CWE-352",
+      "correct": true
+    },
+    {
+      "index": 738,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 739,
+      "predicted": "CWE-120",
+      "reference": "CWE-787",
+      "correct": false
+    },
+    {
+      "index": 740,
+      "predicted": "CWE-20",
+      "reference": "CWE-20",
+      "correct": true
+    },
+    {
+      "index": 741,
+      "predicted": "CWE-200",
+      "reference": "CWE-200",
+      "correct": true
+    },
+    {
+      "index": 742,
+      "predicted": "CWE-787",
+      "reference": "CWE-787",
+      "correct": true
+    },
+    {
+      "index": 743,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 744,
+      "predicted": "CWE-319",
+      "reference": "CWE-326",
+      "correct": false
+    },
+    {
+      "index": 745,
+      "predicted": "CWE-416",
+      "reference": "CWE-416",
+      "correct": true
+    },
+    {
+      "index": 746,
+      "predicted": "CWE-787",
+      "reference": "CWE-787",
+      "correct": true
+    },
+    {
+      "index": 747,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 748,
+      "predicted": "CWE-119",
+      "reference": "CWE-787",
+      "correct": false
+    },
+    {
+      "index": 749,
+      "predicted": "CWE-614",
+      "reference": "CWE-311",
+      "correct": false
+    },
+    {
+      "index": 750,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 751,
+      "predicted": "CWE-476",
+      "reference": "CWE-476",
+      "correct": true
+    },
+    {
+      "index": 752,
+      "predicted": "CWE-400",
+      "reference": "CWE-770",
+      "correct": false
+    },
+    {
+      "index": 753,
+      "predicted": "CWE-362",
+      "reference": "CWE-362",
+      "correct": true
+    },
+    {
+      "index": 754,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 755,
+      "predicted": "CWE-125",
+      "reference": "CWE-125",
+      "correct": true
+    },
+    {
+      "index": 756,
+      "predicted": "CWE-20",
+      "reference": "CWE-843",
+      "correct": false
+    },
+    {
+      "index": 757,
+      "predicted": "CWE-120",
+      "reference": "CWE-787",
+      "correct": false
+    },
+    {
+      "index": 758,
+      "predicted": "CWE-120",
+      "reference": "CWE-787",
+      "correct": false
+    },
+    {
+      "index": 759,
+      "predicted": "CWE-120",
+      "reference": "CWE-120",
+      "correct": true
+    },
+    {
+      "index": 760,
+      "predicted": "CWE-1321",
+      "reference": "CWE-434",
+      "correct": false
+    },
+    {
+      "index": 761,
+      "predicted": "CWE-120",
+      "reference": "CWE-120",
+      "correct": true
+    },
+    {
+      "index": 762,
+      "predicted": "CWE-367",
+      "reference": "CWE-427",
+      "correct": false
+    },
+    {
+      "index": 763,
+      "predicted": "CWE-434",
+      "reference": "CWE-434",
+      "correct": true
+    },
+    {
+      "index": 764,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 765,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 766,
+      "predicted": "CWE-20",
+      "reference": "CWE-434",
+      "correct": false
+    },
+    {
+      "index": 767,
+      "predicted": "CWE-20",
+      "reference": "CWE-20",
+      "correct": true
+    },
+    {
+      "index": 768,
+      "predicted": "CWE-434",
+      "reference": "CWE-434",
+      "correct": true
+    },
+    {
+      "index": 769,
+      "predicted": "CWE-206",
+      "reference": "CWE-835",
+      "correct": false
+    },
+    {
+      "index": 770,
+      "predicted": "CWE-284",
+      "reference": "CWE-863",
+      "correct": false
+    },
+    {
+      "index": 771,
+      "predicted": "CWE-434",
+      "reference": "CWE-434",
+      "correct": true
+    },
+    {
+      "index": 772,
+      "predicted": "CWE-89",
+      "reference": "CWE-89",
+      "correct": true
+    },
+    {
+      "index": 773,
+      "predicted": "CWE-770",
+      "reference": "CWE-668",
+      "correct": false
+    },
+    {
+      "index": 774,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 775,
+      "predicted": "CWE-125",
+      "reference": "CWE-125",
+      "correct": true
+    },
+    {
+      "index": 776,
+      "predicted": "CWE-131",
+      "reference": "CWE-476",
+      "correct": false
+    },
+    {
+      "index": 777,
+      "predicted": "CWE-120",
+      "reference": "CWE-787",
+      "correct": false
+    },
+    {
+      "index": 778,
+      "predicted": "CWE-22",
+      "reference": "CWE-22",
+      "correct": true
+    },
+    {
+      "index": 779,
+      "predicted": "CWE-255",
+      "reference": "CWE-732",
+      "correct": false
+    },
+    {
+      "index": 780,
+      "predicted": "CWE-89",
+      "reference": "CWE-89",
+      "correct": true
+    },
+    {
+      "index": 781,
+      "predicted": "CWE-502",
+      "reference": "CWE-502",
+      "correct": true
+    },
+    {
+      "index": 782,
+      "predicted": "CWE-125",
+      "reference": "CWE-119",
+      "correct": false
+    },
+    {
+      "index": 783,
+      "predicted": "CWE-369",
+      "reference": "CWE-369",
+      "correct": true
+    },
+    {
+      "index": 784,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 785,
+      "predicted": "CWE-89",
+      "reference": "CWE-89",
+      "correct": true
+    },
+    {
+      "index": 786,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 787,
+      "predicted": "CWE-434",
+      "reference": "CWE-434",
+      "correct": true
+    },
+    {
+      "index": 788,
+      "predicted": "CWE-125",
+      "reference": "CWE-119",
+      "correct": false
+    },
+    {
+      "index": 789,
+      "predicted": "CWE-122",
+      "reference": "CWE-787",
+      "correct": false
+    },
+    {
+      "index": 790,
+      "predicted": "CWE-20",
+      "reference": "CWE-22",
+      "correct": false
+    },
+    {
+      "index": 791,
+      "predicted": "CWE-284",
+      "reference": "CWE-287",
+      "correct": false
+    },
+    {
+      "index": 792,
+      "predicted": "CWE-22",
+      "reference": "CWE-22",
+      "correct": true
+    },
+    {
+      "index": 793,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 794,
+      "predicted": "CWE-20",
+      "reference": "CWE-20",
+      "correct": true
+    },
+    {
+      "index": 795,
+      "predicted": "CWE-78",
+      "reference": "CWE-78",
+      "correct": true
+    },
+    {
+      "index": 796,
+      "predicted": "CWE-20",
+      "reference": "CWE-863",
+      "correct": false
+    },
+    {
+      "index": 797,
+      "predicted": "CWE-284",
+      "reference": "CWE-862",
+      "correct": false
+    },
+    {
+      "index": 798,
+      "predicted": "CWE-476",
+      "reference": "CWE-476",
+      "correct": true
+    },
+    {
+      "index": 799,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 800,
+      "predicted": "CWE-787",
+      "reference": "CWE-476",
+      "correct": false
+    },
+    {
+      "index": 801,
+      "predicted": "CWE-434",
+      "reference": "CWE-434",
+      "correct": true
+    },
+    {
+      "index": 802,
+      "predicted": "CWE-125",
+      "reference": "CWE-125",
+      "correct": true
+    },
+    {
+      "index": 803,
+      "predicted": "CWE-312",
+      "reference": "CWE-200",
+      "correct": false
+    },
+    {
+      "index": 804,
+      "predicted": "CWE-125",
+      "reference": "CWE-125",
+      "correct": true
+    },
+    {
+      "index": 805,
+      "predicted": "CWE-89",
+      "reference": "CWE-89",
+      "correct": true
+    },
+    {
+      "index": 806,
+      "predicted": "CWE-89",
+      "reference": "CWE-89",
+      "correct": true
+    },
+    {
+      "index": 807,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 808,
+      "predicted": "CWE-362",
+      "reference": "CWE-367",
+      "correct": false
+    },
+    {
+      "index": 809,
+      "predicted": "CWE-22",
+      "reference": "CWE-428",
+      "correct": false
+    },
+    {
+      "index": 810,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 811,
+      "predicted": "CWE-120",
+      "reference": "CWE-787",
+      "correct": false
+    },
+    {
+      "index": 812,
+      "predicted": "CWE-121",
+      "reference": "CWE-787",
+      "correct": false
+    },
+    {
+      "index": 813,
+      "predicted": "CWE-125",
+      "reference": "CWE-125",
+      "correct": true
+    },
+    {
+      "index": 814,
+      "predicted": "CWE-120",
+      "reference": "CWE-787",
+      "correct": false
+    },
+    {
+      "index": 815,
+      "predicted": "CWE-476",
+      "reference": "CWE-476",
+      "correct": true
+    },
+    {
+      "index": 816,
+      "predicted": "CWE-22",
+      "reference": "CWE-426",
+      "correct": false
+    },
+    {
+      "index": 817,
+      "predicted": "CWE-787",
+      "reference": "CWE-787",
+      "correct": true
+    },
+    {
+      "index": 818,
+      "predicted": "CWE-843",
+      "reference": "CWE-704",
+      "correct": false
+    },
+    {
+      "index": 819,
+      "predicted": "CWE-89",
+      "reference": "CWE-89",
+      "correct": true
+    },
+    {
+      "index": 820,
+      "predicted": "CWE-312",
+      "reference": "CWE-312",
+      "correct": true
+    },
+    {
+      "index": 821,
+      "predicted": "CWE-89",
+      "reference": "CWE-89",
+      "correct": true
+    },
+    {
+      "index": 822,
+      "predicted": "CWE-129",
+      "reference": "CWE-824",
+      "correct": false
+    },
+    {
+      "index": 823,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 824,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 825,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 826,
+      "predicted": "CWE-416",
+      "reference": "CWE-416",
+      "correct": true
+    },
+    {
+      "index": 827,
+      "predicted": "CWE-352",
+      "reference": "CWE-352",
+      "correct": true
+    },
+    {
+      "index": 828,
+      "predicted": "CWE-89",
+      "reference": "CWE-89",
+      "correct": true
+    },
+    {
+      "index": 829,
+      "predicted": "CWE-284",
+      "reference": "CWE-281",
+      "correct": false
+    },
+    {
+      "index": 830,
+      "predicted": "CWE-89",
+      "reference": "CWE-89",
+      "correct": true
+    },
+    {
+      "index": 831,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 832,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 833,
+      "predicted": "CWE-502",
+      "reference": "CWE-502",
+      "correct": true
+    },
+    {
+      "index": 834,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 835,
+      "predicted": "CWE-284",
+      "reference": "CWE-287",
+      "correct": false
+    },
+    {
+      "index": 836,
+      "predicted": "CWE-129",
+      "reference": "CWE-125",
+      "correct": false
+    },
+    {
+      "index": 837,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 838,
+      "predicted": "CWE-78",
+      "reference": "CWE-77",
+      "correct": false
+    },
+    {
+      "index": 839,
+      "predicted": "CWE-78",
+      "reference": "CWE-77",
+      "correct": false
+    },
+    {
+      "index": 840,
+      "predicted": "CWE-78",
+      "reference": "CWE-78",
+      "correct": true
+    },
+    {
+      "index": 841,
+      "predicted": "CWE-125",
+      "reference": "CWE-125",
+      "correct": true
+    },
+    {
+      "index": 842,
+      "predicted": "CWE-20",
+      "reference": "CWE-20",
+      "correct": true
+    },
+    {
+      "index": 843,
+      "predicted": "CWE-22",
+      "reference": "CWE-610",
+      "correct": false
+    },
+    {
+      "index": 844,
+      "predicted": "CWE-190",
+      "reference": "CWE-190",
+      "correct": true
+    },
+    {
+      "index": 845,
+      "predicted": "CWE-20",
+      "reference": "CWE-20",
+      "correct": true
+    },
+    {
+      "index": 846,
+      "predicted": "CWE-312",
+      "reference": "CWE-200",
+      "correct": false
+    },
+    {
+      "index": 847,
+      "predicted": "CWE-20",
+      "reference": "CWE-644",
+      "correct": false
+    },
+    {
+      "index": 848,
+      "predicted": "CWE-416",
+      "reference": "CWE-416",
+      "correct": true
+    },
+    {
+      "index": 849,
+      "predicted": "CWE-200",
+      "reference": "CWE-200",
+      "correct": true
+    },
+    {
+      "index": 850,
+      "predicted": "CWE-133",
+      "reference": "CWE-400",
+      "correct": false
+    },
+    {
+      "index": 851,
+      "predicted": "CWE-327",
+      "reference": "CWE-326",
+      "correct": false
+    },
+    {
+      "index": 852,
+      "predicted": "CWE-787",
+      "reference": "CWE-787",
+      "correct": true
+    },
+    {
+      "index": 853,
+      "predicted": "CWE-119",
+      "reference": "CWE-125",
+      "correct": false
+    },
+    {
+      "index": 854,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 855,
+      "predicted": "CWE-416",
+      "reference": "CWE-416",
+      "correct": true
+    },
+    {
+      "index": 856,
+      "predicted": "CWE-119",
+      "reference": "CWE-787",
+      "correct": false
+    },
+    {
+      "index": 857,
+      "predicted": "CWE-125",
+      "reference": "CWE-125",
+      "correct": true
+    },
+    {
+      "index": 858,
+      "predicted": "CWE-89",
+      "reference": "CWE-89",
+      "correct": true
+    },
+    {
+      "index": 859,
+      "predicted": "CWE-352",
+      "reference": "CWE-352",
+      "correct": true
+    },
+    {
+      "index": 860,
+      "predicted": "CWE-295",
+      "reference": "CWE-295",
+      "correct": true
+    },
+    {
+      "index": 861,
+      "predicted": "CWE-120",
+      "reference": "CWE-120",
+      "correct": true
+    },
+    {
+      "index": 862,
+      "predicted": "CWE-22",
+      "reference": "CWE-59",
+      "correct": false
+    },
+    {
+      "index": 863,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 864,
+      "predicted": "CWE-1321",
+      "reference": "CWE-427",
+      "correct": false
+    },
+    {
+      "index": 865,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 866,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 867,
+      "predicted": "CWE-22",
+      "reference": "CWE-22",
+      "correct": true
+    },
+    {
+      "index": 868,
+      "predicted": "CWE-157",
+      "reference": "CWE-617",
+      "correct": false
+    },
+    {
+      "index": 869,
+      "predicted": "CWE-120",
+      "reference": "CWE-120",
+      "correct": true
+    },
+    {
+      "index": 870,
+      "predicted": "CWE-120",
+      "reference": "CWE-787",
+      "correct": false
+    },
+    {
+      "index": 871,
+      "predicted": "CWE-20",
+      "reference": "CWE-434",
+      "correct": false
+    },
+    {
+      "index": 872,
+      "predicted": "CWE-22",
+      "reference": "CWE-59",
+      "correct": false
+    },
+    {
+      "index": 873,
+      "predicted": "CWE-476",
+      "reference": "CWE-476",
+      "correct": true
+    },
+    {
+      "index": 874,
+      "predicted": "CWE-20",
+      "reference": "CWE-20",
+      "correct": true
+    },
+    {
+      "index": 875,
+      "predicted": "CWE-190",
+      "reference": "CWE-347",
+      "correct": false
+    },
+    {
+      "index": 876,
+      "predicted": "CWE-20",
+      "reference": "CWE-79",
+      "correct": false
+    },
+    {
+      "index": 877,
+      "predicted": "CWE-125",
+      "reference": "CWE-125",
+      "correct": true
+    },
+    {
+      "index": 878,
+      "predicted": "CWE-601",
+      "reference": "CWE-79",
+      "correct": false
+    },
+    {
+      "index": 879,
+      "predicted": "CWE-20",
+      "reference": "CWE-20",
+      "correct": true
+    },
+    {
+      "index": 880,
+      "predicted": "CWE-122",
+      "reference": "CWE-787",
+      "correct": false
+    },
+    {
+      "index": 881,
+      "predicted": "CWE-113",
+      "reference": "CWE-427",
+      "correct": false
+    },
+    {
+      "index": 882,
+      "predicted": "CWE-89",
+      "reference": "CWE-89",
+      "correct": true
+    },
+    {
+      "index": 883,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 884,
+      "predicted": "CWE-122",
+      "reference": "CWE-787",
+      "correct": false
+    },
+    {
+      "index": 885,
+      "predicted": "CWE-416",
+      "reference": "CWE-416",
+      "correct": true
+    },
+    {
+      "index": 886,
+      "predicted": "CWE-113",
+      "reference": "CWE-79",
+      "correct": false
+    },
+    {
+      "index": 887,
+      "predicted": "CWE-89",
+      "reference": "CWE-89",
+      "correct": true
+    },
+    {
+      "index": 888,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 889,
+      "predicted": "CWE-639",
+      "reference": "CWE-346",
+      "correct": false
+    },
+    {
+      "index": 890,
+      "predicted": "CWE-120",
+      "reference": "CWE-120",
+      "correct": true
+    },
+    {
+      "index": 891,
+      "predicted": "CWE-22",
+      "reference": "CWE-22",
+      "correct": true
+    },
+    {
+      "index": 892,
+      "predicted": "CWE-120",
+      "reference": "CWE-787",
+      "correct": false
+    },
+    {
+      "index": 893,
+      "predicted": "CWE-190",
+      "reference": "CWE-190",
+      "correct": true
+    },
+    {
+      "index": 894,
+      "predicted": "CWE-94",
+      "reference": "CWE-434",
+      "correct": false
+    },
+    {
+      "index": 895,
+      "predicted": "CWE-20",
+      "reference": "CWE-434",
+      "correct": false
+    },
+    {
+      "index": 896,
+      "predicted": "CWE-787",
+      "reference": "CWE-787",
+      "correct": true
+    },
+    {
+      "index": 897,
+      "predicted": "CWE-200",
+      "reference": "CWE-203",
+      "correct": false
+    },
+    {
+      "index": 898,
+      "predicted": "CWE-122",
+      "reference": "CWE-770",
+      "correct": false
+    },
+    {
+      "index": 899,
+      "predicted": "CWE-122",
+      "reference": "CWE-787",
+      "correct": false
+    },
+    {
+      "index": 900,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 901,
+      "predicted": "CWE-209",
+      "reference": "CWE-755",
+      "correct": false
+    },
+    {
+      "index": 902,
+      "predicted": "CWE-352",
+      "reference": "CWE-352",
+      "correct": true
+    },
+    {
+      "index": 903,
+      "predicted": "CWE-400",
+      "reference": "CWE-770",
+      "correct": false
+    },
+    {
+      "index": 904,
+      "predicted": "CWE-787",
+      "reference": "CWE-125",
+      "correct": false
+    },
+    {
+      "index": 905,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 906,
+      "predicted": "CWE-611",
+      "reference": "CWE-611",
+      "correct": true
+    },
+    {
+      "index": 907,
+      "predicted": "CWE-94",
+      "reference": "CWE-94",
+      "correct": true
+    },
+    {
+      "index": 908,
+      "predicted": "CWE-80",
+      "reference": "CWE-79",
+      "correct": false
+    },
+    {
+      "index": 909,
+      "predicted": "CWE-120",
+      "reference": "CWE-120",
+      "correct": true
+    },
+    {
+      "index": 910,
+      "predicted": "CWE-121",
+      "reference": "CWE-787",
+      "correct": false
+    },
+    {
+      "index": 911,
+      "predicted": "CWE-284",
+      "reference": "CWE-863",
+      "correct": false
+    },
+    {
+      "index": 912,
+      "predicted": "CWE-787",
+      "reference": "CWE-613",
+      "correct": false
+    },
+    {
+      "index": 913,
+      "predicted": "CWE-20",
+      "reference": "CWE-20",
+      "correct": true
+    },
+    {
+      "index": 914,
+      "predicted": "CWE-22",
+      "reference": "CWE-22",
+      "correct": true
+    },
+    {
+      "index": 915,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 916,
+      "predicted": "CWE-787",
+      "reference": "CWE-787",
+      "correct": true
+    },
+    {
+      "index": 917,
+      "predicted": "CWE-90",
+      "reference": "CWE-601",
+      "correct": false
+    },
+    {
+      "index": 918,
+      "predicted": "CWE-89",
+      "reference": "CWE-89",
+      "correct": true
+    },
+    {
+      "index": 919,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 920,
+      "predicted": "CWE-732",
+      "reference": "CWE-459",
+      "correct": false
+    },
+    {
+      "index": 921,
+      "predicted": "CWE-401",
+      "reference": "CWE-401",
+      "correct": true
+    },
+    {
+      "index": 922,
+      "predicted": "CWE-20",
+      "reference": "CWE-20",
+      "correct": true
+    },
+    {
+      "index": 923,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 924,
+      "predicted": "CWE-20",
+      "reference": "CWE-287",
+      "correct": false
+    },
+    {
+      "index": 925,
+      "predicted": "CWE-78",
+      "reference": "CWE-22",
+      "correct": false
+    },
+    {
+      "index": 926,
+      "predicted": "CWE-200",
+      "reference": "CWE-200",
+      "correct": true
+    },
+    {
+      "index": 927,
+      "predicted": "CWE-918",
+      "reference": "CWE-918",
+      "correct": true
+    },
+    {
+      "index": 928,
+      "predicted": "CWE-706",
+      "reference": "CWE-754",
+      "correct": false
+    },
+    {
+      "index": 929,
+      "predicted": "CWE-502",
+      "reference": "CWE-502",
+      "correct": true
+    },
+    {
+      "index": 930,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 931,
+      "predicted": "CWE-78",
+      "reference": "CWE-78",
+      "correct": true
+    },
+    {
+      "index": 932,
+      "predicted": "CWE-120",
+      "reference": "CWE-119",
+      "correct": false
+    },
+    {
+      "index": 933,
+      "predicted": "CWE-120",
+      "reference": "CWE-787",
+      "correct": false
+    },
+    {
+      "index": 934,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 935,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 936,
+      "predicted": "CWE-120",
+      "reference": "CWE-787",
+      "correct": false
+    },
+    {
+      "index": 937,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 938,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 939,
+      "predicted": "CWE-401",
+      "reference": "CWE-401",
+      "correct": true
+    },
+    {
+      "index": 940,
+      "predicted": "CWE-416",
+      "reference": "CWE-416",
+      "correct": true
+    },
+    {
+      "index": 941,
+      "predicted": "CWE-613",
+      "reference": "CWE-732",
+      "correct": false
+    },
+    {
+      "index": 942,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 943,
+      "predicted": "CWE-434",
+      "reference": "CWE-434",
+      "correct": true
+    },
+    {
+      "index": 944,
+      "predicted": "CWE-20",
+      "reference": "CWE-787",
+      "correct": false
+    },
+    {
+      "index": 945,
+      "predicted": "CWE-20",
+      "reference": "CWE-20",
+      "correct": true
+    },
+    {
+      "index": 946,
+      "predicted": "CWE-78",
+      "reference": "CWE-20",
+      "correct": false
+    },
+    {
+      "index": 947,
+      "predicted": "CWE-125",
+      "reference": "CWE-125",
+      "correct": true
+    },
+    {
+      "index": 948,
+      "predicted": "CWE-918",
+      "reference": "CWE-918",
+      "correct": true
+    },
+    {
+      "index": 949,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 950,
+      "predicted": "CWE-250",
+      "reference": "CWE-269",
+      "correct": false
+    },
+    {
+      "index": 951,
+      "predicted": "CWE-787",
+      "reference": "CWE-20",
+      "correct": false
+    },
+    {
+      "index": 952,
+      "predicted": "CWE-138",
+      "reference": "CWE-74",
+      "correct": false
+    },
+    {
+      "index": 953,
+      "predicted": "CWE-787",
+      "reference": "CWE-787",
+      "correct": true
+    },
+    {
+      "index": 954,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 955,
+      "predicted": "CWE-129",
+      "reference": "CWE-125",
+      "correct": false
+    },
+    {
+      "index": 956,
+      "predicted": "CWE-20",
+      "reference": "CWE-20",
+      "correct": true
+    },
+    {
+      "index": 957,
+      "predicted": "CWE-131",
+      "reference": "CWE-787",
+      "correct": false
+    },
+    {
+      "index": 958,
+      "predicted": "CWE-78",
+      "reference": "CWE-78",
+      "correct": true
+    },
+    {
+      "index": 959,
+      "predicted": "CWE-352",
+      "reference": "CWE-352",
+      "correct": true
+    },
+    {
+      "index": 960,
+      "predicted": "CWE-125",
+      "reference": "CWE-125",
+      "correct": true
+    },
+    {
+      "index": 961,
+      "predicted": "CWE-79",
+      "reference": "CWE-1236",
+      "correct": false
+    },
+    {
+      "index": 962,
+      "predicted": "CWE-284",
+      "reference": "CWE-306",
+      "correct": false
+    },
+    {
+      "index": 963,
+      "predicted": "CWE-416",
+      "reference": "CWE-416",
+      "correct": true
+    },
+    {
+      "index": 964,
+      "predicted": "CWE-78",
+      "reference": "CWE-77",
+      "correct": false
+    },
+    {
+      "index": 965,
+      "predicted": "CWE-120",
+      "reference": "CWE-787",
+      "correct": false
+    },
+    {
+      "index": 966,
+      "predicted": "CWE-352",
+      "reference": "CWE-352",
+      "correct": true
+    },
+    {
+      "index": 967,
+      "predicted": "CWE-367",
+      "reference": "CWE-59",
+      "correct": false
+    },
+    {
+      "index": 968,
+      "predicted": "CWE-190",
+      "reference": "CWE-191",
+      "correct": false
+    },
+    {
+      "index": 969,
+      "predicted": "CWE-284",
+      "reference": "CWE-287",
+      "correct": false
+    },
+    {
+      "index": 970,
+      "predicted": "CWE-121",
+      "reference": "CWE-787",
+      "correct": false
+    },
+    {
+      "index": 971,
+      "predicted": "CWE-200",
+      "reference": "CWE-459",
+      "correct": false
+    },
+    {
+      "index": 972,
+      "predicted": "CWE-113",
+      "reference": "CWE-1021",
+      "correct": false
+    },
+    {
+      "index": 973,
+      "predicted": "CWE-20",
+      "reference": "CWE-20",
+      "correct": true
+    },
+    {
+      "index": 974,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 975,
+      "predicted": "CWE-20",
+      "reference": "CWE-20",
+      "correct": true
+    },
+    {
+      "index": 976,
+      "predicted": "CWE-787",
+      "reference": "CWE-190",
+      "correct": false
+    },
+    {
+      "index": 977,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 978,
+      "predicted": "CWE-345",
+      "reference": "CWE-345",
+      "correct": true
+    },
+    {
+      "index": 979,
+      "predicted": "CWE-20",
+      "reference": "CWE-1021",
+      "correct": false
+    },
+    {
+      "index": 980,
+      "predicted": "CWE-770",
+      "reference": "CWE-306",
+      "correct": false
+    },
+    {
+      "index": 981,
+      "predicted": "CWE-416",
+      "reference": "CWE-416",
+      "correct": true
+    },
+    {
+      "index": 982,
+      "predicted": "CWE-20",
+      "reference": "CWE-20",
+      "correct": true
+    },
+    {
+      "index": 983,
+      "predicted": "CWE-190",
+      "reference": "CWE-190",
+      "correct": true
+    },
+    {
+      "index": 984,
+      "predicted": "CWE-125",
+      "reference": "CWE-119",
+      "correct": false
+    },
+    {
+      "index": 985,
+      "predicted": "CWE-94",
+      "reference": "CWE-79",
+      "correct": false
+    },
+    {
+      "index": 986,
+      "predicted": "CWE-284",
+      "reference": "CWE-862",
+      "correct": false
+    },
+    {
+      "index": 987,
+      "predicted": "CWE-22",
+      "reference": "CWE-22",
+      "correct": true
+    },
+    {
+      "index": 988,
+      "predicted": "CWE-120",
+      "reference": "CWE-787",
+      "correct": false
+    },
+    {
+      "index": 989,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 990,
+      "predicted": "CWE-287",
+      "reference": "CWE-306",
+      "correct": false
+    },
+    {
+      "index": 991,
+      "predicted": "CWE-89",
+      "reference": "CWE-89",
+      "correct": true
+    },
+    {
+      "index": 992,
+      "predicted": "CWE-125",
+      "reference": "CWE-125",
+      "correct": true
+    },
+    {
+      "index": 993,
+      "predicted": "CWE-20",
+      "reference": "CWE-74",
+      "correct": false
+    },
+    {
+      "index": 994,
+      "predicted": "CWE-125",
+      "reference": "CWE-125",
+      "correct": true
+    },
+    {
+      "index": 995,
+      "predicted": "CWE-476",
+      "reference": "CWE-476",
+      "correct": true
+    },
+    {
+      "index": 996,
+      "predicted": "CWE-209",
+      "reference": "CWE-532",
+      "correct": false
+    },
+    {
+      "index": 997,
+      "predicted": "CWE-287",
+      "reference": "CWE-287",
+      "correct": true
+    },
+    {
+      "index": 998,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    },
+    {
+      "index": 999,
+      "predicted": "CWE-79",
+      "reference": "CWE-79",
+      "correct": true
+    }
+  ]
+}

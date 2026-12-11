@@ -1,0 +1,33 @@
+{
+  "nvd_feed": "https://nvd.nist.gov/feeds/json/cve/2.0/nvdcve-2.0-2025.json.gz",
+  "nvd_feed_sha256": "f07e8815681f95511ebe7429e99b0b06e41ea52a7fdf122c56789be1c5cee4ac",
+  "cwe_catalogue": "https://cwe.mitre.org/data/xml/cwec_v4.18.xml.zip",
+  "cwe_catalogue_sha256": "ae3035d466ed4e6bb00c4fc9ed55dadc58757aedf624f6d42ef3280a511478ee",
+  "attack_sha256": "539a843a7b53ed9749740b2123dddae3726b1a4831841c32aca740b011b910b5",
+  "benchmark_records_left_out": {
+    "cves": 2000,
+    "descriptions": 1925,
+    "software": 60,
+    "cve_sequences": 60276,
+    "software_sequences": 6561
+  },
+  "nvd_records_usable": 18050,
+  "nvd_records_with_one_cwe": 3622,
+  "nvd_records_with_vector": 9846,
+  "software_usable": 796,
+  "analyst_train_rows": {
+    "cwe": 700,
+    "cvss": 700,
+    "techniques": 350
+  },
+  "distinct_cwes_in_rows": 88,
+  "distinct_vectors_in_rows": 165,
+  "detection_train_rows": 600,
+  "triage_rows": 323,
+  "triage_copies": 3,
+  "triage_rows_digest": "1c3a2cb377b9aa26e3f5f95a1751b5a7f67048f0c27995ee18b14e2ad5d1f899",
+  "analyst_train_digest": "d5f30cc6addb30c1b3c9b386f86ad6b388938d123e0e0de24d7302f763a34d93",
+  "multitask3_train_rows": 3319,
+  "multitask3_train_digest": "857ae5228ad58fef15a176e9172445263bbcc4fc2486f31bc71aa04c47e47f24",
+  "multitask3_dataset": true
+}

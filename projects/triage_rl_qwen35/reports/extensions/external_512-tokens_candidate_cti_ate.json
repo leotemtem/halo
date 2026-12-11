@@ -1,0 +1,1137 @@
+{
+  "benchmark": "CTIBench",
+  "task": "cti_ate",
+  "sources": {
+    "AI4Sec/cti-bench": "9237e1636ee3e168fbe5ebdcc1c571de0525e568",
+    "file": "cti-ate.tsv"
+  },
+  "model": "/mnt/halo/checkpoints/env-grpo-s42-stage2-60-merged",
+  "items": 60,
+  "correct": 2,
+  "accuracy": 3.33,
+  "unparsed": 14,
+  "replies_cut_at_token_limit": 11,
+  "micro": {
+    "techniques_named": 242,
+    "techniques_wanted": 397,
+    "techniques_right": 142,
+    "precision": 0.5868,
+    "recall": 0.3577,
+    "f1": 0.4444
+  },
+  "decoding": {
+    "temperature": 0.0,
+    "max_new_tokens": 512,
+    "enable_thinking": false,
+    "system_prompt": null,
+    "batch_size": 8
+  },
+  "seconds": 213.4,
+  "per_item": [
+    {
+      "index": 0,
+      "predicted": [
+        "T1027",
+        "T1083",
+        "T1222",
+        "T1573"
+      ],
+      "reference": [
+        "T1070",
+        "T1071",
+        "T1083",
+        "T1573"
+      ],
+      "correct": false
+    },
+    {
+      "index": 1,
+      "predicted": [
+        "T1001",
+        "T1057",
+        "T1071",
+        "T1082",
+        "T1083"
+      ],
+      "reference": [
+        "T1057",
+        "T1059",
+        "T1071",
+        "T1082",
+        "T1083",
+        "T1573"
+      ],
+      "correct": false
+    },
+    {
+      "index": 2,
+      "predicted": [
+        "T1027",
+        "T1059",
+        "T1071",
+        "T1562"
+      ],
+      "reference": [
+        "T1027",
+        "T1055",
+        "T1059",
+        "T1071",
+        "T1105",
+        "T1140",
+        "T1518"
+      ],
+      "correct": false
+    },
+    {
+      "index": 3,
+      "predicted": [
+        "T1404",
+        "T1406",
+        "T1426",
+        "T1429",
+        "T1430",
+        "T1517",
+        "T1582",
+        "T1616",
+        "T1626",
+        "T1633"
+      ],
+      "reference": [
+        "T1404",
+        "T1406",
+        "T1407",
+        "T1418",
+        "T1422",
+        "T1426",
+        "T1429",
+        "T1430",
+        "T1437",
+        "T1512",
+        "T1517",
+        "T1533",
+        "T1544",
+        "T1623",
+        "T1626",
+        "T1629",
+        "T1633",
+        "T1636",
+        "T1646"
+      ],
+      "correct": false
+    },
+    {
+      "index": 4,
+      "predicted": [
+        "T1059",
+        "T1071",
+        "T1105",
+        "T1132"
+      ],
+      "reference": [
+        "T1005",
+        "T1059",
+        "T1071",
+        "T1083",
+        "T1105",
+        "T1140"
+      ],
+      "correct": false
+    },
+    {
+      "index": 5,
+      "predicted": [
+        "T1047",
+        "T1059",
+        "T1573"
+      ],
+      "reference": [
+        "T1059",
+        "T1546",
+        "T1573"
+      ],
+      "correct": false
+    },
+    {
+      "index": 6,
+      "predicted": [
+        "T1087"
+      ],
+      "reference": [
+        "T1016",
+        "T1018",
+        "T1069",
+        "T1087",
+        "T1482"
+      ],
+      "correct": false
+    },
+    {
+      "index": 7,
+      "predicted": [
+        "T1041",
+        "T1059",
+        "T1070",
+        "T1071",
+        "T1112",
+        "T1573"
+      ],
+      "reference": [
+        "T1059",
+        "T1071",
+        "T1074",
+        "T1132",
+        "T1547",
+        "T1560",
+        "T1573"
+      ],
+      "correct": false
+    },
+    {
+      "index": 8,
+      "predicted": null,
+      "reference": [
+        "T1404",
+        "T1406",
+        "T1577",
+        "T1628",
+        "T1630",
+        "T1643",
+        "T1655"
+      ],
+      "correct": false
+    },
+    {
+      "index": 9,
+      "predicted": [
+        "T1041",
+        "T1056",
+        "T1071",
+        "T1115",
+        "T1132",
+        "T1136",
+        "T1140",
+        "T1552"
+      ],
+      "reference": [
+        "T1071",
+        "T1087",
+        "T1115",
+        "T1140",
+        "T1185",
+        "T1547",
+        "T1555",
+        "T1560"
+      ],
+      "correct": false
+    },
+    {
+      "index": 10,
+      "predicted": [
+        "T1005",
+        "T1025",
+        "T1033",
+        "T1046",
+        "T1091",
+        "T1092"
+      ],
+      "reference": [
+        "T1016",
+        "T1033",
+        "T1052",
+        "T1091",
+        "T1105",
+        "T1560"
+      ],
+      "correct": false
+    },
+    {
+      "index": 11,
+      "predicted": [
+        "T1398",
+        "T1420",
+        "T1429",
+        "T1430",
+        "T1521",
+        "T1533",
+        "T1624",
+        "T1663"
+      ],
+      "reference": [
+        "T1398",
+        "T1420",
+        "T1429",
+        "T1430",
+        "T1437",
+        "T1521",
+        "T1533",
+        "T1624",
+        "T1646"
+      ],
+      "correct": false
+    },
+    {
+      "index": 12,
+      "predicted": [
+        "T1474"
+      ],
+      "reference": [
+        "T1474"
+      ],
+      "correct": true
+    },
+    {
+      "index": 13,
+      "predicted": null,
+      "reference": [
+        "T1005",
+        "T1027",
+        "T1041",
+        "T1071",
+        "T1083",
+        "T1105",
+        "T1106",
+        "T1112",
+        "T1140",
+        "T1547",
+        "T1568"
+      ],
+      "correct": false
+    },
+    {
+      "index": 14,
+      "predicted": [
+        "T1008",
+        "T1010",
+        "T1041",
+        "T1048",
+        "T1059",
+        "T1071",
+        "T1543"
+      ],
+      "reference": [
+        "T1008",
+        "T1059",
+        "T1070",
+        "T1071",
+        "T1105",
+        "T1480",
+        "T1543",
+        "T1564"
+      ],
+      "correct": false
+    },
+    {
+      "index": 15,
+      "predicted": [
+        "T1406",
+        "T1426",
+        "T1624",
+        "T1628",
+        "T1630",
+        "T1633"
+      ],
+      "reference": [
+        "T1406",
+        "T1418",
+        "T1426",
+        "T1437",
+        "T1624",
+        "T1628",
+        "T1633",
+        "T1643",
+        "T1655"
+      ],
+      "correct": false
+    },
+    {
+      "index": 16,
+      "predicted": [
+        "T1409",
+        "T1426",
+        "T1430",
+        "T1582",
+        "T1616",
+        "T1639",
+        "T1660"
+      ],
+      "reference": [
+        "T1426",
+        "T1430",
+        "T1437",
+        "T1636",
+        "T1644"
+      ],
+      "correct": false
+    },
+    {
+      "index": 17,
+      "predicted": [
+        "T1406",
+        "T1471",
+        "T1616",
+        "T1624",
+        "T1655"
+      ],
+      "reference": [
+        "T1406",
+        "T1624",
+        "T1629",
+        "T1655"
+      ],
+      "correct": false
+    },
+    {
+      "index": 18,
+      "predicted": [
+        "T1426",
+        "T1639"
+      ],
+      "reference": [
+        "T1422",
+        "T1426",
+        "T1481"
+      ],
+      "correct": false
+    },
+    {
+      "index": 19,
+      "predicted": [
+        "T1036",
+        "T1055",
+        "T1071",
+        "T1092",
+        "T1547"
+      ],
+      "reference": [
+        "T1036",
+        "T1055",
+        "T1071",
+        "T1091",
+        "T1105",
+        "T1547"
+      ],
+      "correct": false
+    },
+    {
+      "index": 20,
+      "predicted": [
+        "T1409",
+        "T1428",
+        "T1430",
+        "T1512",
+        "T1582",
+        "T1655"
+      ],
+      "reference": [
+        "T1422",
+        "T1429",
+        "T1430",
+        "T1512",
+        "T1582",
+        "T1616",
+        "T1636",
+        "T1655"
+      ],
+      "correct": false
+    },
+    {
+      "index": 21,
+      "predicted": [
+        "T1407",
+        "T1417",
+        "T1429",
+        "T1430",
+        "T1471",
+        "T1575",
+        "T1655"
+      ],
+      "reference": [
+        "T1407",
+        "T1417",
+        "T1429",
+        "T1430",
+        "T1471",
+        "T1532",
+        "T1533",
+        "T1616",
+        "T1629",
+        "T1655"
+      ],
+      "correct": false
+    },
+    {
+      "index": 22,
+      "predicted": [
+        "T1041",
+        "T1543",
+        "T1547",
+        "T1548"
+      ],
+      "reference": [
+        "T1041",
+        "T1059",
+        "T1071",
+        "T1140",
+        "T1543",
+        "T1546",
+        "T1548"
+      ],
+      "correct": false
+    },
+    {
+      "index": 23,
+      "predicted": [
+        "T1020",
+        "T1025",
+        "T1056",
+        "T1059",
+        "T1071",
+        "T1110",
+        "T1111",
+        "T1112",
+        "T1119",
+        "T1123",
+        "T1136",
+        "T1547",
+        "T1560"
+      ],
+      "reference": [
+        "T1005",
+        "T1025",
+        "T1059",
+        "T1071",
+        "T1119",
+        "T1134",
+        "T1547",
+        "T1560"
+      ],
+      "correct": false
+    },
+    {
+      "index": 24,
+      "predicted": [
+        "T1406",
+        "T1426",
+        "T1521",
+        "T1533",
+        "T1575",
+        "T1582",
+        "T1616",
+        "T1626",
+        "T1639",
+        "T1655"
+      ],
+      "reference": [
+        "T1406",
+        "T1422",
+        "T1426",
+        "T1437",
+        "T1532",
+        "T1575",
+        "T1582",
+        "T1626",
+        "T1636",
+        "T1655"
+      ],
+      "correct": false
+    },
+    {
+      "index": 25,
+      "predicted": null,
+      "reference": [
+        "T1505"
+      ],
+      "correct": false
+    },
+    {
+      "index": 26,
+      "predicted": [
+        "T1053"
+      ],
+      "reference": [
+        "T1053"
+      ],
+      "correct": true
+    },
+    {
+      "index": 27,
+      "predicted": [
+        "T1005",
+        "T1041",
+        "T1059",
+        "T1547",
+        "T1592"
+      ],
+      "reference": [
+        "T1005",
+        "T1041",
+        "T1059",
+        "T1071",
+        "T1074",
+        "T1095",
+        "T1518",
+        "T1547"
+      ],
+      "correct": false
+    },
+    {
+      "index": 28,
+      "predicted": [
+        "T1001",
+        "T1059",
+        "T1119",
+        "T1548"
+      ],
+      "reference": [
+        "T1059",
+        "T1083",
+        "T1132",
+        "T1548"
+      ],
+      "correct": false
+    },
+    {
+      "index": 29,
+      "predicted": null,
+      "reference": [
+        "T1005",
+        "T1016",
+        "T1033",
+        "T1095",
+        "T1105",
+        "T1140",
+        "T1560",
+        "T1571",
+        "T1573"
+      ],
+      "correct": false
+    },
+    {
+      "index": 30,
+      "predicted": null,
+      "reference": [
+        "T1059",
+        "T1140",
+        "T1205",
+        "T1559",
+        "T1573"
+      ],
+      "correct": false
+    },
+    {
+      "index": 31,
+      "predicted": [
+        "T1005",
+        "T1136",
+        "T1190",
+        "T1548",
+        "T1572",
+        "T1594"
+      ],
+      "reference": [
+        "T1010",
+        "T1071",
+        "T1098",
+        "T1119",
+        "T1134",
+        "T1548",
+        "T1583"
+      ],
+      "correct": false
+    },
+    {
+      "index": 32,
+      "predicted": null,
+      "reference": [
+        "T1016",
+        "T1033",
+        "T1071",
+        "T1090",
+        "T1573"
+      ],
+      "correct": false
+    },
+    {
+      "index": 33,
+      "predicted": [
+        "T1001",
+        "T1036",
+        "T1041",
+        "T1059",
+        "T1104",
+        "T1189",
+        "T1566"
+      ],
+      "reference": [
+        "T1027",
+        "T1036",
+        "T1048",
+        "T1059",
+        "T1074",
+        "T1105",
+        "T1189",
+        "T1482",
+        "T1566"
+      ],
+      "correct": false
+    },
+    {
+      "index": 34,
+      "predicted": [
+        "T1409",
+        "T1429",
+        "T1430",
+        "T1513",
+        "T1533"
+      ],
+      "reference": [
+        "T1409",
+        "T1429",
+        "T1430",
+        "T1512",
+        "T1636"
+      ],
+      "correct": false
+    },
+    {
+      "index": 35,
+      "predicted": [
+        "T1548",
+        "T1567"
+      ],
+      "reference": [
+        "T1005",
+        "T1083",
+        "T1567",
+        "T1574"
+      ],
+      "correct": false
+    },
+    {
+      "index": 36,
+      "predicted": null,
+      "reference": [
+        "T1005",
+        "T1059",
+        "T1071",
+        "T1074",
+        "T1132",
+        "T1140",
+        "T1573"
+      ],
+      "correct": false
+    },
+    {
+      "index": 37,
+      "predicted": [
+        "T1059",
+        "T1071",
+        "T1132",
+        "T1140",
+        "T1190",
+        "T1202",
+        "T1554"
+      ],
+      "reference": [
+        "T1071",
+        "T1105",
+        "T1132",
+        "T1140",
+        "T1505"
+      ],
+      "correct": false
+    },
+    {
+      "index": 38,
+      "predicted": [
+        "T1059",
+        "T1071",
+        "T1210"
+      ],
+      "reference": [
+        "T1001",
+        "T1059",
+        "T1071",
+        "T1140",
+        "T1505",
+        "T1554"
+      ],
+      "correct": false
+    },
+    {
+      "index": 39,
+      "predicted": [
+        "T1005",
+        "T1014",
+        "T1059",
+        "T1071",
+        "T1190",
+        "T1554",
+        "T1564",
+        "T1572"
+      ],
+      "reference": [
+        "T1059",
+        "T1071",
+        "T1083",
+        "T1140",
+        "T1190",
+        "T1222",
+        "T1543",
+        "T1564",
+        "T1573",
+        "T1574"
+      ],
+      "correct": false
+    },
+    {
+      "index": 40,
+      "predicted": null,
+      "reference": [
+        "T1048",
+        "T1056",
+        "T1059",
+        "T1132",
+        "T1554"
+      ],
+      "correct": false
+    },
+    {
+      "index": 41,
+      "predicted": [
+        "T1529",
+        "T1561"
+      ],
+      "reference": [
+        "T1083",
+        "T1485",
+        "T1529",
+        "T1561"
+      ],
+      "correct": false
+    },
+    {
+      "index": 42,
+      "predicted": [
+        "T1005",
+        "T1036",
+        "T1119",
+        "T1560"
+      ],
+      "reference": [
+        "T1005",
+        "T1074",
+        "T1083",
+        "T1119",
+        "T1560",
+        "T1574"
+      ],
+      "correct": false
+    },
+    {
+      "index": 43,
+      "predicted": [
+        "T1059",
+        "T1071",
+        "T1554",
+        "T1573"
+      ],
+      "reference": [
+        "T1071",
+        "T1140",
+        "T1505",
+        "T1554",
+        "T1573"
+      ],
+      "correct": false
+    },
+    {
+      "index": 44,
+      "predicted": null,
+      "reference": [
+        "T1041",
+        "T1059",
+        "T1115",
+        "T1140",
+        "T1176",
+        "T1217",
+        "T1547",
+        "T1555",
+        "T1573"
+      ],
+      "correct": false
+    },
+    {
+      "index": 45,
+      "predicted": null,
+      "reference": [
+        "T1071",
+        "T1105",
+        "T1132",
+        "T1140",
+        "T1505",
+        "T1554",
+        "T1573"
+      ],
+      "correct": false
+    },
+    {
+      "index": 46,
+      "predicted": [
+        "T1543",
+        "T1547",
+        "T1559",
+        "T1562",
+        "T1573",
+        "T1599"
+      ],
+      "reference": [
+        "T1082",
+        "T1083",
+        "T1090",
+        "T1095",
+        "T1543",
+        "T1554",
+        "T1573"
+      ],
+      "correct": false
+    },
+    {
+      "index": 47,
+      "predicted": [
+        "T1398",
+        "T1409",
+        "T1517",
+        "T1582",
+        "T1630",
+        "T1655"
+      ],
+      "reference": [
+        "T1409",
+        "T1417",
+        "T1517",
+        "T1624",
+        "T1628",
+        "T1643"
+      ],
+      "correct": false
+    },
+    {
+      "index": 48,
+      "predicted": [
+        "T1003",
+        "T1055",
+        "T1056"
+      ],
+      "reference": [
+        "T1003",
+        "T1055",
+        "T1059",
+        "T1074",
+        "T1083",
+        "T1119"
+      ],
+      "correct": false
+    },
+    {
+      "index": 49,
+      "predicted": null,
+      "reference": [
+        "T1057",
+        "T1059",
+        "T1083",
+        "T1090",
+        "T1095",
+        "T1105",
+        "T1205",
+        "T1562",
+        "T1573"
+      ],
+      "correct": false
+    },
+    {
+      "index": 50,
+      "predicted": null,
+      "reference": [
+        "T1001",
+        "T1070",
+        "T1071",
+        "T1083",
+        "T1132",
+        "T1140",
+        "T1480",
+        "T1543",
+        "T1573",
+        "T1574"
+      ],
+      "correct": false
+    },
+    {
+      "index": 51,
+      "predicted": null,
+      "reference": [
+        "T1005",
+        "T1036",
+        "T1059",
+        "T1071",
+        "T1083",
+        "T1105",
+        "T1106",
+        "T1112",
+        "T1132",
+        "T1543",
+        "T1573"
+      ],
+      "correct": false
+    },
+    {
+      "index": 52,
+      "predicted": [
+        "T1059",
+        "T1195"
+      ],
+      "reference": [
+        "T1027",
+        "T1105",
+        "T1140",
+        "T1205",
+        "T1505",
+        "T1554"
+      ],
+      "correct": false
+    },
+    {
+      "index": 53,
+      "predicted": [
+        "T1039",
+        "T1047",
+        "T1082",
+        "T1486",
+        "T1490"
+      ],
+      "reference": [
+        "T1047",
+        "T1057",
+        "T1059",
+        "T1082",
+        "T1083",
+        "T1106",
+        "T1135",
+        "T1486",
+        "T1490"
+      ],
+      "correct": false
+    },
+    {
+      "index": 54,
+      "predicted": [
+        "T1010",
+        "T1016",
+        "T1053",
+        "T1057",
+        "T1059",
+        "T1136",
+        "T1543"
+      ],
+      "reference": [
+        "T1016",
+        "T1053",
+        "T1057",
+        "T1059",
+        "T1082",
+        "T1090",
+        "T1113",
+        "T1498"
+      ],
+      "correct": false
+    },
+    {
+      "index": 55,
+      "predicted": [
+        "T1056",
+        "T1550",
+        "T1556"
+      ],
+      "reference": [
+        "T1027",
+        "T1074",
+        "T1111",
+        "T1554",
+        "T1556"
+      ],
+      "correct": false
+    },
+    {
+      "index": 56,
+      "predicted": null,
+      "reference": [
+        "T1005",
+        "T1027",
+        "T1140",
+        "T1505"
+      ],
+      "correct": false
+    },
+    {
+      "index": 57,
+      "predicted": [
+        "T1055",
+        "T1059",
+        "T1132",
+        "T1190"
+      ],
+      "reference": [
+        "T1059",
+        "T1071",
+        "T1132",
+        "T1505"
+      ],
+      "correct": false
+    },
+    {
+      "index": 58,
+      "predicted": [
+        "T1404",
+        "T1407",
+        "T1417",
+        "T1426",
+        "T1512",
+        "T1513",
+        "T1533",
+        "T1616",
+        "T1655",
+        "T1660"
+      ],
+      "reference": [
+        "T1404",
+        "T1417",
+        "T1426",
+        "T1429",
+        "T1512",
+        "T1533",
+        "T1544",
+        "T1636",
+        "T1655"
+      ],
+      "correct": false
+    },
+    {
+      "index": 59,
+      "predicted": [
+        "T1041",
+        "T1059",
+        "T1071",
+        "T1132",
+        "T1140",
+        "T1572"
+      ],
+      "reference": [
+        "T1059",
+        "T1132",
+        "T1140",
+        "T1505"
+      ],
+      "correct": false
+    }
+  ]
+}

@@ -507,6 +507,36 @@ The analyst checkpoint replaces the GRPO checkpoint as the judged model only if 
 
 If it passes, draw B (seed 2032) is scored once for the released model, the GRPO checkpoint and the analyst checkpoint as the headline, and the weights, data and documents are republished on the participant's word. If it fails, the GRPO checkpoint stays the judged model and this run is a third labelled extension.
 
+### What the analyst run scored
+
+The build wrote 3,319 rows (digest `857ae522…`, in `reports/extensions/analyst_build_report.json`) from 18,050 usable NVD records. Training took 516.7 seconds; the evaluation loss on the triage dev rows was 0.169 after the first epoch and 0.189 after the second. All reports are in `reports/extensions/`.
+
+| Line | Bar | Released | GRPO checkpoint | Analyst run | Holds |
+|---|---|---|---|---|---|
+| Draw A strict, of 483 | at least 352 | 70 | 364 | 380 | yes |
+| Draw A incidents recalled, of 165 | at least 149 | | 151 | 155 | yes |
+| Draw A queued | at most 350 | | 336 | 312 | yes |
+| Draw A benign reviews | at most 44 | | 39 | 17 | yes |
+| Draw A conflict and unresolved dismissed | at most 20 | | 18 | 20 | yes |
+| Incidents dismissed, false dismissals (0.2 and 0) | 0 | | 0 | 0 | yes |
+| GSM8K, of 250 | at least 233 | | | 235, no triage-shaped reply | yes |
+| `cti-rcm` correct, of 1,000 | at least 657 | 627 | 623 | 689 | yes |
+| `cti-vsp` deviation, all rows | at most 2.7449 | 3.6552 | 2.8449 | 1.5514 | yes |
+| `cti-vsp` replies without a vector | at most 125 | 239 | 125 | 4 | yes |
+| CTIBench multiple choice, of 2,500 | at least 1,756 | 1,781 | 1,761 | 1,737 | **no** |
+| CyberSOCEval, of 588 | at least 281 | 281 | 274 | 288 | yes |
+
+The run fails line 5 by 19 questions and holds every other line. Under the rule as written, the GRPO checkpoint stays the judged model unless the participant decides otherwise.
+
+Reported and not gated:
+
+- `cti-vsp` deviation over parsed replies only: 1.6625 released (761 parsed), 1.8227 GRPO (875), 1.5175 analyst (996). Over the 680 rows all three parsed: 1.6759, 1.7847, 1.4684. Exact score matches: 136, 200, 397.
+- `cti-rcm-2021`, of 1,000: 597, 581, 624.
+- `cti-ate` micro F1 over 60 texts: 0.4024, 0.4786, 0.4979.
+- Triage at temperature 0 on draw A, of 161: strict 124 against the GRPO checkpoint's 120; conflict and unresolved dismissed 7 against 7.
+- CTIBench multiple choice by source, released, GRPO, analyst: ATT&CK 1,066, 1,045, 1,047 of 1,578; CWE 393, 396, 373 of 543; CAPEC 180, 182, 177 of 217; other 142, 138, 140 of 162. The loss against the released model is on CWE and ATT&CK catalogue questions.
+- At 2,048 new tokens the released model still ran to the limit on 262 `cti-vsp` replies, and 239 held no vector. Charging those 10.0 is what puts its all-rows figure at 3.6552; its parsed-only figure is the fairer view of what it knows.
+
 ## Checks on the comparison
 
 `analyze_stage_two.py` breaks the saved dev reports down by failure class, risk ordering, note flips and agreement across evaluation seeds.
