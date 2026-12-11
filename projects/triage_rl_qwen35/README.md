@@ -487,7 +487,9 @@ The training prompts are this project's own wording. CTIBench's prompt text is n
 
 ### Measures
 
-CTIBench at revision `9237e163`, scored only: `cti-rcm` (1,000 CVEs, the last CWE id in the reply against the reference), `cti-vsp` (1,000 CVEs, the absolute difference between the CVSS v3.1 score of the reply's vector and of the reference), `cti-rcm-2021` (1,000 older CVEs, reported), and `cti-ate` (60 texts, micro F1, reported only because 60 is too few to gate on). The request is the file's own prompt as the user turn with no system prompt, thinking off, temperature 0, 512 new tokens. The CVSS calculator in `eval_external.py` reproduces NVD's own base score for all 50,803 v3.1 vectors in the 2025 feed.
+CTIBench at revision `9237e163`, scored only: `cti-rcm` (1,000 CVEs, the last CWE id in the reply against the reference), `cti-vsp` (1,000 CVEs, the absolute difference between the CVSS v3.1 score of the reply's vector and of the reference), `cti-rcm-2021` (1,000 older CVEs, reported), and `cti-ate` (60 texts, micro F1, reported only because 60 is too few to gate on). The request is the file's own prompt as the user turn with no system prompt, thinking off, temperature 0, 2,048 new tokens. The CVSS calculator in `eval_external.py` reproduces NVD's own base score for all 50,803 v3.1 vectors in the 2025 feed.
+
+The first baselines were scored with a limit of 512 new tokens, which this section first named. That limit cut the released model's CVSS answer short on all 1,000 rows and its technique answer on 53 of 60, so none of its CVSS replies held a vector. A bar set against that would have been passed by any model that answers briefly. The limit was raised to 2,048 for all four tasks and both baselines were scored again, before the analyst run had any score. The 512-token reports are kept in `reports/extensions/` with `512-tokens` in their names. The rule's lines and margins did not change.
 
 CTIBench's multiple-choice set and CyberSOCEval are scored again. For both this is no longer a first look, and the table will say so. Draw A is used for selection a third time.
 

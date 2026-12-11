@@ -45,7 +45,7 @@ CTI_ANALYST_TASKS = {
     "cti_vsp": "cti-vsp.tsv",
     "cti_ate": "cti-ate.tsv",
 }
-CTI_ANALYST_NEW_TOKENS = 512
+CTI_ANALYST_NEW_TOKENS = 2048
 SYSTEM_PROMPT = (
     "You are a security operations analyst. Read the report, then answer the multiple-choice question about it. "
     "One or more options are correct. Reply with only a JSON object naming every correct option letter, for "
