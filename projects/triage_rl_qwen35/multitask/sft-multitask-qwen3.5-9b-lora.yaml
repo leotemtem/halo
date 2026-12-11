@@ -1,0 +1,45 @@
+# One supervised run from the released model on the multi-task set of build_defense_data.py: the 609 triage
+# investigations of Stage 1b and 1,250 defensive questions generated from MITRE ATT&CK. Experimental: it becomes the
+# judged recipe only under the rule in README.md, "Amendment of 2026-12-11".
+model_name_or_path: Qwen/Qwen3.5-9B
+attn_implementation: flash_attention_2
+chat_template: jinja-templates/qwen3/qwen3.5-native.jinja
+force_chat_template: true
+dataset: data/triage_rl_qwen35/multitask_dataset
+conversation_field: messages
+tools_field: tools
+use_peft: true
+lora_r: 32
+lora_alpha: 64
+lora_target_modules:
+- q_proj
+- k_proj
+- v_proj
+- o_proj
+- gate_proj
+- up_proj
+- down_proj
+per_device_train_batch_size: 2
+per_device_eval_batch_size: 2
+gradient_accumulation_steps: 4
+num_train_epochs: 3.0
+gradient_checkpointing_kwargs:
+  use_reentrant: false
+learning_rate: 1.0e-04
+weight_decay: 0.01
+lr_scheduler_type: cosine
+warmup_steps: 7
+max_length: 4096
+packing: true
+assistant_message_template: "<|im_start|>assistant\n"
+output_dir: checkpoints/sft-multitask-qwen3.5-9b-lora
+save_strategy: epoch
+eval_strategy: epoch
+save_total_limit: 2
+save_only_model: true
+logging_steps: 1
+logging_first_step: true
+report_to: none
+remove_unused_columns: false
+dataloader_num_workers: 2
+seed: 42

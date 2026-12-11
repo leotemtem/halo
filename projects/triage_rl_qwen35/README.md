@@ -358,6 +358,41 @@ Full evidence, no tools, 474 rollouts: the released model passes 299 strictly, S
 
 General check: the released model solves 232 of 250 GSM8K problems, Stage 1b 235 and the candidate 237, with 10, 3 and 3 replies cut at the token limit. None of the 12 plain-chat replies of any of the three is shaped like a triage disposition.
 
+## Amendment of 2026-12-11 on decision mode and one multi-task run
+
+Written on 2026-12-11, after the final split was scored and before the run below was trained or any score of it existed. The participant asked for two things: a faster way to run the model, and a model that is useful for defence beyond sign-in alerts, to replace the submitted checkpoint if it earns that. Everything here is in new files (`decide_triage.py`, `eval_external.py`, `build_defense_data.py`, `launch_modal_decision.py`, `multitask/`); no frozen file changes, and the final split is not scored again by anything designed after it was seen.
+
+Decision mode. `decide_triage.py` runs the same weights without free text: each turn the decoder may only continue a lookup of a source not yet read, or a disposition, a risk score and evidence ids drawn from the records retrieved. The harness does more for the model here than the generative path does, and the comparison is between two harnesses on the same weights: it fills tool arguments, refuses a repeated lookup, cannot cite a record that was not retrieved and writes the rationale sentence itself. On dev, 97 cases, the submitted checkpoint, one B200, one process:
+
+| Path | Strict passes of 97 | Recall at the budget | Alerts a second | Seconds an alert, one at a time, p50 |
+|---|---|---|---|---|
+| Generative, temperature 0 | 85 | 96.97% | 1.139 at batch 16 | 7.11 over 12 alerts |
+| Decision, batched | 86 | 96.97% | 1.305 at batch 16 | 3.19 over 12 alerts |
+| Decision, prompt cached | 85 | 93.94% | 0.525, one at a time | 1.85 over 97 alerts (p95 2.43) |
+
+The batched path gives the same disposition and the same lookups as the generative path on 97 of 97 cases and never needed a forced token. It cites 286 of the 580 records it retrieved, 272 of them in a deciding set. The cached path reuses the 1,480 prompt tokens every alert shares and reads a token only where the legal replies differ: 45 forward passes and 2,339 tokens an alert. It sends one incident to review that the other paths escalate, and its first-choice distribution differs from an uncached forward by up to 0.3125 in log-probability over the top 16 tokens, so it is reported as a latency trade and not as equivalent.
+
+The multi-task run. One run, `multitask/sft-multitask-qwen3.5-9b-lora.yaml` at training seed 42: LoRA SFT from `Qwen/Qwen3.5-9B` itself, three epochs over 1,859 rows. 609 are the triage investigations Stage 1b trained on. 1,250 are multiple-choice questions `build_defense_data.py` generates from MITRE ATT&CK Enterprise (commit `a8db2f52`): a technique's tactics, its mitigations, the telemetry its detection analytics read, the techniques a mitigation addresses and the technique an analytic targets. Every answer follows from ATT&CK's own relationships and no model wrote a row. Techniques are split by parent technique, 15% held out, and 525 held-out questions are kept for scoring. ExCyTIn-Bench was considered for training and left out: its answers cannot be derived from the question text without its log database, and its train and test questions cover the same eight incidents.
+
+What is scored, once each, after the run, on the generative protocol of this page, for the released model, the submitted checkpoint and the new one:
+
+| Evaluation | Trained on? | Settings |
+|---|---|---|
+| Fresh triage draw A, `build_triage_data.py --fresh-eval-seed 2031` | No. New cases from the final split's mechanisms | Main protocol, evaluation seeds 42, 43, 44; and temperature 0 at seed 42 |
+| CyberSOCEval, threat intelligence reasoning, 588 questions | No. Evaluation only, at pinned revisions; no item is trained on or republished | `eval_external.py`, temperature 0, exact answer set |
+| ATT&CK held-out questions, 525 | Same generator, held-out techniques | As above |
+| General check | No | `eval_general.py` |
+
+The new checkpoint replaces the submitted one as the judged model only if every line holds:
+
+1. Triage on draw A against the submitted checkpoint: at most 2 fewer incident rollouts recalled at the budget, at most 12 fewer strict passes, no incident dismissed and no incident reply the grader counts as a false dismissal at either temperature, at most 2 more conflict or unresolved rollouts dismissed, and at most 3 points more analyst workload before the cut.
+2. CyberSOCEval threat intelligence reasoning: at least 3.0 points of accuracy above the better of the released model and the submitted checkpoint. This is the one external measure nothing here trained on, so the claim of broader capability rests on it.
+3. General check: at most 4 fewer GSM8K problems solved than the better of the two.
+4. The training command runs from a clean start to a merged checkpoint, and its time is measured.
+5. All of it is done by 2026-12-12 20:00 UTC.
+
+If every line holds, the manifest's headline for the new checkpoint is measured on a second draw, B, `--fresh-eval-seed 2032`, scored once for the released model and the new checkpoint; draw A chose the checkpoint and cannot also be its headline. The final-split table above stays as the result of the 60-step GRPO checkpoint, and the title no longer names GRPO as the method of the judged model. If any line fails, the submitted checkpoint stays the judged model and the run is reported with all its numbers as an extension. No second run is tried.
+
 ## Checks on the comparison
 
 `analyze_stage_two.py` breaks the saved dev reports down by failure class, risk ordering, note flips and agreement across evaluation seeds.

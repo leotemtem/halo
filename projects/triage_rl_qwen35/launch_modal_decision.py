@@ -9,6 +9,7 @@ from __future__ import annotations
 import json
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 import modal
@@ -21,7 +22,9 @@ from launch_modal import (  # noqa: E402
     CHAT_TEMPLATE,
     EVAL_BATCH_SIZE,
     GPU_TYPE,
+    _merge_adapter,
     _prep_and_build_private_data,
+    _saved_adapter_dir,
     app,
     code_image,
     volume,
@@ -107,3 +110,53 @@ def external(
     volume.commit()
     report = json.loads(Path(out_path).read_text(encoding="utf-8"))
     return {k: v for k, v in report.items() if k != "per_item"}
+
+
+@app.function(
+    image=code_image,
+    gpu=GPU_TYPE,
+    volumes={"/mnt/halo": volume},
+    secrets=[modal.Secret.from_name("huggingface-secret")],
+    timeout=4 * 3600,
+)
+def train_multitask(seed: int = 42, tag: str = "multitask-s42") -> dict:
+    """The one multi-task run: builds both data sets, trains from the released model, merges and times each part."""
+    started = time.monotonic()
+    _prep_and_build_private_data()
+    data_dir = "/mnt/halo/data/triage_rl_qwen35"
+    subprocess.run(
+        [
+            "python3",
+            "projects/triage_rl_qwen35/build_defense_data.py",
+            f"--triage-dir={data_dir}",
+            f"--out-dir={data_dir}",
+        ],
+        cwd="/workspace",
+        check=True,
+    )
+    built = time.monotonic()
+    adapter_out = f"/mnt/halo/checkpoints/{tag}-lora"
+    merged_out = f"/mnt/halo/checkpoints/{tag}-merged"
+    subprocess.run(
+        [
+            "python3",
+            "scripts/training/sft.py",
+            "projects/triage_rl_qwen35/multitask/sft-multitask-qwen3.5-9b-lora.yaml",
+            f"--output_dir={adapter_out}",
+            f"--seed={seed}",
+            "--report_to=none",
+        ],
+        cwd="/workspace",
+        check=True,
+    )
+    trained = time.monotonic()
+    _merge_adapter(_saved_adapter_dir(adapter_out), merged_out)
+    volume.commit()
+    build_report = json.loads(Path(data_dir, "defense_build_report.json").read_text(encoding="utf-8"))
+    return {
+        "merged_dir": merged_out,
+        "data_seconds": round(built - started, 1),
+        "train_seconds": round(trained - built, 1),
+        "merge_seconds": round(time.monotonic() - trained, 1),
+        "data": build_report,
+    }
