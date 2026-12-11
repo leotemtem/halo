@@ -1,0 +1,35 @@
+{
+  "sigma_commit": "97a340da810a1dc0a0f937caf462c912a9923528",
+  "splunk_commit": "7c6daddb03713973fcccb614d50c1715a9fef363",
+  "d3fend_version": "1.6.0",
+  "d3fend_sha256": "e1546d432c6aa64d45b62dd9e9484b0774ae84de7ff3605ff9dd4e20278957bf",
+  "triage_rows": 323,
+  "triage_copies": 3,
+  "triage_rows_digest": "1c3a2cb377b9aa26e3f5f95a1751b5a7f67048f0c27995ee18b14e2ad5d1f899",
+  "detection_train_rows": {
+    "event_rule": 300,
+    "event_technique": 200,
+    "sigma_technique": 250,
+    "splunk_technique": 250,
+    "d3fend_technique": 120
+  },
+  "detection_rows_available": {
+    "event_rule": 404,
+    "event_technique": 383,
+    "sigma_technique": 2151,
+    "splunk_technique": 1886,
+    "d3fend_technique": 192
+  },
+  "detection_holdout_rows": {
+    "event_rule": 69,
+    "event_technique": 64,
+    "sigma_technique": 374,
+    "splunk_technique": 327,
+    "d3fend_technique": 37
+  },
+  "sigma_rows_credited": 750,
+  "multitask2_train_rows": 2089,
+  "multitask2_train_digest": "bad9c8ae8cc101c8ab0facae62abfa9f0433b86cfc8451c66d7a010c7f318739",
+  "detection_holdout_digest": "3233e17de83e9454d96336e78a19240312189a2bba16fa4cb0befc2560adec84",
+  "multitask2_dataset": true
+}

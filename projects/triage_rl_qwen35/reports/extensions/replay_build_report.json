@@ -1,0 +1,29 @@
+{
+  "model": "/mnt/halo/checkpoints/env-grpo-s42-stage2-60-merged",
+  "cases": 451,
+  "rows_kept": 323,
+  "kept_by_variant_and_expected": {
+    "benign/dismiss": [
+      118,
+      160
+    ],
+    "conflict/request_analyst_review": [
+      40,
+      62
+    ],
+    "incident/escalate": [
+      120,
+      169
+    ],
+    "unresolved/request_analyst_review": [
+      45,
+      60
+    ]
+  },
+  "decoding": {
+    "temperature": 0.0,
+    "max_new_tokens": 1536,
+    "max_turns": 5
+  },
+  "replay_train_digest": "1c3a2cb377b9aa26e3f5f95a1751b5a7f67048f0c27995ee18b14e2ad5d1f899"
+}

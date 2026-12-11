@@ -1,0 +1,3752 @@
+{
+ "detect-event_rule-00fc230681": {
+  "id": "cc9cbe82-7bc0-4ef5-bc23-bbfb83947be7",
+  "title": "File Decoded From Base64/Hex Via Certutil.EXE",
+  "author": "Florian Roth (Nextron Systems), Jonhnathan Ribeiro, oscd.community"
+ },
+ "detect-event_rule-0136a0e328": {
+  "id": "502b42de-4306-40b4-9596-6f590c81f073",
+  "title": "Local Accounts Discovery",
+  "author": "Timur Zinniatullin, Daniil Yugoslavskiy, oscd.community"
+ },
+ "detect-event_rule-036468a44b": {
+  "id": "e54279c7-4910-4e2c-902c-c56a25b549f6",
+  "title": "Windows AppX Deployment Full Trust Package Installation",
+  "author": "Michael Haag, Swachchhanda Shrawan Poudel (Nextron Systems)"
+ },
+ "detect-event_rule-037adf81b7": {
+  "id": "0f0450f3-8b47-441e-a31b-15a91dc243e2",
+  "title": "Potential DLL File Download Via PowerShell Invoke-WebRequest",
+  "author": "Florian Roth (Nextron Systems), Hieu Tran"
+ },
+ "detect-event_rule-04b901148c": {
+  "id": "277a4393-446c-449a-b0ed-7fdc7795244c",
+  "title": "Renamed FTP.EXE Execution",
+  "author": "Victor Sergeev, oscd.community"
+ },
+ "detect-event_rule-0622d62f7b": {
+  "id": "5cdb711b-5740-4fb2-ba88-f7945027afac",
+  "title": "Rundll32 UNC Path Execution",
+  "author": "Nasreddine Bencherchali (Nextron Systems)"
+ },
+ "detect-event_rule-0a3c74760d": {
+  "id": "df6ecb8b-7822-4f4b-b412-08f524b4576c",
+  "title": "Creation Of Non-Existent System DLL",
+  "author": "Nasreddine Bencherchali (Nextron Systems), fornotes"
+ },
+ "detect-event_rule-0e3fee1898": {
+  "id": "d3bf399f-b0cf-4250-8bb4-dfc192ab81dc",
+  "title": "Ie4uinit Lolbin Use From Invalid Path",
+  "author": "frack113"
+ },
+ "detect-event_rule-0f376076b8": {
+  "id": "79df3f68-dccb-48e9-9171-b75cbc37c51d",
+  "title": "Potential Lateral Movement via Windows Remote Shell",
+  "author": "Liran Ravich"
+ },
+ "detect-event_rule-13297df3b4": {
+  "id": "d95de845-b83c-4a9a-8a6a-4fc802ebf6c0",
+  "title": "Suspicious Group And Account Reconnaissance Activity Using Net.EXE",
+  "author": "Florian Roth (Nextron Systems), omkar72, @svch0st, Nasreddine Bencherchali (Nextron Systems)"
+ },
+ "detect-event_rule-13a8a23151": {
+  "id": "96c982fe-3d08-4df4-bed2-eb14e02f21c8",
+  "title": "Get-ADUser Enumeration Using UserAccountControl Flags",
+  "author": "frack113"
+ },
+ "detect-event_rule-147bbe3e11": {
+  "id": "a07f0359-4c90-4dc4-a681-8ffea40b4f47",
+  "title": "Service Binary in Suspicious Folder",
+  "author": "Florian Roth (Nextron Systems), frack113"
+ },
+ "detect-event_rule-1496b6b32b": {
+  "id": "40b19fa6-d835-400c-b301-41f3a2baacaf",
+  "title": "VolumeShadowCopy Symlink Creation Via Mklink",
+  "author": "Teymur Kheirkhabarov, oscd.community"
+ },
+ "detect-event_rule-14cf463524": {
+  "id": "1af57a4b-460a-4738-9034-db68b880c665",
+  "title": "PowerShell SAM Copy",
+  "author": "Florian Roth (Nextron Systems)"
+ },
+ "detect-event_rule-1635eebbdb": {
+  "id": "add64136-62e5-48ea-807e-88638d02df1e",
+  "title": "Fsutil Suspicious Invocation",
+  "author": "Ecco, E.M. Anhaus, oscd.community"
+ },
+ "detect-event_rule-16d8f4157b": {
+  "id": "846c7a87-8e14-4569-9d49-ecfd4276a01c",
+  "title": "DSInternals Suspicious PowerShell Cmdlets - ScriptBlock",
+  "author": "Nasreddine Bencherchali (Nextron Systems)"
+ },
+ "detect-event_rule-174afdbd40": {
+  "id": "a642964e-bead-4bed-8910-1bb4d63e3b4d",
+  "title": "HackTool - Mimikatz Execution",
+  "author": "Teymur Kheirkhabarov, oscd.community, David ANDRE (additional keywords), Tim Shelton"
+ },
+ "detect-event_rule-18a5d80953": {
+  "id": "adf876b3-f1f8-4aa9-a4e4-a64106feec06",
+  "title": "Testing Usage of Uncommonly Used Port",
+  "author": "frack113"
+ },
+ "detect-event_rule-18f480481e": {
+  "id": "acf2807c-805b-4042-aab9-f86b6ba9cb2b",
+  "title": "Dynamic .NET Compilation Via Csc.EXE - Hunting",
+  "author": "Nasreddine Bencherchali (Nextron Systems)"
+ },
+ "detect-event_rule-18f986664b": {
+  "id": "f3a98ce4-6164-4dd4-867c-4d83de7eca51",
+  "title": "Powershell Token Obfuscation - Powershell",
+  "author": "frack113"
+ },
+ "detect-event_rule-1a7e960ec0": {
+  "id": "639c9081-f482-47d3-a0bd-ddee3d4ecd76",
+  "title": "All Backups Deleted Via Wbadmin.EXE",
+  "author": "frack113, Nasreddine Bencherchali (Nextron Systems)"
+ },
+ "detect-event_rule-1a9832f324": {
+  "id": "14c71865-6cd3-44ae-adaa-1db923fae5f2",
+  "title": "Tamper Windows Defender - ScriptBlockLogging",
+  "author": "frack113, elhoim, Tim Shelton (fps, alias support), Swachchhanda Shrawan Poudel, Nasreddine Bencherchali (Nextron Systems)"
+ },
+ "detect-event_rule-1ae0aaab10": {
+  "id": "baef1ec6-2ca9-47a3-97cc-4cf2bda10b77",
+  "title": "Potential Credential Dumping Attempt Using New NetworkProvider - CLI",
+  "author": "Nasreddine Bencherchali (Nextron Systems)"
+ },
+ "detect-event_rule-1b1e19ffb0": {
+  "id": "98c5aeef-32d5-492f-b174-64a691896d25",
+  "title": "Service Security Descriptor Tampering Via Sc.EXE",
+  "author": "Nasreddine Bencherchali (Nextron Systems)"
+ },
+ "detect-event_rule-1bfe5ff75c": {
+  "id": "d2b7a134-9c3e-4f8a-b56d-e0c1f8a29b47",
+  "title": "Suspicious Cross-User Process Spawn",
+  "author": "Swachchhanda Shrawan Poudel (Nextron Systems)"
+ },
+ "detect-event_rule-1c1f6e8e7f": {
+  "id": "0eb46774-f1ab-4a74-8238-1155855f2263",
+  "title": "Disable Windows Defender Functionalities Via Registry Keys",
+  "author": "AlertIQ, J\u00e1n Tren\u010dansk\u00fd, frack113, Nasreddine Bencherchali, Swachchhanda Shrawan Poudel"
+ },
+ "detect-event_rule-1c38a46010": {
+  "id": "a699b30e-d010-46c8-bbd1-ee2e26765fe9",
+  "title": "Powershell Store File In Alternate Data Stream",
+  "author": "frack113"
+ },
+ "detect-event_rule-1d9191f242": {
+  "id": "1cdd9a09-06c9-4769-99ff-626e2b3991b8",
+  "title": "Suspicious Double Extension File Execution",
+  "author": "Florian Roth (Nextron Systems), @blu3_team (idea), Nasreddine Bencherchali (Nextron Systems)"
+ },
+ "detect-event_rule-208597bc96": {
+  "id": "61d0475c-173f-4844-86f7-f3eebae1c66b",
+  "title": "Change PowerShell Policies to an Insecure Level - PowerShell",
+  "author": "frack113"
+ },
+ "detect-event_rule-20f9c7a2a5": {
+  "id": "7d604714-e071-49ff-8726-edeb95a70679",
+  "title": "Legitimate Application Dropped Script",
+  "author": "frack113, Florian Roth (Nextron Systems)"
+ },
+ "detect-event_rule-213fe72118": {
+  "id": "9a132afa-654e-11eb-ae93-0242ac130002",
+  "title": "PUA - AdFind Suspicious Execution",
+  "author": "Janantha Marasinghe (https://github.com/blueteam0ps), FPT.EagleEye Team, omkar72, oscd.community"
+ },
+ "detect-event_rule-218c7a263d": {
+  "id": "9cd55b6c-430a-4fa9-96f4-7cadf5229e9f",
+  "title": "EventLog Query Requests By Builtin Utilities",
+  "author": "Ali Alwashali, Nasreddine Bencherchali (Nextron Systems)"
+ },
+ "detect-event_rule-219d3aea97": {
+  "id": "7c0dcd3d-acf8-4f71-9570-f448b0034f94",
+  "title": "PsExec Service Child Process Execution as LOCAL SYSTEM",
+  "author": "Florian Roth (Nextron Systems)"
+ },
+ "detect-event_rule-21e85620c2": {
+  "id": "da92713f-ca2d-4fab-8320-098013d3f43a",
+  "title": "Windows Defender Disabled Via SystemSettingsAdminFlows.EXE",
+  "author": "Chirag Damani (KPMG India), Swachchhanda Shrawan Poudel (Nextron Systems)"
+ },
+ "detect-event_rule-22258fe339": {
+  "id": "0022869c-49f7-4ff2-ba03-85ac42ddac58",
+  "title": "System Information Discovery via Registry Queries",
+  "author": "lazarg"
+ },
+ "detect-event_rule-229d72a921": {
+  "id": "ce7cf472-6fcc-490a-9481-3786840b5d9b",
+  "title": "InfDefaultInstall.exe .inf Execution",
+  "author": "frack113"
+ },
+ "detect-event_rule-233056a68b": {
+  "id": "fed85bf9-e075-4280-9159-fbe8a023d6fa",
+  "title": "Advanced IP Scanner - File Event",
+  "author": "@ROxPinTeddy"
+ },
+ "detect-event_rule-24286df8fe": {
+  "id": "530576ee-3b62-4bce-9a03-9aac6c61788a",
+  "title": "Suspicious WSL Binary Masquerading",
+  "author": "Swachchhanda Shrawan Poudel (Nextron Systems)"
+ },
+ "detect-event_rule-258eb501da": {
+  "id": "88d306e9-8e2d-4025-9768-28757d2732db",
+  "title": "Suspicious WSL Binary Hijack via Proxy Execution",
+  "author": "Swachchhanda Shrawan Poudel (Nextron Systems)"
+ },
+ "detect-event_rule-258eec18e0": {
+  "id": "63bf8794-9917-45bc-88dd-e1b5abc0ecfd",
+  "title": "Powershell Install a DLL in System Directory",
+  "author": "frack113, Nasreddine Bencherchali (Nextron Systems)"
+ },
+ "detect-event_rule-2599630334": {
+  "id": "dcaa3f04-70c3-427a-80b4-b870d73c94c4",
+  "title": "Dynamic .NET Compilation Via Csc.EXE",
+  "author": "Florian Roth (Nextron Systems), X__Junior (Nextron Systems)"
+ },
+ "detect-event_rule-26177b4935": {
+  "id": "1a5fefe6-734f-452e-a07d-fc1c35bce4b2",
+  "title": "Firewall Rule Deleted Via Netsh.EXE",
+  "author": "frack113"
+ },
+ "detect-event_rule-2634810c8d": {
+  "id": "44030449-b0df-4c94-aae1-502359ab28ee",
+  "title": "PUA - TruffleHog Execution",
+  "author": "Swachchhanda Shrawan Poudel (Nextron Systems)"
+ },
+ "detect-event_rule-2760cd92e9": {
+  "id": "bae7c70b-8569-44e9-accf-b30073da8a5d",
+  "title": "Shai-Hulud 2.0 Malicious NPM Package Installation",
+  "author": "Swachchhanda Shrawan Poudel (Nextron Systems)"
+ },
+ "detect-event_rule-286d66bf24": {
+  "id": "45a594aa-1fbd-4972-a809-ff5a99dd81b8",
+  "title": "Run PowerShell Script from ADS",
+  "author": "Sergey Soldatov, Kaspersky Lab, oscd.community"
+ },
+ "detect-event_rule-2ae2698bbc": {
+  "id": "724ea201-6514-4f38-9739-e5973c34f49a",
+  "title": "Bypass UAC Using SilentCleanup Task",
+  "author": "frack113, Nextron Systems"
+ },
+ "detect-event_rule-2b7ee5b2a2": {
+  "id": "213d6a77-3d55-4ce8-ba74-fcfef741974e",
+  "title": "Private Keys Reconnaissance Via CommandLine Tools",
+  "author": "frack113, Nasreddine Bencherchali (Nextron Systems)"
+ },
+ "detect-event_rule-2d4fb3838c": {
+  "id": "02030f2f-6199-49ec-b258-ea71b07e03dc",
+  "title": "Malicious PowerShell Commandlets - ProcessCreation",
+  "author": "Nasreddine Bencherchali (Nextron Systems)"
+ },
+ "detect-event_rule-2d9d275d2c": {
+  "id": "e312efd0-35a1-407f-8439-b8d434b438a6",
+  "title": "Potential PowerShell Obfuscation Via WCHAR/CHAR",
+  "author": "Florian Roth (Nextron Systems)"
+ },
+ "detect-event_rule-2ea8e27e32": {
+  "id": "7c9340a9-e2ee-4e43-94c5-c54ebbea1006",
+  "title": "File And SubFolder Enumeration Via Dir Command",
+  "author": "frack113"
+ },
+ "detect-event_rule-2ed7a939e9": {
+  "id": "91a2c315-9ee6-4052-a853-6f6a8238f90d",
+  "title": "Findstr GPP Passwords",
+  "author": "frack113"
+ },
+ "detect-event_rule-2ed8673e99": {
+  "id": "87e3c4e8-a6a8-4ad9-bb4f-46e7ff99a180",
+  "title": "Change PowerShell Policies to an Insecure Level",
+  "author": "frack113"
+ },
+ "detect-event_rule-2fa049ea46": {
+  "id": "7124aebe-4cd7-4ccb-8df0-6d6b93c96795",
+  "title": "Suspicious Kernel Dump Using Dtrace",
+  "author": "Florian Roth (Nextron Systems)"
+ },
+ "detect-event_rule-30186479b1": {
+  "id": "4782eb5a-a513-4523-a0ac-f3082b26ac5c",
+  "title": "Mshtml.DLL RunHTMLApplication Suspicious Usage",
+  "author": "Nasreddine Bencherchali (Nextron Systems),  Florian Roth (Nextron Systems), Josh Nickels, frack113, Zaw Min Htun (ZETA)"
+ },
+ "detect-event_rule-31c8714d2f": {
+  "id": "9b0f8a61-91b2-464f-aceb-0527e0a45020",
+  "title": "Potential COM Object Hijacking Via TreatAs Subkey - Registry",
+  "author": "Kutepov Anton, oscd.community"
+ },
+ "detect-event_rule-31d9955ee3": {
+  "id": "6385697e-9f1b-40bd-8817-f4a91f40508e",
+  "title": "PowerShell Base64 Encoded Invoke Keyword",
+  "author": "pH-T (Nextron Systems), Harjot Singh, @cyb3rjy0t"
+ },
+ "detect-event_rule-32adde618e": {
+  "id": "d7b81144-b866-48a4-9bcc-275dc69d870e",
+  "title": "Windows EventLog Autologger Session Registry Modification Via CommandLine",
+  "author": "Swachchhanda Shrawan Poudel (Nextron Systems)"
+ },
+ "detect-event_rule-33a489de82": {
+  "id": "3ae1a046-f7db-439d-b7ce-b8b366b81fa6",
+  "title": "Disable Windows Security Center Notifications",
+  "author": "frack113"
+ },
+ "detect-event_rule-34379fc748": {
+  "id": "bd1c6866-65fc-44b2-be51-5588fcff82b9",
+  "title": "Renamed Msdt.EXE Execution",
+  "author": "pH-T (Nextron Systems)"
+ },
+ "detect-event_rule-3532c0d6bb": {
+  "id": "991a9744-f2f0-44f2-bd33-9092eba17dc3",
+  "title": "Enable Windows Remote Management",
+  "author": "frack113"
+ },
+ "detect-event_rule-35eab439ed": {
+  "id": "589ac73f-8e12-409c-964e-31a2f5775ae2",
+  "title": "HackTool - WSASS Execution",
+  "author": "Swachchhanda Shrawan Poudel (Nextron Systems)"
+ },
+ "detect-event_rule-3606719ae7": {
+  "id": "d522eca2-2973-4391-a3e0-ef0374321dae",
+  "title": "Abused Debug Privilege by Arbitrary Parent Processes",
+  "author": "Semanur Guneysu @semanurtg, oscd.community"
+ },
+ "detect-event_rule-372623a2ec": {
+  "id": "ed74fe75-7594-4b4b-ae38-e38e3fd2eb23",
+  "title": "Outbound RDP Connections Over Non-Standard Tools",
+  "author": "Markus Neis"
+ },
+ "detect-event_rule-37c1de925b": {
+  "id": "8d1e674c-5c03-4be1-949c-4b85a472dc16",
+  "title": "Microsoft Office Application Loading Task Scheduler DLL",
+  "author": "Saksham Bhattarai, Swachchhanda Shrawan Poudel (Nextron Systems)"
+ },
+ "detect-event_rule-38a5216ab2": {
+  "id": "34f90d3c-c297-49e9-b26d-911b05a4866c",
+  "title": "Powershell Keylogging",
+  "author": "frack113"
+ },
+ "detect-event_rule-3a1d4654dc": {
+  "id": "e593cf51-88db-4ee1-b920-37e89012a3c9",
+  "title": "Potentially Suspicious Rundll32 Activity",
+  "author": "juju4, Jonhnathan Ribeiro, oscd.community, Nasreddine Bencherchali (Nextron Systems)"
+ },
+ "detect-event_rule-3a45ee3f67": {
+  "id": "a6a39bdb-935c-4f0a-ab77-35f4bbf44d33",
+  "title": "Potentially Suspicious Powershell Script Execution From Temp Folder",
+  "author": "Florian Roth (Nextron Systems), Max Altgelt (Nextron Systems), Tim Shelton"
+ },
+ "detect-event_rule-3abbf8b127": {
+  "id": "b52e84a3-029e-4529-b09b-71d19dd27e94",
+  "title": "Remote Access Tool - AnyDesk Execution",
+  "author": "frack113"
+ },
+ "detect-event_rule-3b3c1f443e": {
+  "id": "d4a11f63-2390-411c-9adf-d791fd152830",
+  "title": "Windows Screen Capture with CopyFromScreen",
+  "author": "frack113"
+ },
+ "detect-event_rule-3bbfee40b9": {
+  "id": "97a80ec7-0e2f-4d05-9ef4-65760e634f6b",
+  "title": "Security Privileges Enumeration Via Whoami.EXE",
+  "author": "Florian Roth (Nextron Systems)"
+ },
+ "detect-event_rule-3eff065536": {
+  "id": "2b140a5c-dc02-4bb8-b6b1-8bdb45714cde",
+  "title": "System Control Panel Item Loaded From Uncommon Location",
+  "author": "Anish Bogati"
+ },
+ "detect-event_rule-409e6dbdea": {
+  "id": "189e3b02-82b2-4b90-9662-411eb64486d4",
+  "title": "Potential Invoke-Mimikatz PowerShell Script",
+  "author": "Tim Rauch, Elastic (idea)"
+ },
+ "detect-event_rule-410a2c4095": {
+  "id": "7c3a5b1d-9e2f-4a8c-b5d7-1e0f3c6a9b2d",
+  "title": "Potential CVE-2026-33829 Exploitation - Windows Snipping Tool Remote File Path URI",
+  "author": "Samir Bousseaden, Swachchhanda Shrawan Poudel (Nextron Systems)"
+ },
+ "detect-event_rule-41549565ef": {
+  "id": "78aa1347-1517-4454-9982-b338d6df8343",
+  "title": "Powershell MsXml COM Object",
+  "author": "frack113, MatilJ"
+ },
+ "detect-event_rule-41cba05fc5": {
+  "id": "df69cb1d-b891-4cd9-90c7-d617d90100ce",
+  "title": "Suspicious FromBase64String Usage On Gzip Archive - Ps Script",
+  "author": "frack113"
+ },
+ "detect-event_rule-42e97259d5": {
+  "id": "7dbbcac2-57a0-45ac-b306-ff30a8bd2981",
+  "title": "Windows AMSI Related Registry Tampering Via CommandLine",
+  "author": "Swachchhanda Shrawan Poudel (Nextron Systems)"
+ },
+ "detect-event_rule-43315e9526": {
+  "id": "9fc3072c-dc8f-4bf7-b231-18950000fadd",
+  "title": "Potential Recon Activity Using DriverQuery.EXE",
+  "author": "Nasreddine Bencherchali (Nextron Systems)"
+ },
+ "detect-event_rule-43668355bc": {
+  "id": "387df17d-3b04-448f-8669-9e7fd5e5fd8c",
+  "title": "Suspicious Process Access of MsMpEng by WerFaultSecure - EDR-Freeze",
+  "author": "Swachchhanda Shrawan Poudel (Nextron Systems)"
+ },
+ "detect-event_rule-44a6f36e42": {
+  "id": "74a12f18-505c-4114-8d0b-8448dd5485c6",
+  "title": "PUA - Nimgrab Execution",
+  "author": "frack113"
+ },
+ "detect-event_rule-44f07fe2fc": {
+  "id": "ea0cdc3e-2239-4f26-a947-4e8f8224e464",
+  "title": "Suspicious File Encoded To Base64 Via Certutil.EXE",
+  "author": "Nasreddine Bencherchali (Nextron Systems)"
+ },
+ "detect-event_rule-456ee7870b": {
+  "id": "42a5f1e7-9603-4f6d-97ae-3f37d130d794",
+  "title": "Suspicious File Downloaded From File-Sharing Website Via Certutil.EXE",
+  "author": "Nasreddine Bencherchali (Nextron Systems)"
+ },
+ "detect-event_rule-45de2b4ce3": {
+  "id": "8c521530-5169-495d-a199-0a3a881ad24e",
+  "title": "NTFS Alternate Data Stream",
+  "author": "Sami Ruohonen"
+ },
+ "detect-event_rule-479f7dfbee": {
+  "id": "515c8be5-e5df-4c5e-8f6d-a4a2f05e4b48",
+  "title": "CreateDump Process Dump",
+  "author": "Florian Roth (Nextron Systems), Nasreddine Bencherchali (Nextron Systems)"
+ },
+ "detect-event_rule-494cf3c211": {
+  "id": "7c06ab9b-b1d2-4ba9-b06e-09491ded20d9",
+  "title": "System Restore Registry Modification via CommandLine",
+  "author": "Swachchhanda Shrawan Poudel (Nextron Systems)"
+ },
+ "detect-event_rule-4a2c69f8ef": {
+  "id": "f57f8d16-1f39-4dcb-a604-6c73d9b54b3d",
+  "title": "Sensitive File Access Via Volume Shadow Copy Backup",
+  "author": "Max Altgelt (Nextron Systems), Tobias Michalski (Nextron Systems)"
+ },
+ "detect-event_rule-4ad585e0cc": {
+  "id": "85de1f22-d189-44e4-8239-dc276b45379b",
+  "title": "Curl Web Request With Potential Custom User-Agent",
+  "author": "Nasreddine Bencherchali (Nextron Systems)"
+ },
+ "detect-event_rule-4c30443a7a": {
+  "id": "9ec9fb1b-e059-4489-9642-f270c207923d",
+  "title": "Hiding User Account Via SpecialAccounts Registry Key - CommandLine",
+  "author": "@Kostastsale, TheDFIRReport"
+ },
+ "detect-event_rule-4c93326b68": {
+  "id": "b28e58e4-2a72-4fae-bdee-0fbe904db642",
+  "title": "Windows Defender Real-time Protection Disabled",
+  "author": "J\u00e1n Tren\u010dansk\u00fd, frack113"
+ },
+ "detect-event_rule-4d085902ed": {
+  "id": "979baf41-ca44-4540-9d0c-4fcef3b5a3a4",
+  "title": "Potential File Extension Spoofing Using Right-to-Left Override",
+  "author": "Jonathan Peters (Nextron Systems), Florian Roth (Nextron Systems), Swachchhanda Shrawan Poudel (Nextron Systems)"
+ },
+ "detect-event_rule-4e5835135c": {
+  "id": "08249dc0-a28d-4555-8ba5-9255a198e08c",
+  "title": "Local Network Connection Initiated By Script Interpreter",
+  "author": "frack113"
+ },
+ "detect-event_rule-52ecbd0fc3": {
+  "id": "89819aa4-bbd6-46bc-88ec-c7f7fe30efa6",
+  "title": "Malicious PowerShell Commandlets - ScriptBlock",
+  "author": "Sean Metcalf, Florian Roth, Bartlomiej Czyz @bczyz1, oscd.community, Nasreddine Bencherchali, Tim Shelton, Mustafa Kaan Demir, Georg Lauenstein, Max Altgelt, Tobias Michalski, Austin Songer"
+ },
+ "detect-event_rule-532be97115": {
+  "id": "b53317a0-8acf-4fd1-8de8-a5401e776b96",
+  "title": "Application Removed Via Wmic.EXE",
+  "author": "frack113"
+ },
+ "detect-event_rule-53cfc2d46f": {
+  "id": "ffa6861c-4461-4f59-8a41-578c39f3f23e",
+  "title": "LSASS Dump Keyword In CommandLine",
+  "author": "E.M. Anhaus, Tony Lambert, oscd.community, Nasreddine Bencherchali (Nextron Systems)"
+ },
+ "detect-event_rule-541c2de46e": {
+  "id": "0e8cfe08-02c9-4815-a2f8-0d157b7ed33e",
+  "title": "File Download with Headless Browser",
+  "author": "Sreeman, Florian Roth (Nextron Systems)"
+ },
+ "detect-event_rule-55b2a14a05": {
+  "id": "8a2f4b1c-3d5e-4f7a-9b2c-1e4f6d8a9c2b",
+  "title": "WerFaultSecure Loading DbgCore or DbgHelp - EDR-Freeze",
+  "author": "Swachchhanda Shrawan Poudel (Nextron Systems)"
+ },
+ "detect-event_rule-55bf413ee4": {
+  "id": "3bad990e-4848-4a78-9530-b427d854aac0",
+  "title": "Domain Trust Discovery Via Dsquery",
+  "author": "E.M. Anhaus, Tony Lambert, oscd.community, omkar72"
+ },
+ "detect-event_rule-55ea6296b7": {
+  "id": "37db85d1-b089-490a-a59a-c7b6f984f480",
+  "title": "Sysmon Discovery Via Default Driver Altitude Using Findstr.EXE",
+  "author": "frack113"
+ },
+ "detect-event_rule-560876d47e": {
+  "id": "f2c64357-b1d2-41b7-849f-34d2682c0fad",
+  "title": "Suspicious Command Patterns In Scheduled Task Creation",
+  "author": "Florian Roth (Nextron Systems)"
+ },
+ "detect-event_rule-568305dc1d": {
+  "id": "aa37cbb0-da36-42cb-a90f-fdf216fc7467",
+  "title": "AMSI Disabled via Registry Modification",
+  "author": "Swachchhanda Shrawan Poudel (Nextron Systems)"
+ },
+ "detect-event_rule-572b595572": {
+  "id": "e568650b-5dcd-4658-8f34-ded0b1e13992",
+  "title": "Potential Product Class Reconnaissance Via Wmic.EXE",
+  "author": "Michael Haag, Florian Roth (Nextron Systems), juju4, oscd.community, Swachchhanda Shrawan Poudel (Nextron Systems)"
+ },
+ "detect-event_rule-572e05fe5d": {
+  "id": "3b6ab547-8ec2-4991-b9d2-2b06702a48d7",
+  "title": "PowerShell Download Pattern",
+  "author": "Florian Roth (Nextron Systems), oscd.community, Jonhnathan Ribeiro"
+ },
+ "detect-event_rule-5779d794e9": {
+  "id": "07f8bdc2-c9b3-472a-9817-5a670b872f53",
+  "title": "Potential Reconnaissance For Cached Credentials Via Cmdkey.EXE",
+  "author": "jmallette, Florian Roth (Nextron Systems), Nasreddine Bencherchali (Nextron Systems)"
+ },
+ "detect-event_rule-57e0d0767c": {
+  "id": "acd74772-5f88-45c7-956b-6a7b36c294d2",
+  "title": "Removal Of SD Value to Hide Schedule Task - Registry",
+  "author": "Sittikorn S"
+ },
+ "detect-event_rule-57fac0d04e": {
+  "id": "674202d0-b22a-4af4-ae5f-2eda1f3da1af",
+  "title": "Bypass UAC Using Event Viewer",
+  "author": "frack113"
+ },
+ "detect-event_rule-583d305166": {
+  "id": "85a8e5ba-bd03-4bfb-bbfa-a4409a8f8b98",
+  "title": "Folder Compress To Potentially Suspicious Output Via Compress-Archive Cmdlet",
+  "author": "Nasreddine Bencherchali (Nextron Systems), frack113"
+ },
+ "detect-event_rule-588c34d5fa": {
+  "id": "4d07b1f4-cb00-4470-b9f8-b0191d48ff52",
+  "title": "DNS Query To Remote Access Software Domain From Non-Browser App",
+  "author": "frack113, Connor Martin"
+ },
+ "detect-event_rule-589a968fc3": {
+  "id": "c7942406-33dd-4377-a564-0f62db0593a3",
+  "title": "Suspicious CodePage Switch Via CHCP",
+  "author": "Florian Roth (Nextron Systems), Jonhnathan Ribeiro, oscd.community"
+ },
+ "detect-event_rule-5930de9e48": {
+  "id": "99c840f2-2012-46fd-9141-c761987550ef",
+  "title": "Suspicious Download From Direct IP Via Bitsadmin",
+  "author": "Florian Roth (Nextron Systems)"
+ },
+ "detect-event_rule-595a7b00bf": {
+  "id": "8b9606c9-28be-4a38-b146-0e313cc232c1",
+  "title": "Potential Ransomware Activity Using LegalNotice Message",
+  "author": "frack113"
+ },
+ "detect-event_rule-5d3d08e053": {
+  "id": "d7a63acb-1284-49bc-bfea-7771146c8b1c",
+  "title": "Potential Vcruntime140 DLL Sideloading",
+  "author": "Swachchhanda Shrawan Poudel (Nextron Systems)"
+ },
+ "detect-event_rule-5d751974ba": {
+  "id": "02ee49e2-e294-4d0f-9278-f5b3212fc588",
+  "title": "New RUN Key Pointing to Suspicious Folder",
+  "author": "Florian Roth (Nextron Systems), Markus Neis, Sander Wiebing, Swachchhanda Shrawan Poudel (Nextron Systems)"
+ },
+ "detect-event_rule-5e68e4deb8": {
+  "id": "8bc64091-6875-4881-aaf9-7bd25b5dda08",
+  "title": "Suspicious Process Patterns NTDS.DIT Exfil",
+  "author": "Florian Roth (Nextron Systems)"
+ },
+ "detect-event_rule-5f190335d1": {
+  "id": "22154f0e-5132-4a54-aa78-cc62f6def531",
+  "title": "Vulnerable Driver Blocklist Registry Tampering Via CommandLine",
+  "author": "Swachchhanda Shrawan Poudel (Nextron Systems)"
+ },
+ "detect-event_rule-63fda1837c": {
+  "id": "455b9d50-15a1-4b99-853f-8d37655a4c1b",
+  "title": "PUA - Suspicious ActiveDirectory Enumeration Via AdFind.EXE",
+  "author": "frack113"
+ },
+ "detect-event_rule-6558384a43": {
+  "id": "65236ec7-ace0-4f0c-82fd-737b04fd4dcb",
+  "title": "EVTX Created In Uncommon Location",
+  "author": "D3F7A5105"
+ },
+ "detect-event_rule-655ed12436": {
+  "id": "e6fe26ee-d063-4f5b-b007-39e90aaf50e3",
+  "title": "Potential Persistence Via AutodialDLL",
+  "author": "Nasreddine Bencherchali (Nextron Systems)"
+ },
+ "detect-event_rule-65708f3c54": {
+  "id": "88d6e60c-759d-4ac1-a447-c0f1466c2d21",
+  "title": "Chromium Browser Instance Executed With Custom Extension",
+  "author": "Aedan Russell, frack113, X__Junior (Nextron Systems)"
+ },
+ "detect-event_rule-658f1cf833": {
+  "id": "41d1058a-aea7-4952-9293-29eaaf516465",
+  "title": "Removal Of AMSI Provider Registry Keys",
+  "author": "frack113"
+ },
+ "detect-event_rule-66926f10a3": {
+  "id": "33efc23c-6ea2-4503-8cfe-bdf82ce8f705",
+  "title": "Potential Persistence Via New AMSI Providers - Registry",
+  "author": "Nasreddine Bencherchali (Nextron Systems)"
+ },
+ "detect-event_rule-6869f93af8": {
+  "id": "c69fc6a2-607d-4530-b7d1-75823af1bde4",
+  "title": "Allow Exceptions in Microsoft Defender Firewall via Registry",
+  "author": "frack113"
+ },
+ "detect-event_rule-68a0a6997b": {
+  "id": "2704ab9e-afe2-4854-a3b1-0c0706d03578",
+  "title": "HackTool - Dumpert Process Dumper Execution",
+  "author": "Florian Roth (Nextron Systems)"
+ },
+ "detect-event_rule-69a6c3f7b5": {
+  "id": "e3c6d245-7b8f-4e2a-c17f-a9d0e5b38f62",
+  "title": "Potentially Suspicious Explicit Credential Local Logon",
+  "author": "Swachchhanda Shrawan Poudel (Nextron Systems)"
+ },
+ "detect-event_rule-69f544d72d": {
+  "id": "41025fd7-0466-4650-a813-574aaacbe7f4",
+  "title": "Malicious PowerShell Scripts - PoshModule",
+  "author": "frack113, Nasreddine Bencherchali (Nextron Systems)"
+ },
+ "detect-event_rule-6aac80f419": {
+  "id": "0ba1da6d-b6ce-4366-828c-18826c9de23e",
+  "title": "Potential Defense Evasion Via Rename Of Highly Relevant Binaries",
+  "author": "Matthew Green - @mgreen27, Florian Roth (Nextron Systems), frack113"
+ },
+ "detect-event_rule-6ab6b6d447": {
+  "id": "f37b4bce-49d0-4087-9f5b-58bffda77316",
+  "title": "Potential AutoLogger Sessions Tampering",
+  "author": "Nasreddine Bencherchali (Nextron Systems)"
+ },
+ "detect-event_rule-6de02aa872": {
+  "id": "caf02a0a-1e1c-4552-9b48-5e070bd88d11",
+  "title": "Suspicious Creation TXT File in User Desktop",
+  "author": "frack113"
+ },
+ "detect-event_rule-6febd8e63d": {
+  "id": "5e3cc4d8-3e68-43db-8656-eaaeefdec9cc",
+  "title": "Suspicious Invoke-WebRequest Execution",
+  "author": "Nasreddine Bencherchali (Nextron Systems)"
+ },
+ "detect-event_rule-727d7cc282": {
+  "id": "f7b5f842-a6af-4da5-9e95-e32478f3cd2f",
+  "title": "MsiExec Web Install",
+  "author": "Florian Roth (Nextron Systems)"
+ },
+ "detect-event_rule-7288445c5e": {
+  "id": "b2815d0d-7481-4bf0-9b6c-a4c48a94b349",
+  "title": "PowerShell Get-Process LSASS",
+  "author": "Florian Roth (Nextron Systems)"
+ },
+ "detect-event_rule-794f27ba7b": {
+  "id": "419dbf2b-8a9b-4bea-bf99-7544b050ec8d",
+  "title": "Microsoft Workflow Compiler Execution",
+  "author": "Nik Seetharaman, frack113"
+ },
+ "detect-event_rule-794ff6286b": {
+  "id": "9d7ca793-f6bd-471c-8d0f-11e68b2f0d2f",
+  "title": "Computer System Reconnaissance Via Wmic.EXE",
+  "author": "Nasreddine Bencherchali (Nextron Systems)"
+ },
+ "detect-event_rule-7aae3b0a5b": {
+  "id": "67f113fa-e23d-4271-befa-30113b3e08b1",
+  "title": "Suspicious JavaScript Execution Via Mshta.EXE",
+  "author": "E.M. Anhaus (originally from Atomic Blue Detections, Endgame), oscd.community"
+ },
+ "detect-event_rule-7ac58b1d96": {
+  "id": "7d1aaf3d-4304-425c-b7c3-162055e0b3ab",
+  "title": "Potential Data Exfiltration Activity Via CommandLine Tools",
+  "author": "Nasreddine Bencherchali (Nextron Systems)"
+ },
+ "detect-event_rule-7b6e2ad0b2": {
+  "id": "13c02350-4177-4e45-ac17-cf7ca628ff5e",
+  "title": "Files With System DLL Name In Unsuspected Locations",
+  "author": "Nasreddine Bencherchali (Nextron Systems)"
+ },
+ "detect-event_rule-7b9d7e41dc": {
+  "id": "afd12fed-b0ec-45c9-a13d-aa86625dac81",
+  "title": "Create Volume Shadow Copy with Powershell",
+  "author": "frack113"
+ },
+ "detect-event_rule-7d13d805cc": {
+  "id": "73921b9c-cafd-4446-b0c6-fdb0ace42bc0",
+  "title": "Windows Credential Guard Disabled - Registry",
+  "author": "Swachchhanda Shrawan Poudel (Nextron Systems)"
+ },
+ "detect-event_rule-7eb16f5f37": {
+  "id": "5a6b7c8d-9e0f-1a2b-3c4d-5e6f7a8b9c0d",
+  "title": "Cmd Launched with Hidden Start Flags to Suspicious Targets",
+  "author": "Vladan Sekulic, Swachchhanda Shrawan Poudel (Nextron Systems)"
+ },
+ "detect-event_rule-7f8cccf617": {
+  "id": "af491bca-e752-4b44-9c86-df5680533dbc",
+  "title": "Finger.EXE Execution",
+  "author": "Florian Roth (Nextron Systems), omkar72, oscd.community"
+ },
+ "detect-event_rule-7fa4001897": {
+  "id": "99b7460d-c9f1-40d7-a316-1f36f61d52ee",
+  "title": "Cscript/Wscript Uncommon Script Extension Execution",
+  "author": "Nasreddine Bencherchali (Nextron Systems)"
+ },
+ "detect-event_rule-8037d414c3": {
+  "id": "f17211f1-1f24-4d0c-829f-31e28dc93cdd",
+  "title": "Uncommon Svchost Command Line Parameter",
+  "author": "Liran Ravich"
+ },
+ "detect-event_rule-80bf1a431d": {
+  "id": "43e32da2-fdd0-4156-90de-50dfd62636f9",
+  "title": "Dism Remove Online Package",
+  "author": "frack113"
+ },
+ "detect-event_rule-8106a44da4": {
+  "id": "efdd8dd5-cee8-4e59-9390-7d4d5e4dd6f6",
+  "title": "Suspicious Program Names",
+  "author": "Florian Roth (Nextron Systems)"
+ },
+ "detect-event_rule-81513a8584": {
+  "id": "bd5971a7-626d-46ab-8176-ed643f694f68",
+  "title": "Extracting Information with PowerShell",
+  "author": "frack113"
+ },
+ "detect-event_rule-81af820b3c": {
+  "id": "f956c7c1-0f60-4bc5-b7d7-b39ab3c08908",
+  "title": "PktMon.EXE Execution",
+  "author": "frack113"
+ },
+ "detect-event_rule-8202472b08": {
+  "id": "1cfac73c-be78-4f9a-9b08-5bde0c3953ab",
+  "title": "Operation Wocao Activity",
+  "author": "Florian Roth (Nextron Systems), frack113"
+ },
+ "detect-event_rule-821afb519e": {
+  "id": "b1ec66c6-f4d1-4b5c-96dd-af28ccae7727",
+  "title": "New Generic Credentials Added Via Cmdkey.EXE",
+  "author": "frack113, Nasreddine Bencherchali (Nextron Systems)"
+ },
+ "detect-event_rule-82c9e4757a": {
+  "id": "1277f594-a7d1-4f28-a2d3-73af5cbeab43",
+  "title": "Windows Shell/Scripting Application File Write to Suspicious Folder",
+  "author": "Florian Roth (Nextron Systems)"
+ },
+ "detect-event_rule-8361374ce6": {
+  "id": "5de03871-5d46-4539-a82d-3aa992a69a83",
+  "title": "Registry Disable System Restore",
+  "author": "frack113"
+ },
+ "detect-event_rule-8394b3c22f": {
+  "id": "bef37fa2-f205-4a7b-b484-0759bfd5f86f",
+  "title": "PUA - Advanced IP Scanner Execution",
+  "author": "Nasreddine Bencherchali (Nextron Systems), @ROxPinTeddy"
+ },
+ "detect-event_rule-84e75222b7": {
+  "id": "c7dcacd0-cc59-4004-b0a4-1d6cdebe6f3e",
+  "title": "Disable Administrative Share Creation at Startup",
+  "author": "frack113"
+ },
+ "detect-event_rule-85000ceab4": {
+  "id": "b29a93fb-087c-4b5b-a84d-ee3309e69d08",
+  "title": "Manipulation of User Computer or Group Security Principals Across AD",
+  "author": "frack113"
+ },
+ "detect-event_rule-8566341f65": {
+  "id": "c598cc0c-9e70-4852-b9eb-8921af79f598",
+  "title": "Hacktool - EDR-Freeze Execution",
+  "author": "Swachchhanda Shrawan Poudel (Nextron Systems)"
+ },
+ "detect-event_rule-85e003ef2b": {
+  "id": "7090adee-82e2-4269-bd59-80691e7c6338",
+  "title": "Console CodePage Lookup Via CHCP",
+  "author": "_pete_0, TheDFIRReport"
+ },
+ "detect-event_rule-8654c0e36e": {
+  "id": "416bc4a2-7217-4519-8dc7-c3271817f1d5",
+  "title": "Suspicious Loading of Dbgcore/Dbghelp DLLs from Uncommon Location",
+  "author": "Swachchhanda Shrawan Poudel (Nextron Systems)"
+ },
+ "detect-event_rule-86a8e41371": {
+  "id": "60fc936d-2eb0-4543-8a13-911c750a1dfc",
+  "title": "Interactive AT Job",
+  "author": "E.M. Anhaus (originally from Atomic Blue Detections, Endgame), oscd.community"
+ },
+ "detect-event_rule-87d5c3aaa3": {
+  "id": "f0540f7e-2db3-4432-b9e0-3965486744bc",
+  "title": "Legitimate Application Dropped Executable",
+  "author": "frack113, Florian Roth (Nextron Systems)"
+ },
+ "detect-event_rule-894622e95e": {
+  "id": "3c89a1e8-0fba-449e-8f1b-8409d6267ec8",
+  "title": "Suspicious Process Created Via Wmic.EXE",
+  "author": "Florian Roth (Nextron Systems), Nasreddine Bencherchali (Nextron Systems)"
+ },
+ "detect-event_rule-896976d548": {
+  "id": "af688c76-4ce4-4309-bfdd-e896f01acf27",
+  "title": "Grixba Malware Reconnaissance Activity",
+  "author": "yxinmiracle, Swachchhanda Shrawan Poudel (Nextron Systems)"
+ },
+ "detect-event_rule-89708dddfb": {
+  "id": "69ca12af-119d-44ed-b50f-a47af0ebc364",
+  "title": "LSASS Process Memory Dump Creation Via Taskmgr.EXE",
+  "author": "Swachchhanda Shrawan Poudel"
+ },
+ "detect-event_rule-89de209b8f": {
+  "id": "526cc8bc-1cdc-48ad-8b26-f19bff969cec",
+  "title": "Removal Of Index Value to Hide Schedule Task - Registry",
+  "author": "Nasreddine Bencherchali (Nextron Systems)"
+ },
+ "detect-event_rule-89f50b4f01": {
+  "id": "a4694263-59a8-4608-a3a0-6f8d3a51664c",
+  "title": "Suspicious Key Manager Access",
+  "author": "Florian Roth (Nextron Systems)"
+ },
+ "detect-event_rule-8a61e32f66": {
+  "id": "f91e51c9-f344-4b32-969b-0b6f6b8537d4",
+  "title": "Renamed Schtasks Execution",
+  "author": "Swachchhanda Shrawan Poudel (Nextron Systems)"
+ },
+ "detect-event_rule-8a952943c8": {
+  "id": "0b9ad457-2554-44c1-82c2-d56a99c42377",
+  "title": "Anydesk Temporary Artefact",
+  "author": "frack113"
+ },
+ "detect-event_rule-8ae4a67588": {
+  "id": "c453ab7a-1f5c-4716-a3b4-dea8135fb43a",
+  "title": "Registry Manipulation via WMI Stdregprov",
+  "author": "Daniel Koifman (KoifSec)"
+ },
+ "detect-event_rule-8b815e3210": {
+  "id": "49d9671b-0a0a-4c09-8280-d215bfd30662",
+  "title": "Application Termination Attempt via Wmic.EXE",
+  "author": "Nasreddine Bencherchali (Nextron Systems)"
+ },
+ "detect-event_rule-8c042b2320": {
+  "id": "09576804-7a05-458e-a817-eb718ca91f54",
+  "title": "Suspicious PowerShell IEX Execution Patterns",
+  "author": "Florian Roth (Nextron Systems), Nasreddine Bencherchali (Nextron Systems)"
+ },
+ "detect-event_rule-8ee1a52aa1": {
+  "id": "39b31e81-5f5f-4898-9c0e-2160cfc0f9bf",
+  "title": "HackTool - Hashcat Password Cracker Execution",
+  "author": "frack113"
+ },
+ "detect-event_rule-8efb3be9c9": {
+  "id": "c9e5f013-4a6f-4d8c-9b0e-f7a4c3d26e95",
+  "title": "Potentially Suspicious Image Load of Offreg.dll",
+  "author": "Swachchhanda Shrawan Poudel (Nextron Systems)"
+ },
+ "detect-event_rule-8f6bdd75d3": {
+  "id": "cdfa73b6-3c9d-4bb8-97f8-ddbd8921f5c5",
+  "title": "Potential Unconstrained Delegation Discovery Via Get-ADComputer - ScriptBlock",
+  "author": "frack113"
+ },
+ "detect-event_rule-8fa7e298fd": {
+  "id": "07aa184a-870d-413d-893a-157f317f6f58",
+  "title": "Suspicious Reconnaissance Activity Via GatherNetworkInfo.VBS",
+  "author": "Nasreddine Bencherchali (Nextron Systems)"
+ },
+ "detect-event_rule-903f95ce88": {
+  "id": "be58d2e2-06c8-4f58-b666-b99f6dc3b6cd",
+  "title": "Suspicious Process Masquerading As SvcHost.EXE",
+  "author": "Swachchhanda Shrawan Poudel"
+ },
+ "detect-event_rule-90a044e0ed": {
+  "id": "9e3cb244-bdb8-4632-8c90-6079c8f4f16d",
+  "title": "Important Scheduled Task Deleted or Disabled",
+  "author": "frack113"
+ },
+ "detect-event_rule-9277db9e2e": {
+  "id": "8518ed3d-f7c9-4601-a26c-f361a4256a0c",
+  "title": "Suspicious Download From File-Sharing Website Via Bitsadmin",
+  "author": "Florian Roth (Nextron Systems)"
+ },
+ "detect-event_rule-9281e4bab8": {
+  "id": "25ffa65d-76d8-4da5-a832-3f2b0136e133",
+  "title": "PUA - Sysinternal Tool Execution - Registry",
+  "author": "Markus Neis"
+ },
+ "detect-event_rule-932b335ca7": {
+  "id": "d59d7842-9a21-4bc6-ba98-64bfe0091355",
+  "title": "Powershell DNSExfiltration",
+  "author": "frack113"
+ },
+ "detect-event_rule-93bb41a8aa": {
+  "id": "b17ea6f7-6e90-447e-a799-e6c0a493d6ce",
+  "title": "Shadow Copies Creation Using Operating Systems Utilities",
+  "author": "Teymur Kheirkhabarov, Daniil Yugoslavskiy, oscd.community"
+ },
+ "detect-event_rule-94e59ce6f6": {
+  "id": "c17d47b7-dcd6-4109-87eb-d1817bd4cbc9",
+  "title": "Windows Credential Guard Registry Tampering Via CommandLine",
+  "author": "Swachchhanda Shrawan Poudel (Nextron Systems)"
+ },
+ "detect-event_rule-962e514c72": {
+  "id": "3f2c93c7-7b2a-4d58-bb8d-6f39422d8148",
+  "title": "CVE-2024-49113 Exploitation Attempt - LDAP Nightmare",
+  "author": "Samuel Monsempes"
+ },
+ "detect-event_rule-971010cfa0": {
+  "id": "43d91656-a9b2-4541-b7e2-6a9bd3a13f4e",
+  "title": "DSInternals Suspicious PowerShell Cmdlets",
+  "author": "Nasreddine Bencherchali (Nextron Systems), Nounou Mbeiri"
+ },
+ "detect-event_rule-97d10f288e": {
+  "id": "517490a7-115a-48c6-8862-1a481504d5a8",
+  "title": "Potential Shim Database Persistence via Sdbinst.EXE",
+  "author": "Markus Neis"
+ },
+ "detect-event_rule-990079eaa1": {
+  "id": "9b4e7c2a-3f6d-4a8b-b5e9-1c7d3f2e6a4b",
+  "title": "RedSun - Named Pipe Created",
+  "author": "Swachchhanda Shrawan Poudel (Nextron Systems), @unresolvedhost"
+ },
+ "detect-event_rule-99c981b938": {
+  "id": "42d36aa1-3240-4db0-8257-e0118dcdd9cd",
+  "title": "Suspicious Hyper-V Cmdlets",
+  "author": "frack113"
+ },
+ "detect-event_rule-9a170e9cfb": {
+  "id": "e6474a1b-5390-49cd-ab41-8d88655f7394",
+  "title": "Renamed Mavinject.EXE Execution",
+  "author": "frack113, Florian Roth"
+ },
+ "detect-event_rule-9b5acd2acb": {
+  "id": "f576a613-2392-4067-9d1a-9345fb58d8d1",
+  "title": "Automated Collection Command Prompt",
+  "author": "frack113"
+ },
+ "detect-event_rule-9befb3958f": {
+  "id": "3215aa19-f060-4332-86d5-5602511f3ca8",
+  "title": "Suspicious LNK Double Extension File Created",
+  "author": "Nasreddine Bencherchali (Nextron Systems), frack113"
+ },
+ "detect-event_rule-9c32160c2b": {
+  "id": "c4eeeeae-89f4-43a7-8b48-8d1bdfa66c78",
+  "title": "Scheduled Task Executing Encoded Payload from Registry",
+  "author": "pH-T (Nextron Systems), @Kostastsale, TheDFIRReport, X__Junior (Nextron Systems), Nasreddine Bencherchali (Nextron Systems)"
+ },
+ "detect-event_rule-9ccda1e6e6": {
+  "id": "79a87aa6-e4bd-42fc-a5bb-5e6fbdcd62f5",
+  "title": "Msiexec Quiet Installation",
+  "author": "frack113"
+ },
+ "detect-event_rule-9d91527095": {
+  "id": "904e8e61-8edf-4350-b59c-b905fc8e810c",
+  "title": "Security Software Discovery Via Powershell Script",
+  "author": "frack113, Anish Bogati, Nasreddine Bencherchali (Nextron Systems)"
+ },
+ "detect-event_rule-9ee5763e56": {
+  "id": "8ac03a65-6c84-4116-acad-dc1558ff7a77",
+  "title": "Sysmon Configuration Change",
+  "author": "frack113"
+ },
+ "detect-event_rule-9fdedc1278": {
+  "id": "7638e5fe-600c-4289-a968-f49dd537ec7d",
+  "title": "HackTool - NetExec Execution",
+  "author": "Chirag Damani"
+ },
+ "detect-event_rule-a0c13b16c8": {
+  "id": "966315ef-c5e1-4767-ba25-fce9c8de3660",
+  "title": "Suspicious Environment Variable Has Been Registered",
+  "author": "Nasreddine Bencherchali (Nextron Systems)"
+ },
+ "detect-event_rule-a0ec23330c": {
+  "id": "ddcd88cb-7f62-4ce5-86f9-1704190feb0a",
+  "title": "Potential In-Memory Execution Using Reflection.Assembly",
+  "author": "frack113"
+ },
+ "detect-event_rule-a1a26ca485": {
+  "id": "851fd622-b675-4d26-b803-14bc7baa517a",
+  "title": "HackTool - WinPwn Execution - ScriptBlock",
+  "author": "Swachchhanda Shrawan Poudel"
+ },
+ "detect-event_rule-a1d09d8ed4": {
+  "id": "0c3ebe9f-df09-4e00-be0f-73d4ca8d62f6",
+  "title": "PowerShell Dynamic Module Invocation Via ExportedCommands Array Index",
+  "author": "Norbert Ja\u015bniewicz (AlphaSOC), Swachchhanda Shrawan Poudel (Nextron Systems)"
+ },
+ "detect-event_rule-a4b23f940e": {
+  "id": "19b08b1c-861d-4e75-a1ef-ea0c1baf202b",
+  "title": "Suspicious Download Via Certutil.EXE",
+  "author": "Florian Roth (Nextron Systems), Jonhnathan Ribeiro, oscd.community, Nasreddine Bencherchali (Nextron Systems)"
+ },
+ "detect-event_rule-a6a7606ada": {
+  "id": "b2317cfa-4a47-4ead-b3ff-297438c0bc2d",
+  "title": "HackTool - SharpView Execution",
+  "author": "frack113"
+ },
+ "detect-event_rule-a6bbe077a8": {
+  "id": "8a1b2c3d-4e5f-6789-abcd-ef1234567890",
+  "title": "PUA - Memory Dump Mount Via MemProcFS",
+  "author": "Swachchhanda Shrawan Poudel (Nextron Systems)"
+ },
+ "detect-event_rule-a792c3b0cd": {
+  "id": "fecfd1a1-cc78-4313-a1ea-2ee2e8ec27a7",
+  "title": "PowerShell Logging Disabled Via Registry Key Tampering",
+  "author": "frack113"
+ },
+ "detect-event_rule-a849f113dd": {
+  "id": "9c226817-8dc9-46c2-a58d-66655aafd7dc",
+  "title": "Modify User Shell Folders Startup Value",
+  "author": "frack113, Swachchhanda Shrawan Poudel (Nextron Systems)"
+ },
+ "detect-event_rule-a858602d40": {
+  "id": "bc92ca75-cd42-4d61-9a37-9d5aa259c88b",
+  "title": "Win Defender Restored Quarantine File",
+  "author": "Nasreddine Bencherchali (Nextron Systems)"
+ },
+ "detect-event_rule-a8b13c2d4f": {
+  "id": "058f4380-962d-40a5-afce-50207d36d7e2",
+  "title": "HackTool - CrackMapExec Execution Patterns",
+  "author": "Thomas Patzke"
+ },
+ "detect-event_rule-a94879c795": {
+  "id": "9ace0707-b560-49b8-b6ca-5148b42f39fb",
+  "title": "Potential Persistence Via Logon Scripts - Registry",
+  "author": "Tom Ueltschi (@c_APT_ure)"
+ },
+ "detect-event_rule-a962beb36c": {
+  "id": "f9f62824-de4e-40ca-afe7-8358f76a876d",
+  "title": "Suspicious WSL InstallLocation Registry Key Modification Via CommandLine",
+  "author": "Swachchhanda Shrawan Poudel (Nextron Systems)"
+ },
+ "detect-event_rule-a9aa9c8a02": {
+  "id": "4e485d01-e18a-43f6-a46b-ef20496fa9d3",
+  "title": "Windows Mail App Mailbox Access Via PowerShell Script",
+  "author": "frack113"
+ },
+ "detect-event_rule-abceaf8fc5": {
+  "id": "3286d37a-00fd-41c2-a624-a672dcd34e60",
+  "title": "Curl.EXE Execution With Custom UserAgent",
+  "author": "frack113"
+ },
+ "detect-event_rule-ad021e0913": {
+  "id": "cafeeba3-01da-4ab4-b6c4-a31b1d9730c7",
+  "title": "PrintBrm ZIP Creation of Extraction",
+  "author": "frack113"
+ },
+ "detect-event_rule-aeaa246be9": {
+  "id": "363eccc0-279a-4ccf-a3ab-24c2e63b11fb",
+  "title": "Powershell Create Scheduled Task",
+  "author": "frack113"
+ },
+ "detect-event_rule-af1a7056a3": {
+  "id": "15434e33-5027-4914-88d5-3d4145ec25a9",
+  "title": "Potential Product Reconnaissance Via Wmic.EXE",
+  "author": "Nasreddine Bencherchali"
+ },
+ "detect-event_rule-af9e51fc3e": {
+  "id": "1c563233-030e-4a07-af8c-ee0490a66d3a",
+  "title": "Suspicious New-PSDrive to Admin Share",
+  "author": "frack113"
+ },
+ "detect-event_rule-b07d3b7d85": {
+  "id": "8fbf3271-1ef6-4e94-8210-03c2317947f6",
+  "title": "Cred Dump Tools Dropped Files",
+  "author": "Teymur Kheirkhabarov, oscd.community"
+ },
+ "detect-event_rule-b3a51d089c": {
+  "id": "e62a9f0c-ca1e-46b2-85d5-a6da77f86d1a",
+  "title": "File Encoded To Base64 Via Certutil.EXE",
+  "author": "Florian Roth (Nextron Systems), Jonhnathan Ribeiro, oscd.community, Nasreddine Bencherchali (Nextron Systems)"
+ },
+ "detect-event_rule-b3d8fb17bf": {
+  "id": "1c526788-0abe-4713-862f-b520da5e5316",
+  "title": "Chromium Browser Headless Execution To Mockbin Like Site",
+  "author": "X__Junior (Nextron Systems)"
+ },
+ "detect-event_rule-b3da85897f": {
+  "id": "51cbac1e-eee3-4a90-b1b7-358efb81fa0a",
+  "title": "Potential Windows Defender Tampering Via Wmic.EXE",
+  "author": "frack113"
+ },
+ "detect-event_rule-b436240c2f": {
+  "id": "b85e5894-9b19-4d86-8c87-a2f3b81f0521",
+  "title": "BITS Transfer Job Downloading File Potential Suspicious Extension",
+  "author": "frack113"
+ },
+ "detect-event_rule-b478a7c96c": {
+  "id": "4b046706-5789-4673-b111-66f25fe99534",
+  "title": "Deleted Data Overwritten Via Cipher.EXE",
+  "author": "frack113"
+ },
+ "detect-event_rule-b5e372ae42": {
+  "id": "241e802a-b65e-484f-88cd-c2dc10f9206d",
+  "title": "Read Contents From Stdin Via Cmd.EXE",
+  "author": "frack113, Nasreddine Bencherchali (Nextron Systems)"
+ },
+ "detect-event_rule-b5efc3f220": {
+  "id": "974515da-6cc5-4c95-ae65-f97f9150ec7f",
+  "title": "Disable Microsoft Defender Firewall via Registry",
+  "author": "frack113"
+ },
+ "detect-event_rule-b8a84aca7d": {
+  "id": "b5522a23-82da-44e5-9c8b-e10ed8955f88",
+  "title": "Powershell Execute Batch Script",
+  "author": "frack113"
+ },
+ "detect-event_rule-b8cf09d405": {
+  "id": "36480ae1-a1cb-4eaa-a0d6-29801d7e9142",
+  "title": "Potential Defense Evasion Via Binary Rename",
+  "author": "Matthew Green @mgreen27, Ecco, James Pemberton @4A616D6573, oscd.community, Andreas Hunkeler (@Karneades)"
+ },
+ "detect-event_rule-bae2abc9fa": {
+  "id": "0900463c-b33b-49a8-be1d-552a3b553dae",
+  "title": "Potential Hidden Directory Creation Via NTFS INDEX_ALLOCATION Stream - CLI",
+  "author": "Nasreddine Bencherchali (Nextron Systems), Scoubi (@ScoubiMtl)"
+ },
+ "detect-event_rule-bafec6b40a": {
+  "id": "c977cb50-3dff-4a9f-b873-9290f56132f1",
+  "title": "AppX Located in Uncommon Directory Added to Deployment Pipeline",
+  "author": "Nasreddine Bencherchali (Nextron Systems)"
+ },
+ "detect-event_rule-bb395cab0d": {
+  "id": "313fbb0a-a341-4682-848d-6d6f8c4fab7c",
+  "title": "Suspicious PowerShell WindowStyle Option",
+  "author": "frack113, Tim Shelton (fp AWS)"
+ },
+ "detect-event_rule-bebdf9eee7": {
+  "id": "f50f3c09-557d-492d-81db-9064a8d4e211",
+  "title": "Suspicious Execution Of Renamed Sysinternals Tools - Registry",
+  "author": "Nasreddine Bencherchali (Nextron Systems)"
+ },
+ "detect-event_rule-becb312fab": {
+  "id": "e76ca062-4de0-4d79-8d90-160a0d335eca",
+  "title": "PUA - Kernel Driver Utility (KDU) Execution",
+  "author": "Matt Anderson, Dray Agha, Anna Pham (Huntress)"
+ },
+ "detect-event_rule-bfb25320dc": {
+  "id": "1cf465a1-2609-4c15-9b66-c32dbe4bfd67",
+  "title": "Legitimate Application Writing Files In Uncommon Location",
+  "author": "Swachchhanda Shrawan Poudel (Nextron Systems)"
+ },
+ "detect-event_rule-c0149503fa": {
+  "id": "602a1f13-c640-4d73-b053-be9a2fa58b96",
+  "title": "HackTool - Powerup Write Hijack DLL",
+  "author": "Subhash Popuri (@pbssubhash)"
+ },
+ "detect-event_rule-c2659475ff": {
+  "id": "646ea171-dded-4578-8a4d-65e9822892e3",
+  "title": "Process Memory Dump Via Comsvcs.DLL",
+  "author": "Florian Roth (Nextron Systems), Modexp, Nasreddine Bencherchali (Nextron Systems), Swachchhanda Shrawan Poudel (Nextron Systems)"
+ },
+ "detect-event_rule-c2845510de": {
+  "id": "801bd44f-ceed-4eb6-887c-11544633c0aa",
+  "title": "Windows Defender Configuration Changes",
+  "author": "Nasreddine Bencherchali (Nextron Systems)"
+ },
+ "detect-event_rule-c4dfe4a45f": {
+  "id": "66e563f9-1cbd-4a22-a957-d8b7c0f44372",
+  "title": "HackTool - XORDump Execution",
+  "author": "Florian Roth (Nextron Systems)"
+ },
+ "detect-event_rule-c51900093c": {
+  "id": "bafac3d6-7de9-4dd9-8874-4a1194b493ed",
+  "title": "Abusing Print Executable",
+  "author": "Furkan CALISKAN, @caliskanfurkan_, @oscd_initiative"
+ },
+ "detect-event_rule-c5b672d13f": {
+  "id": "899133d5-4d7c-4a7f-94ee-27355c879d90",
+  "title": "Python Inline Command Execution",
+  "author": "Nasreddine Bencherchali (Nextron Systems)"
+ },
+ "detect-event_rule-c603cb1ad1": {
+  "id": "a0edd39f-a0c6-4c17-8141-261f958e8d8f",
+  "title": "PowerShell Remote Session Creation",
+  "author": "frack113"
+ },
+ "detect-event_rule-c695b0ed3a": {
+  "id": "b730a276-6b63-41b8-bcf8-55930c8fc6ee",
+  "title": "Csc.EXE Execution Form Potentially Suspicious Parent",
+  "author": "Florian Roth (Nextron Systems), Nasreddine Bencherchali (Nextron Systems), X__Junior (Nextron Systems)"
+ },
+ "detect-event_rule-c74eac64ba": {
+  "id": "37b437cf-3fc5-4c8e-9c94-1d7c9aff842b",
+  "title": "Allow RDP Remote Assistance Feature",
+  "author": "frack113"
+ },
+ "detect-event_rule-c88a292ce4": {
+  "id": "999e8307-a775-4d5f-addc-4855632335be",
+  "title": "Potential BlackByte Ransomware Activity",
+  "author": "Florian Roth (Nextron Systems)"
+ },
+ "detect-event_rule-c94106a829": {
+  "id": "0718cd72-f316-4aa2-988f-838ea8533277",
+  "title": "Suspicious Start-Process PassThru",
+  "author": "frack113"
+ },
+ "detect-event_rule-ca35ced78b": {
+  "id": "f5d19838-41b5-476c-98d8-ba8af4929ee2",
+  "title": "LOL-Binary Copied From System Directory",
+  "author": "Nasreddine Bencherchali (Nextron Systems)"
+ },
+ "detect-event_rule-ca3d94c02f": {
+  "id": "d557dc06-62e8-4468-a8e8-7984124908ce",
+  "title": "HackTool - WinPwn Execution",
+  "author": "Swachchhanda Shrawan Poudel"
+ },
+ "detect-event_rule-cb5889e703": {
+  "id": "d4488827-73af-4f8d-9244-7b7662ef046e",
+  "title": "Change User Agents with WebRequest",
+  "author": "frack113"
+ },
+ "detect-event_rule-cdd82e756c": {
+  "id": "21d856f9-9281-4ded-9377-51a1a6e2a432",
+  "title": "Potential Persistence Via Logon Scripts - CommandLine",
+  "author": "Tom Ueltschi (@c_APT_ure)"
+ },
+ "detect-event_rule-cecc5729dd": {
+  "id": "c43a5405-e8e1-4221-9ac9-dbe3fa14e886",
+  "title": "System Language Discovery via Reg.Exe",
+  "author": "Marco Pedrinazzi (@pedrinazziM) (InTheCyber)"
+ },
+ "detect-event_rule-cf7b4ed991": {
+  "id": "68bcd73b-37ef-49cb-95fc-edc809730be6",
+  "title": "Potential Unquoted Service Path Reconnaissance Via Wmic.EXE",
+  "author": "Nasreddine Bencherchali (Nextron Systems)"
+ },
+ "detect-event_rule-d0e7927176": {
+  "id": "509e84b9-a71a-40e0-834f-05470369bd1e",
+  "title": "Default RDP Port Changed to Non Standard Port",
+  "author": "frack113"
+ },
+ "detect-event_rule-d1150ff833": {
+  "id": "cd8b36ac-8e4a-4c2f-a402-a29b8fbd5bca",
+  "title": "Suspicious File Creation Activity From Fake Recycle.Bin Folder",
+  "author": "X__Junior (Nextron Systems)"
+ },
+ "detect-event_rule-d237d65360": {
+  "id": "ddeff553-5233-4ae9-bbab-d64d2bd634be",
+  "title": "Data Copied To Clipboard Via Clip.EXE",
+  "author": "frack113"
+ },
+ "detect-event_rule-d2f877ac98": {
+  "id": "9a7afa56-4762-43eb-807d-c3dc9ffe211b",
+  "title": "Potential Data Exfiltration Over SMTP Via Send-MailMessage Cmdlet",
+  "author": "frack113"
+ },
+ "detect-event_rule-d3041f0430": {
+  "id": "089fc3d2-71e8-4763-a8a5-c97fbb0a403e",
+  "title": "Regsvr32 DLL Execution With Suspicious File Extension",
+  "author": "Florian Roth (Nextron Systems), frack113"
+ },
+ "detect-event_rule-d318fe10d4": {
+  "id": "27ba3207-dd30-4812-abbf-5d20c57d474e",
+  "title": "Suspicious Chromium Browser Instance Executed With Custom Extension",
+  "author": "Aedan Russell, frack113, X__Junior (Nextron Systems)"
+ },
+ "detect-event_rule-d43f153f5c": {
+  "id": "9cc85849-3b02-4cb5-b371-3a1ff54f2218",
+  "title": "File Download From IP URL Via Curl.EXE",
+  "author": "Nasreddine Bencherchali (Nextron Systems)"
+ },
+ "detect-event_rule-d4cf537978": {
+  "id": "3d3aa6cd-6272-44d6-8afc-7e88dfef7061",
+  "title": "Change Default File Association Via Assoc",
+  "author": "Timur Zinniatullin, oscd.community"
+ },
+ "detect-event_rule-d521180b5b": {
+  "id": "fa00b701-44c6-4679-994d-5a18afa8a707",
+  "title": "PUA - AdvancedRun Suspicious Execution",
+  "author": "Florian Roth (Nextron Systems)"
+ },
+ "detect-event_rule-d530e07294": {
+  "id": "54773c5f-f1cc-4703-9126-2f797d96a69d",
+  "title": "PUA - Advanced Port Scanner Execution",
+  "author": "Nasreddine Bencherchali (Nextron Systems)"
+ },
+ "detect-event_rule-d5b4721d10": {
+  "id": "a861d835-af37-4930-bcd6-5b178bfb54df",
+  "title": "Suspicious Kerberos Ticket Request via PowerShell Script - ScriptBlock",
+  "author": "frack113"
+ },
+ "detect-event_rule-d74de3b4de": {
+  "id": "9fc51a3c-81b3-4fa7-b35f-7c02cf10fd2d",
+  "title": "Usage Of Web Request Commands And Cmdlets",
+  "author": "James Pemberton / @4A616D6573, Endgame, JHasenbusch, oscd.community, Austin Songer @austinsonger"
+ },
+ "detect-event_rule-d8b10b1bae": {
+  "id": "554601fb-9b71-4bcc-abf4-21a611be4fde",
+  "title": "Suspicious Recursive Takeown",
+  "author": "frack113"
+ },
+ "detect-event_rule-d8b95145a9": {
+  "id": "4a2a2c3e-209f-4d01-b513-4155a540b469",
+  "title": "Suspicious MsiExec Embedding Parent",
+  "author": "frack113"
+ },
+ "detect-event_rule-d8d755751b": {
+  "id": "b447f7de-1e53-4cbf-bfb4-f1f6d0b04e4e",
+  "title": "Suspicious Binaries and Scripts in Public Folder",
+  "author": "The DFIR Report"
+ },
+ "detect-event_rule-d93a25f083": {
+  "id": "f772cee9-b7c2-4cb2-8f07-49870adc02e0",
+  "title": "Malicious Nishang PowerShell Commandlets",
+  "author": "Alec Costello"
+ },
+ "detect-event_rule-da64e599ef": {
+  "id": "d5866ddf-ce8f-4aea-b28e-d96485a20d3d",
+  "title": "Files With System Process Name In Unsuspected Locations",
+  "author": "Sander Wiebing, Tim Shelton, Nasreddine Bencherchali (Nextron Systems)"
+ },
+ "detect-event_rule-daec146e55": {
+  "id": "f376c8a7-a2d0-4ddc-aa0c-16c17236d962",
+  "title": "HackTool - Bloodhound/Sharphound Execution",
+  "author": "Florian Roth (Nextron Systems)"
+ },
+ "detect-event_rule-dbbec067fa": {
+  "id": "1228c958-e64e-4e71-92ad-7d429f4138ba",
+  "title": "Script Interpreter Execution From Suspicious Folder",
+  "author": "Florian Roth (Nextron Systems), Nasreddine Bencherchali (Nextron Systems)"
+ },
+ "detect-event_rule-dbf03fa765": {
+  "id": "52ff7941-8211-46f9-84f8-9903efb7077d",
+  "title": "HackTool - PPID Spoofing SelectMyParent Tool Execution",
+  "author": "Florian Roth (Nextron Systems)"
+ },
+ "detect-event_rule-dbf13302be": {
+  "id": "7b836d7f-179c-4ba4-90a7-a7e60afb48e6",
+  "title": "Execute Invoke-command on Remote Host",
+  "author": "frack113"
+ },
+ "detect-event_rule-dca6dd0fb3": {
+  "id": "fb843269-508c-4b76-8b8d-88679db22ce7",
+  "title": "Suspicious Execution of Powershell with Base64",
+  "author": "frack113"
+ },
+ "detect-event_rule-dcd03a45de": {
+  "id": "540703fb-a874-4385-a9d6-7cd1bfab268c",
+  "title": "Shai-Hulud Malware Indicators - Windows",
+  "author": "Swachchhanda Shrawan Poudel (Nextron Systems)"
+ },
+ "detect-event_rule-de8b278ca7": {
+  "id": "a2863fbc-d5cb-48d5-83fb-d976d4b1743b",
+  "title": "RDP Sensitive Settings Changed to Zero",
+  "author": "Samir Bousseaden, David ANDRE, Roberto Rodriguez @Cyb3rWard0g, Nasreddine Bencherchali"
+ },
+ "detect-event_rule-e00c6c7ad1": {
+  "id": "b9d9cc83-380b-4ba3-8d8f-60c0e7e2930c",
+  "title": "Suspicious PowerShell Encoded Command Patterns",
+  "author": "Florian Roth (Nextron Systems)"
+ },
+ "detect-event_rule-e02a92f7a5": {
+  "id": "b8fd0e93-ff58-4cbd-8f48-1c114e342e62",
+  "title": "Windows Binaries Write Suspicious Extensions",
+  "author": "Nasreddine Bencherchali (Nextron Systems)"
+ },
+ "detect-event_rule-e06b2c0bfd": {
+  "id": "b7a3c9a3-09ea-4934-8864-6a32cacd98d9",
+  "title": "Zip A Folder With PowerShell For Staging In Temp - PowerShell Script",
+  "author": "Nasreddine Bencherchali (Nextron Systems), frack113"
+ },
+ "detect-event_rule-e078cd4e66": {
+  "id": "6d44fb93-e7d2-475c-9d3d-54c9c1e33427",
+  "title": "BITS Transfer Job With Uncommon Or Suspicious Remote TLD",
+  "author": "Florian Roth (Nextron Systems)"
+ },
+ "detect-event_rule-e108c70567": {
+  "id": "ca2092a1-c273-4878-9b4b-0d60115bf5ea",
+  "title": "Suspicious Encoded PowerShell Command Line",
+  "author": "Florian Roth (Nextron Systems), Markus Neis, Jonhnathan Ribeiro, Daniil Yugoslavskiy, Anton Kutepov, oscd.community"
+ },
+ "detect-event_rule-e1de775aaf": {
+  "id": "056c7317-9a09-4bd4-9067-d051312752ea",
+  "title": "Powershell Executed From Headless ConHost Process",
+  "author": "Matt Anderson (Huntress)"
+ },
+ "detect-event_rule-e24bf43bf4": {
+  "id": "e88a6ddc-74f7-463b-9b26-f69fc0d2ce85",
+  "title": "New TimeProviders Registered With Uncommon DLL Name",
+  "author": "frack113"
+ },
+ "detect-event_rule-e25b9e08d4": {
+  "id": "d7662ff6-9e97-4596-a61d-9839e32dee8d",
+  "title": "Add SafeBoot Keys Via Reg Utility",
+  "author": "Nasreddine Bencherchali (Nextron Systems)"
+ },
+ "detect-event_rule-e519275a31": {
+  "id": "7773b877-5abb-4a3e-b9c9-fd0369b59b00",
+  "title": "WMIC Remote Command Execution",
+  "author": "frack113, Nasreddine Bencherchali (Nextron Systems)"
+ },
+ "detect-event_rule-e5f0d74d74": {
+  "id": "9d5a1274-922a-49d0-87f3-8c653483b909",
+  "title": "Uncommon System Information Discovery Via Wmic.EXE",
+  "author": "TropChaud"
+ },
+ "detect-event_rule-e601a2e094": {
+  "id": "83314318-052a-4c90-a1ad-660ece38d276",
+  "title": "Blackbyte Ransomware Registry",
+  "author": "frack113"
+ },
+ "detect-event_rule-e72b09e96f": {
+  "id": "5bac7a56-da88-4c27-922e-c81e113b20cb",
+  "title": "Github Self-Hosted Runner Execution",
+  "author": "Daniel Koifman (KoifSec)"
+ },
+ "detect-event_rule-e7913414fe": {
+  "id": "a6fc3c46-23b8-4996-9ea2-573f4c4d88c5",
+  "title": "RemoteFXvGPUDisablement Abuse Via AtomicTestHarnesses",
+  "author": "frack113"
+ },
+ "detect-event_rule-ea4fe5880f": {
+  "id": "b4dc61f5-6cce-468e-a608-b48b469feaa2",
+  "title": "DirLister Execution",
+  "author": "frack113"
+ },
+ "detect-event_rule-eabddcf93b": {
+  "id": "c539afac-c12a-46ed-b1bd-5a5567c9f045",
+  "title": "Potential Remote PowerShell Session Initiated",
+  "author": "Roberto Rodriguez @Cyb3rWard0g"
+ },
+ "detect-event_rule-eaf8196430": {
+  "id": "5b80a791-ad9b-4b75-bcc1-ad4e1e89c200",
+  "title": "File With Suspicious Extension Downloaded Via Bitsadmin",
+  "author": "Florian Roth (Nextron Systems), Nasreddine Bencherchali (Nextron Systems)"
+ },
+ "detect-event_rule-ed5b41ebc9": {
+  "id": "e32d4572-9826-4738-b651-95fa63747e8a",
+  "title": "Base64 Encoded PowerShell Command Detected",
+  "author": "Florian Roth (Nextron Systems)"
+ },
+ "detect-event_rule-ed6aa8fc14": {
+  "id": "c6438007-e081-42ce-9483-b067fbef33c3",
+  "title": "Powershell Timestomp",
+  "author": "frack113"
+ },
+ "detect-event_rule-ee6a98c8ab": {
+  "id": "45e112d0-7759-4c2a-aa36-9f8fb79d3393",
+  "title": "IE Change Domain Zone",
+  "author": "frack113"
+ },
+ "detect-event_rule-f06da68119": {
+  "id": "da34e323-1e65-42db-83be-a6725ac2caa3",
+  "title": "Potential Packet Capture Activity Via Start-NetEventSession - ScriptBlock",
+  "author": "frack113"
+ },
+ "detect-event_rule-f12c88521d": {
+  "id": "271de298-cc0e-4842-acd8-079a0a99ea65",
+  "title": "Windows Suspicious Child Process from Node.js - React2Shell",
+  "author": "Swachchhanda Shrawan Poudel (Nextron Systems), Nasreddine Bencherchali"
+ },
+ "detect-event_rule-f3e57cb7d3": {
+  "id": "81bcb81b-5b1f-474b-b373-52c871aaa7b1",
+  "title": "Stop Windows Service Via Sc.EXE",
+  "author": "Jakob Weinzettl, oscd.community, Nasreddine Bencherchali (Nextron Systems)"
+ },
+ "detect-event_rule-f4276916e0": {
+  "id": "762bb580-79b4-40f4-8b9e-9349ce1710f4",
+  "title": "Indirect Command Execution via SFTP ProxyCommand",
+  "author": "Swachchhanda Shrawan Poudel (Nextron Systems)"
+ },
+ "detect-event_rule-f5ad264d86": {
+  "id": "514e7e3e-b3b4-4a67-af60-be20f139198b",
+  "title": "PUA - AdFind.EXE Execution",
+  "author": "Swachchhanda Shrawan Poudel (Nextron Systems)"
+ },
+ "detect-event_rule-f5cf0e637c": {
+  "id": "ab9e3b40-0c85-4ba1-aede-455d226fd124",
+  "title": "Suspicious Redirection to Local Admin Share",
+  "author": "Florian Roth (Nextron Systems)"
+ },
+ "detect-event_rule-f6067922d1": {
+  "id": "5b768e71-86f2-4879-b448-81061cbae951",
+  "title": "Suspicious Manipulation Of Default Accounts Via Net.EXE",
+  "author": "Nasreddine Bencherchali (Nextron Systems)"
+ },
+ "detect-event_rule-f62203da3a": {
+  "id": "693a44e9-7f26-4cb6-b787-214867672d3a",
+  "title": "Sysmon File Executable Creation Detected",
+  "author": "frack113"
+ },
+ "detect-event_rule-f64c849b7d": {
+  "id": "05164d17-8e11-4d7d-973e-9e4962436b87",
+  "title": "ScreenConnect - SlashAndGrab Exploitation Indicators",
+  "author": "Nasreddine Bencherchali (Nextron Systems)"
+ },
+ "detect-event_rule-f6722d32d6": {
+  "id": "f8aebc67-a56d-4ec9-9fbe-7b0e8b7b4efd",
+  "title": "Hiding User Account Via SpecialAccounts Registry Key",
+  "author": "Nasreddine Bencherchali (Nextron Systems), frack113"
+ },
+ "detect-event_rule-f81b780f8a": {
+  "id": "9f5c1d59-33be-4e60-bcab-85d2f566effd",
+  "title": "Suspicious Process Access to LSASS with Dbgcore/Dbghelp DLLs",
+  "author": "Swachchhanda Shrawan Poudel (Nextron Systems)"
+ },
+ "detect-event_rule-f87f90831b": {
+  "id": "03d83090-8cba-44a0-b02f-0b756a050306",
+  "title": "Potential WinAPI Calls Via PowerShell Scripts",
+  "author": "Nasreddine Bencherchali (Nextron Systems), Nikita Nazarov, oscd.community"
+ },
+ "detect-event_rule-fb3d7cc68e": {
+  "id": "0f06a3a5-6a09-413f-8743-e6cf35561297",
+  "title": "WMI Event Subscription",
+  "author": "Tom Ueltschi (@c_APT_ure)"
+ },
+ "detect-event_rule-fe95d610c7": {
+  "id": "e92a4287-e072-4a40-9739-370c106bb750",
+  "title": "HackTool - SOAPHound Execution",
+  "author": "@kostastsale"
+ },
+ "detect-event_rule-ffe35fe8ea": {
+  "id": "1547e27c-3974-43e2-a7d7-7f484fb928ec",
+  "title": "Registry Persistence via Service in Safe Mode",
+  "author": "frack113"
+ },
+ "detect-event_technique-00419ac348": {
+  "id": "88d306e9-8e2d-4025-9768-28757d2732db",
+  "title": "Suspicious WSL Binary Hijack via Proxy Execution",
+  "author": "Swachchhanda Shrawan Poudel (Nextron Systems)"
+ },
+ "detect-event_technique-071bc977b4": {
+  "id": "509e84b9-a71a-40e0-834f-05470369bd1e",
+  "title": "Default RDP Port Changed to Non Standard Port",
+  "author": "frack113"
+ },
+ "detect-event_technique-090ab51f7f": {
+  "id": "b1ec66c6-f4d1-4b5c-96dd-af28ccae7727",
+  "title": "New Generic Credentials Added Via Cmdkey.EXE",
+  "author": "frack113, Nasreddine Bencherchali (Nextron Systems)"
+ },
+ "detect-event_technique-0aeb6983f0": {
+  "id": "8c521530-5169-495d-a199-0a3a881ad24e",
+  "title": "NTFS Alternate Data Stream",
+  "author": "Sami Ruohonen"
+ },
+ "detect-event_technique-0b608bb5ec": {
+  "id": "da2738f2-fadb-4394-afa7-0a0674885afa",
+  "title": "Sdclt Child Processes",
+  "author": "Roberto Rodriguez (Cyb3rWard0g), OTR (Open Threat Research)"
+ },
+ "detect-event_technique-0cbbeed4dd": {
+  "id": "52ff7941-8211-46f9-84f8-9903efb7077d",
+  "title": "HackTool - PPID Spoofing SelectMyParent Tool Execution",
+  "author": "Florian Roth (Nextron Systems)"
+ },
+ "detect-event_technique-0cf717e398": {
+  "id": "22154f0e-5132-4a54-aa78-cc62f6def531",
+  "title": "Vulnerable Driver Blocklist Registry Tampering Via CommandLine",
+  "author": "Swachchhanda Shrawan Poudel (Nextron Systems)"
+ },
+ "detect-event_technique-0f78a9bbff": {
+  "id": "cafeeba3-01da-4ab4-b6c4-a31b1d9730c7",
+  "title": "PrintBrm ZIP Creation of Extraction",
+  "author": "frack113"
+ },
+ "detect-event_technique-0f8c11137c": {
+  "id": "3215aa19-f060-4332-86d5-5602511f3ca8",
+  "title": "Suspicious LNK Double Extension File Created",
+  "author": "Nasreddine Bencherchali (Nextron Systems), frack113"
+ },
+ "detect-event_technique-0fe695ba75": {
+  "id": "b17ea6f7-6e90-447e-a799-e6c0a493d6ce",
+  "title": "Shadow Copies Creation Using Operating Systems Utilities",
+  "author": "Teymur Kheirkhabarov, Daniil Yugoslavskiy, oscd.community"
+ },
+ "detect-event_technique-10f969a95c": {
+  "id": "0f06a3a5-6a09-413f-8743-e6cf35561297",
+  "title": "WMI Event Subscription",
+  "author": "Tom Ueltschi (@c_APT_ure)"
+ },
+ "detect-event_technique-110f609e1e": {
+  "id": "83314318-052a-4c90-a1ad-660ece38d276",
+  "title": "Blackbyte Ransomware Registry",
+  "author": "frack113"
+ },
+ "detect-event_technique-1161b8d8c7": {
+  "id": "847d5ff3-8a31-4737-a970-aeae8fe21765",
+  "title": "Potential Tampering With Security Products Via WMIC",
+  "author": "Florian Roth (Nextron Systems), Nasreddine Bencherchali (Nextron Systems)"
+ },
+ "detect-event_technique-124ae07820": {
+  "id": "b28e58e4-2a72-4fae-bdee-0fbe904db642",
+  "title": "Windows Defender Real-time Protection Disabled",
+  "author": "J\u00e1n Tren\u010dansk\u00fd, frack113"
+ },
+ "detect-event_technique-126f87e63b": {
+  "id": "add64136-62e5-48ea-807e-88638d02df1e",
+  "title": "Fsutil Suspicious Invocation",
+  "author": "Ecco, E.M. Anhaus, oscd.community"
+ },
+ "detect-event_technique-13672271e6": {
+  "id": "bd1c6866-65fc-44b2-be51-5588fcff82b9",
+  "title": "Renamed Msdt.EXE Execution",
+  "author": "pH-T (Nextron Systems)"
+ },
+ "detect-event_technique-153ad8cf07": {
+  "id": "f7b5f842-a6af-4da5-9e95-e32478f3cd2f",
+  "title": "MsiExec Web Install",
+  "author": "Florian Roth (Nextron Systems)"
+ },
+ "detect-event_technique-158aad8976": {
+  "id": "c7dcacd0-cc59-4004-b0a4-1d6cdebe6f3e",
+  "title": "Disable Administrative Share Creation at Startup",
+  "author": "frack113"
+ },
+ "detect-event_technique-17a869778a": {
+  "id": "65236ec7-ace0-4f0c-82fd-737b04fd4dcb",
+  "title": "EVTX Created In Uncommon Location",
+  "author": "D3F7A5105"
+ },
+ "detect-event_technique-1a19475d2c": {
+  "id": "5e3cc4d8-3e68-43db-8656-eaaeefdec9cc",
+  "title": "Suspicious Invoke-WebRequest Execution",
+  "author": "Nasreddine Bencherchali (Nextron Systems)"
+ },
+ "detect-event_technique-1d684afb95": {
+  "id": "639c9081-f482-47d3-a0bd-ddee3d4ecd76",
+  "title": "All Backups Deleted Via Wbadmin.EXE",
+  "author": "frack113, Nasreddine Bencherchali (Nextron Systems)"
+ },
+ "detect-event_technique-1dc80a9e38": {
+  "id": "e568650b-5dcd-4658-8f34-ded0b1e13992",
+  "title": "Potential Product Class Reconnaissance Via Wmic.EXE",
+  "author": "Michael Haag, Florian Roth (Nextron Systems), juju4, oscd.community, Swachchhanda Shrawan Poudel (Nextron Systems)"
+ },
+ "detect-event_technique-20eb77e915": {
+  "id": "c0514f28-fdae-42df-b886-06e2b2bc5b37",
+  "title": "Service Startup Type Change Via Wmic.EXE",
+  "author": "Swachchhanda Shrawan Poudel (Nextron Systems)"
+ },
+ "detect-event_technique-21414e7198": {
+  "id": "19b08b1c-861d-4e75-a1ef-ea0c1baf202b",
+  "title": "Suspicious Download Via Certutil.EXE",
+  "author": "Florian Roth (Nextron Systems), Jonhnathan Ribeiro, oscd.community, Nasreddine Bencherchali (Nextron Systems)"
+ },
+ "detect-event_technique-21550f044e": {
+  "id": "b52e84a3-029e-4529-b09b-71d19dd27e94",
+  "title": "Remote Access Tool - AnyDesk Execution",
+  "author": "frack113"
+ },
+ "detect-event_technique-21dc1e41ae": {
+  "id": "83475063-b1c8-4774-9568-69bbda71a539",
+  "title": "Potential WSL InstallLocation Registry Key Modification",
+  "author": "Liran Ravich, Swachchhanda Shrawan Poudel (Nextron Systems)"
+ },
+ "detect-event_technique-23f25d677a": {
+  "id": "e593cf51-88db-4ee1-b920-37e89012a3c9",
+  "title": "Potentially Suspicious Rundll32 Activity",
+  "author": "juju4, Jonhnathan Ribeiro, oscd.community, Nasreddine Bencherchali (Nextron Systems)"
+ },
+ "detect-event_technique-247c5ea58c": {
+  "id": "4fe074b4-b833-4081-8f24-7dcfeca72b42",
+  "title": "Security Tools Keyword Lookup Via Findstr.EXE",
+  "author": "Nasreddine Bencherchali (Nextron Systems), frack113, MalGamy (Nextron Systems)"
+ },
+ "detect-event_technique-2522e88738": {
+  "id": "4ff4ad3e-9fb5-4a70-9962-d6ea58090318",
+  "title": "PowerShell Dynamic Module Invocation Via ExportedCommands Array Index - PS Script",
+  "author": "Norbert Ja\u015bniewicz (AlphaSOC)"
+ },
+ "detect-event_technique-266d479771": {
+  "id": "c539afac-c12a-46ed-b1bd-5a5567c9f045",
+  "title": "Potential Remote PowerShell Session Initiated",
+  "author": "Roberto Rodriguez @Cyb3rWard0g"
+ },
+ "detect-event_technique-26e597b297": {
+  "id": "36480ae1-a1cb-4eaa-a0d6-29801d7e9142",
+  "title": "Potential Defense Evasion Via Binary Rename",
+  "author": "Matthew Green @mgreen27, Ecco, James Pemberton @4A616D6573, oscd.community, Andreas Hunkeler (@Karneades)"
+ },
+ "detect-event_technique-27bbe9bf9b": {
+  "id": "2b140a5c-dc02-4bb8-b6b1-8bdb45714cde",
+  "title": "System Control Panel Item Loaded From Uncommon Location",
+  "author": "Anish Bogati"
+ },
+ "detect-event_technique-292ce18589": {
+  "id": "3a9b8c1e-5b2e-4f7a-9d1c-2a7f3b6e1c55",
+  "title": "RunMRU Registry Key Deletion - Registry",
+  "author": "Swachchhanda Shrawan Poudel (Nextron Systems)"
+ },
+ "detect-event_technique-2ab12567cb": {
+  "id": "d85873ef-a0f8-4c48-a53a-6b621f11729d",
+  "title": "Remote Access Tool - LogMeIn Execution",
+  "author": "frack113"
+ },
+ "detect-event_technique-2bcb2a0164": {
+  "id": "fecfd1a1-cc78-4313-a1ea-2ee2e8ec27a7",
+  "title": "PowerShell Logging Disabled Via Registry Key Tampering",
+  "author": "frack113"
+ },
+ "detect-event_technique-2bf79bd66e": {
+  "id": "6225c53a-a96e-4235-b28f-8d7997cd96eb",
+  "title": "Hypervisor-protected Code Integrity (HVCI) Related Registry Tampering Via CommandLine",
+  "author": "Swachchhanda Shrawan Poudel (Nextron Systems)"
+ },
+ "detect-event_technique-2e9ffad3ed": {
+  "id": "d526c60a-e236-4011-b165-831ffa52ab70",
+  "title": "Windows Vulnerable Driver Blocklist Disabled",
+  "author": "Swachchhanda Shrawan Poudel (Nextron Systems)"
+ },
+ "detect-event_technique-308210e5ed": {
+  "id": "bd5971a7-626d-46ab-8176-ed643f694f68",
+  "title": "Extracting Information with PowerShell",
+  "author": "frack113"
+ },
+ "detect-event_technique-30df142c4c": {
+  "id": "ddeff553-5233-4ae9-bbab-d64d2bd634be",
+  "title": "Data Copied To Clipboard Via Clip.EXE",
+  "author": "frack113"
+ },
+ "detect-event_technique-31435f48f2": {
+  "id": "84f52741-8834-4a8c-a413-2eb2269aa6c8",
+  "title": "DllUnregisterServer Function Call Via Msiexec.EXE",
+  "author": "frack113"
+ },
+ "detect-event_technique-31a3ae9b76": {
+  "id": "c4eeeeae-89f4-43a7-8b48-8d1bdfa66c78",
+  "title": "Scheduled Task Executing Encoded Payload from Registry",
+  "author": "pH-T (Nextron Systems), @Kostastsale, TheDFIRReport, X__Junior (Nextron Systems), Nasreddine Bencherchali (Nextron Systems)"
+ },
+ "detect-event_technique-3225d4ef17": {
+  "id": "d7b81144-b866-48a4-9bcc-275dc69d870e",
+  "title": "Windows EventLog Autologger Session Registry Modification Via CommandLine",
+  "author": "Swachchhanda Shrawan Poudel (Nextron Systems)"
+ },
+ "detect-event_technique-329bf7bfc8": {
+  "id": "88d6e60c-759d-4ac1-a447-c0f1466c2d21",
+  "title": "Chromium Browser Instance Executed With Custom Extension",
+  "author": "Aedan Russell, frack113, X__Junior (Nextron Systems)"
+ },
+ "detect-event_technique-347d1d06e1": {
+  "id": "762bb580-79b4-40f4-8b9e-9349ce1710f4",
+  "title": "Indirect Command Execution via SFTP ProxyCommand",
+  "author": "Swachchhanda Shrawan Poudel (Nextron Systems)"
+ },
+ "detect-event_technique-34fc509da0": {
+  "id": "7530cd3d-7671-43e3-b209-976966f6ea48",
+  "title": "Renamed CURL.EXE Execution",
+  "author": "X__Junior (Nextron Systems)"
+ },
+ "detect-event_technique-3546f9c35b": {
+  "id": "a0edd39f-a0c6-4c17-8141-261f958e8d8f",
+  "title": "PowerShell Remote Session Creation",
+  "author": "frack113"
+ },
+ "detect-event_technique-35e3a5a2b6": {
+  "id": "5b80a791-ad9b-4b75-bcc1-ad4e1e89c200",
+  "title": "File With Suspicious Extension Downloaded Via Bitsadmin",
+  "author": "Florian Roth (Nextron Systems), Nasreddine Bencherchali (Nextron Systems)"
+ },
+ "detect-event_technique-37f0f8c6a5": {
+  "id": "bae7c70b-8569-44e9-accf-b30073da8a5d",
+  "title": "Shai-Hulud 2.0 Malicious NPM Package Installation",
+  "author": "Swachchhanda Shrawan Poudel (Nextron Systems)"
+ },
+ "detect-event_technique-387b1b8cb3": {
+  "id": "27ba3207-dd30-4812-abbf-5d20c57d474e",
+  "title": "Suspicious Chromium Browser Instance Executed With Custom Extension",
+  "author": "Aedan Russell, frack113, X__Junior (Nextron Systems)"
+ },
+ "detect-event_technique-3aa162c572": {
+  "id": "b7e2a8d4-74bb-4b78-adc9-3f92af2d4829",
+  "title": "Reg Add Suspicious Paths",
+  "author": "frack113, Nasreddine Bencherchali (Nextron Systems)"
+ },
+ "detect-event_technique-3ab9e42385": {
+  "id": "b2815d0d-7481-4bf0-9b6c-a4c48a94b349",
+  "title": "PowerShell Get-Process LSASS",
+  "author": "Florian Roth (Nextron Systems)"
+ },
+ "detect-event_technique-3da22c265b": {
+  "id": "530576ee-3b62-4bce-9a03-9aac6c61788a",
+  "title": "Suspicious WSL Binary Masquerading",
+  "author": "Swachchhanda Shrawan Poudel (Nextron Systems)"
+ },
+ "detect-event_technique-3f037b292e": {
+  "id": "0900463c-b33b-49a8-be1d-552a3b553dae",
+  "title": "Potential Hidden Directory Creation Via NTFS INDEX_ALLOCATION Stream - CLI",
+  "author": "Nasreddine Bencherchali (Nextron Systems), Scoubi (@ScoubiMtl)"
+ },
+ "detect-event_technique-3f107e23e4": {
+  "id": "9cd55b6c-430a-4fa9-96f4-7cadf5229e9f",
+  "title": "EventLog Query Requests By Builtin Utilities",
+  "author": "Ali Alwashali, Nasreddine Bencherchali (Nextron Systems)"
+ },
+ "detect-event_technique-432166ffce": {
+  "id": "058f4380-962d-40a5-afce-50207d36d7e2",
+  "title": "HackTool - CrackMapExec Execution Patterns",
+  "author": "Thomas Patzke"
+ },
+ "detect-event_technique-4429141254": {
+  "id": "f37b4bce-49d0-4087-9f5b-58bffda77316",
+  "title": "Potential AutoLogger Sessions Tampering",
+  "author": "Nasreddine Bencherchali (Nextron Systems)"
+ },
+ "detect-event_technique-443fabbaf0": {
+  "id": "68bcd73b-37ef-49cb-95fc-edc809730be6",
+  "title": "Potential Unquoted Service Path Reconnaissance Via Wmic.EXE",
+  "author": "Nasreddine Bencherchali (Nextron Systems)"
+ },
+ "detect-event_technique-447a5f7beb": {
+  "id": "44030449-b0df-4c94-aae1-502359ab28ee",
+  "title": "PUA - TruffleHog Execution",
+  "author": "Swachchhanda Shrawan Poudel (Nextron Systems)"
+ },
+ "detect-event_technique-475f6d7958": {
+  "id": "1228c958-e64e-4e71-92ad-7d429f4138ba",
+  "title": "Script Interpreter Execution From Suspicious Folder",
+  "author": "Florian Roth (Nextron Systems), Nasreddine Bencherchali (Nextron Systems)"
+ },
+ "detect-event_technique-4abddb6484": {
+  "id": "a9723fcc-881c-424c-8709-fd61442ab3c3",
+  "title": "Recon Information for Export with PowerShell",
+  "author": "frack113"
+ },
+ "detect-event_technique-4df1a1ebc5": {
+  "id": "5a6b7c8d-9e0f-1a2b-3c4d-5e6f7a8b9c0d",
+  "title": "Cmd Launched with Hidden Start Flags to Suspicious Targets",
+  "author": "Vladan Sekulic, Swachchhanda Shrawan Poudel (Nextron Systems)"
+ },
+ "detect-event_technique-4ec8de6c05": {
+  "id": "1277f594-a7d1-4f28-a2d3-73af5cbeab43",
+  "title": "Windows Shell/Scripting Application File Write to Suspicious Folder",
+  "author": "Florian Roth (Nextron Systems)"
+ },
+ "detect-event_technique-4f945cf57a": {
+  "id": "d36f87ea-c403-44d2-aa79-1a0ac7c24456",
+  "title": "PUA - RemCom Default Named Pipe",
+  "author": "Nikita Nazarov, oscd.community, Nasreddine Bencherchali (Nextron Systems)"
+ },
+ "detect-event_technique-515d0af994": {
+  "id": "9711de76-5d4f-4c50-a94f-21e4e8f8384d",
+  "title": "Installation of TeamViewer Desktop",
+  "author": "frack113"
+ },
+ "detect-event_technique-51cad42bdd": {
+  "id": "4b046706-5789-4673-b111-66f25fe99534",
+  "title": "Deleted Data Overwritten Via Cipher.EXE",
+  "author": "frack113"
+ },
+ "detect-event_technique-530ad253ab": {
+  "id": "f2c64357-b1d2-41b7-849f-34d2682c0fad",
+  "title": "Suspicious Command Patterns In Scheduled Task Creation",
+  "author": "Florian Roth (Nextron Systems)"
+ },
+ "detect-event_technique-534a583e17": {
+  "id": "2704ab9e-afe2-4854-a3b1-0c0706d03578",
+  "title": "HackTool - Dumpert Process Dumper Execution",
+  "author": "Florian Roth (Nextron Systems)"
+ },
+ "detect-event_technique-580d6686b4": {
+  "id": "c73124a7-3e89-44a3-bdc1-25fe4df754b1",
+  "title": "Copy From VolumeShadowCopy Via Cmd.EXE",
+  "author": "Max Altgelt (Nextron Systems), Tobias Michalski (Nextron Systems)"
+ },
+ "detect-event_technique-586c0bff9d": {
+  "id": "2e65275c-8288-4ab4-aeb7-6274f58b6b20",
+  "title": "Procdump Execution",
+  "author": "Florian Roth (Nextron Systems)"
+ },
+ "detect-event_technique-5915d4f37f": {
+  "id": "45e112d0-7759-4c2a-aa36-9f8fb79d3393",
+  "title": "IE Change Domain Zone",
+  "author": "frack113"
+ },
+ "detect-event_technique-5a20692d03": {
+  "id": "419dbf2b-8a9b-4bea-bf99-7544b050ec8d",
+  "title": "Microsoft Workflow Compiler Execution",
+  "author": "Nik Seetharaman, frack113"
+ },
+ "detect-event_technique-5a65d702b5": {
+  "id": "f772cee9-b7c2-4cb2-8f07-49870adc02e0",
+  "title": "Malicious Nishang PowerShell Commandlets",
+  "author": "Alec Costello"
+ },
+ "detect-event_technique-5b504db2e8": {
+  "id": "98c5aeef-32d5-492f-b174-64a691896d25",
+  "title": "Service Security Descriptor Tampering Via Sc.EXE",
+  "author": "Nasreddine Bencherchali (Nextron Systems)"
+ },
+ "detect-event_technique-5b5ff8c817": {
+  "id": "7124aebe-4cd7-4ccb-8df0-6d6b93c96795",
+  "title": "Suspicious Kernel Dump Using Dtrace",
+  "author": "Florian Roth (Nextron Systems)"
+ },
+ "detect-event_technique-5e5d3c0659": {
+  "id": "0c3ebe9f-df09-4e00-be0f-73d4ca8d62f6",
+  "title": "PowerShell Dynamic Module Invocation Via ExportedCommands Array Index",
+  "author": "Norbert Ja\u015bniewicz (AlphaSOC), Swachchhanda Shrawan Poudel (Nextron Systems)"
+ },
+ "detect-event_technique-5fb1137baa": {
+  "id": "15434e33-5027-4914-88d5-3d4145ec25a9",
+  "title": "Potential Product Reconnaissance Via Wmic.EXE",
+  "author": "Nasreddine Bencherchali"
+ },
+ "detect-event_technique-5fc7875c79": {
+  "id": "66e563f9-1cbd-4a22-a957-d8b7c0f44372",
+  "title": "HackTool - XORDump Execution",
+  "author": "Florian Roth (Nextron Systems)"
+ },
+ "detect-event_technique-619e45b6bb": {
+  "id": "f9f62824-de4e-40ca-afe7-8358f76a876d",
+  "title": "Suspicious WSL InstallLocation Registry Key Modification Via CommandLine",
+  "author": "Swachchhanda Shrawan Poudel (Nextron Systems)"
+ },
+ "detect-event_technique-633756490c": {
+  "id": "b8fd0e93-ff58-4cbd-8f48-1c114e342e62",
+  "title": "Windows Binaries Write Suspicious Extensions",
+  "author": "Nasreddine Bencherchali (Nextron Systems)"
+ },
+ "detect-event_technique-64c101f70e": {
+  "id": "efc21479-9e83-41da-8cf1-122e06ba8db3",
+  "title": "HackTool - NetExec File Indicators",
+  "author": "Swachchhanda Shrawan Poudel (Nextron Systems)"
+ },
+ "detect-event_technique-655ec10bac": {
+  "id": "eca81e8d-09e1-4d04-8614-c91f44fd0519",
+  "title": "New Firewall Rule Added In Windows Firewall Exception List Via WmiPrvSE.EXE",
+  "author": "frack113, Nasreddine Bencherchali (Nextron Systems)"
+ },
+ "detect-event_technique-6562b697cc": {
+  "id": "460479f3-80b7-42da-9c43-2cc1d54dbccd",
+  "title": "Creation of a Local Hidden User Account by Registry",
+  "author": "Christian Burkard (Nextron Systems)"
+ },
+ "detect-event_technique-65dbc54c67": {
+  "id": "73921b9c-cafd-4446-b0c6-fdb0ace42bc0",
+  "title": "Windows Credential Guard Disabled - Registry",
+  "author": "Swachchhanda Shrawan Poudel (Nextron Systems)"
+ },
+ "detect-event_technique-66be4b2da0": {
+  "id": "a861d835-af37-4930-bcd6-5b178bfb54df",
+  "title": "Suspicious Kerberos Ticket Request via PowerShell Script - ScriptBlock",
+  "author": "frack113"
+ },
+ "detect-event_technique-6715379c61": {
+  "id": "c1337eb8-921a-4b59-855b-4ba188ddcc42",
+  "title": "Deletion of Volume Shadow Copies via WMI with PowerShell - PS Script",
+  "author": "Tim Rauch, frack113"
+ },
+ "detect-event_technique-6786618f68": {
+  "id": "4d07b1f4-cb00-4470-b9f8-b0191d48ff52",
+  "title": "DNS Query To Remote Access Software Domain From Non-Browser App",
+  "author": "frack113, Connor Martin"
+ },
+ "detect-event_technique-6e38dab256": {
+  "id": "f576a613-2392-4067-9d1a-9345fb58d8d1",
+  "title": "Automated Collection Command Prompt",
+  "author": "frack113"
+ },
+ "detect-event_technique-6ed97d3fd6": {
+  "id": "dfd2fcb7-8bd5-4daa-b132-5adb61d6ad45",
+  "title": "Windows Hotfix Updates Reconnaissance Via Wmic.EXE",
+  "author": "Nasreddine Bencherchali (Nextron Systems)"
+ },
+ "detect-event_technique-6f62b4ed31": {
+  "id": "5b768e71-86f2-4879-b448-81061cbae951",
+  "title": "Suspicious Manipulation Of Default Accounts Via Net.EXE",
+  "author": "Nasreddine Bencherchali (Nextron Systems)"
+ },
+ "detect-event_technique-7249779485": {
+  "id": "ba3f5c1b-6272-4119-9dbd-0bc8d21c2702",
+  "title": "Potential WinAPI Calls Via CommandLine",
+  "author": "Nasreddine Bencherchali (Nextron Systems)"
+ },
+ "detect-event_technique-74b5cf32cc": {
+  "id": "df6ecb8b-7822-4f4b-b412-08f524b4576c",
+  "title": "Creation Of Non-Existent System DLL",
+  "author": "Nasreddine Bencherchali (Nextron Systems), fornotes"
+ },
+ "detect-event_technique-74c0e8b79e": {
+  "id": "0f0450f3-8b47-441e-a31b-15a91dc243e2",
+  "title": "Potential DLL File Download Via PowerShell Invoke-WebRequest",
+  "author": "Florian Roth (Nextron Systems), Hieu Tran"
+ },
+ "detect-event_technique-77c11130b1": {
+  "id": "36fbec91-fa1b-4d5d-8df1-8d8edcb632ad",
+  "title": "Code Executed Via Office Add-in XLL File",
+  "author": "frack113"
+ },
+ "detect-event_technique-7912c92c7e": {
+  "id": "d7bcd677-645d-4691-a8d4-7a5602b780d1",
+  "title": "Potential PowerShell Command Line Obfuscation",
+  "author": "Teymur Kheirkhabarov (idea), Vasiliy Burov (rule), oscd.community, Tim Shelton (fp)"
+ },
+ "detect-event_technique-7abb49d6f1": {
+  "id": "8a1b2c3d-4e5f-6789-abcd-ef1234567890",
+  "title": "PUA - Memory Dump Mount Via MemProcFS",
+  "author": "Swachchhanda Shrawan Poudel (Nextron Systems)"
+ },
+ "detect-event_technique-7cc0ab6b66": {
+  "id": "d4488827-73af-4f8d-9244-7b7662ef046e",
+  "title": "Change User Agents with WebRequest",
+  "author": "frack113"
+ },
+ "detect-event_technique-7ec4e08cca": {
+  "id": "09576804-7a05-458e-a817-eb718ca91f54",
+  "title": "Suspicious PowerShell IEX Execution Patterns",
+  "author": "Florian Roth (Nextron Systems), Nasreddine Bencherchali (Nextron Systems)"
+ },
+ "detect-event_technique-7eed5963ac": {
+  "id": "8f3ab69a-aa22-4943-aa58-e0a52fdf6818",
+  "title": "User Shell Folders Registry Modification via CommandLine",
+  "author": "Swachchhanda Shrawan Poudel (Nextron Systems)"
+ },
+ "detect-event_technique-800d318f37": {
+  "id": "c598cc0c-9e70-4852-b9eb-8921af79f598",
+  "title": "Hacktool - EDR-Freeze Execution",
+  "author": "Swachchhanda Shrawan Poudel (Nextron Systems)"
+ },
+ "detect-event_technique-82aac6dfd6": {
+  "id": "d557dc06-62e8-4468-a8e8-7984124908ce",
+  "title": "HackTool - WinPwn Execution",
+  "author": "Swachchhanda Shrawan Poudel"
+ },
+ "detect-event_technique-83dc1ed8ee": {
+  "id": "5947497f-1aa4-41dd-9693-c9848d58727d",
+  "title": "Suspicious Unblock-File",
+  "author": "frack113"
+ },
+ "detect-event_technique-842703647c": {
+  "id": "9a132afa-654e-11eb-ae93-0242ac130002",
+  "title": "PUA - AdFind Suspicious Execution",
+  "author": "Janantha Marasinghe (https://github.com/blueteam0ps), FPT.EagleEye Team, omkar72, oscd.community"
+ },
+ "detect-event_technique-8449e1ce10": {
+  "id": "e54279c7-4910-4e2c-902c-c56a25b549f6",
+  "title": "Windows AppX Deployment Full Trust Package Installation",
+  "author": "Michael Haag, Swachchhanda Shrawan Poudel (Nextron Systems)"
+ },
+ "detect-event_technique-84b97130d0": {
+  "id": "349d891d-fef0-4fe4-bc53-eee623a15969",
+  "title": "Use Short Name Path in Command Line",
+  "author": "frack113, Nasreddine Bencherchali"
+ },
+ "detect-event_technique-84ce43255d": {
+  "id": "81bcb81b-5b1f-474b-b373-52c871aaa7b1",
+  "title": "Stop Windows Service Via Sc.EXE",
+  "author": "Jakob Weinzettl, oscd.community, Nasreddine Bencherchali (Nextron Systems)"
+ },
+ "detect-event_technique-8668909047": {
+  "id": "e88a6ddc-74f7-463b-9b26-f69fc0d2ce85",
+  "title": "New TimeProviders Registered With Uncommon DLL Name",
+  "author": "frack113"
+ },
+ "detect-event_technique-86ea350548": {
+  "id": "060c3ef1-fd0a-4091-bf46-e7d625f60b73",
+  "title": "Suspicious Get-ADReplAccount",
+  "author": "frack113"
+ },
+ "detect-event_technique-88feee42a0": {
+  "id": "a6fc3c46-23b8-4996-9ea2-573f4c4d88c5",
+  "title": "RemoteFXvGPUDisablement Abuse Via AtomicTestHarnesses",
+  "author": "frack113"
+ },
+ "detect-event_technique-892e29ecd7": {
+  "id": "14c71865-6cd3-44ae-adaa-1db923fae5f2",
+  "title": "Tamper Windows Defender - ScriptBlockLogging",
+  "author": "frack113, elhoim, Tim Shelton (fps, alias support), Swachchhanda Shrawan Poudel, Nasreddine Bencherchali (Nextron Systems)"
+ },
+ "detect-event_technique-89e628ba7b": {
+  "id": "e2482f8d-3443-4237-b906-cc145d87a076",
+  "title": "Disable Internal Tools or Feature in Registry",
+  "author": "frack113, Nasreddine Bencherchali (Nextron Systems), CrimpSec"
+ },
+ "detect-event_technique-8c6f67f069": {
+  "id": "b2317cfa-4a47-4ead-b3ff-297438c0bc2d",
+  "title": "HackTool - SharpView Execution",
+  "author": "frack113"
+ },
+ "detect-event_technique-8c770cd759": {
+  "id": "724ea201-6514-4f38-9739-e5973c34f49a",
+  "title": "Bypass UAC Using SilentCleanup Task",
+  "author": "frack113, Nextron Systems"
+ },
+ "detect-event_technique-8dc0888b04": {
+  "id": "992a6cae-db6a-43c8-9cec-76d7195c96fc",
+  "title": "Outbound Network Connection Initiated By Script Interpreter",
+  "author": "frack113, Florian Roth (Nextron Systems)"
+ },
+ "detect-event_technique-8f1196b5d9": {
+  "id": "602a1f13-c640-4d73-b053-be9a2fa58b96",
+  "title": "HackTool - Powerup Write Hijack DLL",
+  "author": "Subhash Popuri (@pbssubhash)"
+ },
+ "detect-event_technique-8fa2ca5476": {
+  "id": "4e485d01-e18a-43f6-a46b-ef20496fa9d3",
+  "title": "Windows Mail App Mailbox Access Via PowerShell Script",
+  "author": "frack113"
+ },
+ "detect-event_technique-90752ff953": {
+  "id": "79df3f68-dccb-48e9-9171-b75cbc37c51d",
+  "title": "Potential Lateral Movement via Windows Remote Shell",
+  "author": "Liran Ravich"
+ },
+ "detect-event_technique-90acdbf2af": {
+  "id": "62f7c9bf-9135-49b2-8aeb-1e54a6ecc13c",
+  "title": "Tor Client/Browser Execution",
+  "author": "frack113"
+ },
+ "detect-event_technique-90e566165c": {
+  "id": "08249dc0-a28d-4555-8ba5-9255a198e08c",
+  "title": "Local Network Connection Initiated By Script Interpreter",
+  "author": "frack113"
+ },
+ "detect-event_technique-9375f6cf0d": {
+  "id": "f91e51c9-f344-4b32-969b-0b6f6b8537d4",
+  "title": "Renamed Schtasks Execution",
+  "author": "Swachchhanda Shrawan Poudel (Nextron Systems)"
+ },
+ "detect-event_technique-9623cf7f13": {
+  "id": "9b4e7c2a-3f6d-4a8b-b5e9-1c7d3f2e6a4b",
+  "title": "RedSun - Named Pipe Created",
+  "author": "Swachchhanda Shrawan Poudel (Nextron Systems), @unresolvedhost"
+ },
+ "detect-event_technique-96f33a96a1": {
+  "id": "07f8bdc2-c9b3-472a-9817-5a670b872f53",
+  "title": "Potential Reconnaissance For Cached Credentials Via Cmdkey.EXE",
+  "author": "jmallette, Florian Roth (Nextron Systems), Nasreddine Bencherchali (Nextron Systems)"
+ },
+ "detect-event_technique-9a36ceb63d": {
+  "id": "979baf41-ca44-4540-9d0c-4fcef3b5a3a4",
+  "title": "Potential File Extension Spoofing Using Right-to-Left Override",
+  "author": "Jonathan Peters (Nextron Systems), Florian Roth (Nextron Systems), Swachchhanda Shrawan Poudel (Nextron Systems)"
+ },
+ "detect-event_technique-9a8f9f5bae": {
+  "id": "517490a7-115a-48c6-8862-1a481504d5a8",
+  "title": "Potential Shim Database Persistence via Sdbinst.EXE",
+  "author": "Markus Neis"
+ },
+ "detect-event_technique-9c39a797a3": {
+  "id": "899133d5-4d7c-4a7f-94ee-27355c879d90",
+  "title": "Python Inline Command Execution",
+  "author": "Nasreddine Bencherchali (Nextron Systems)"
+ },
+ "detect-event_technique-9c6047bfaa": {
+  "id": "1321dc4e-a1fe-481d-a016-52c45f0c8b4f",
+  "title": "Windows Defender Exclusions Added",
+  "author": "Christian Burkard (Nextron Systems)"
+ },
+ "detect-event_technique-9c9e9866ac": {
+  "id": "e4a6b256-3e47-40fc-89d2-7a477edd6915",
+  "title": "System File Execution Location Anomaly",
+  "author": "Florian Roth (Nextron Systems), Patrick Bareiss, Anton Kutepov, oscd.community, Nasreddine Bencherchali (Nextron Systems)"
+ },
+ "detect-event_technique-9ca0ad6631": {
+  "id": "a4694263-59a8-4608-a3a0-6f8d3a51664c",
+  "title": "Suspicious Key Manager Access",
+  "author": "Florian Roth (Nextron Systems)"
+ },
+ "detect-event_technique-9dc8fba00b": {
+  "id": "87e3c4e8-a6a8-4ad9-bb4f-46e7ff99a180",
+  "title": "Change PowerShell Policies to an Insecure Level",
+  "author": "frack113"
+ },
+ "detect-event_technique-9f5407ffaf": {
+  "id": "aa2efee7-34dd-446e-8a37-40790a66efd7",
+  "title": "Recon Information for Export with Command Prompt",
+  "author": "frack113"
+ },
+ "detect-event_technique-a1822aabae": {
+  "id": "5cdb711b-5740-4fb2-ba88-f7945027afac",
+  "title": "Rundll32 UNC Path Execution",
+  "author": "Nasreddine Bencherchali (Nextron Systems)"
+ },
+ "detect-event_technique-a2afe86891": {
+  "id": "ad691d92-15f2-4181-9aa4-723c74f9ddc3",
+  "title": "Potential Defense Evasion Via Right-to-Left Override",
+  "author": "Micah Babinski, @micahbabinski, Swachchhanda Shrawan Poudel (Nextron Systems), Luc G\u00e9naux"
+ },
+ "detect-event_technique-a8255e0d45": {
+  "id": "c43a5405-e8e1-4221-9ac9-dbe3fa14e886",
+  "title": "System Language Discovery via Reg.Exe",
+  "author": "Marco Pedrinazzi (@pedrinazziM) (InTheCyber)"
+ },
+ "detect-event_technique-a8ccdda2f9": {
+  "id": "416bc4a2-7217-4519-8dc7-c3271817f1d5",
+  "title": "Suspicious Loading of Dbgcore/Dbghelp DLLs from Uncommon Location",
+  "author": "Swachchhanda Shrawan Poudel (Nextron Systems)"
+ },
+ "detect-event_technique-a8e4e63d0d": {
+  "id": "d95de845-b83c-4a9a-8a6a-4fc802ebf6c0",
+  "title": "Suspicious Group And Account Reconnaissance Activity Using Net.EXE",
+  "author": "Florian Roth (Nextron Systems), omkar72, @svch0st, Nasreddine Bencherchali (Nextron Systems)"
+ },
+ "detect-event_technique-a9d1438c36": {
+  "id": "7b836d7f-179c-4ba4-90a7-a7e60afb48e6",
+  "title": "Execute Invoke-command on Remote Host",
+  "author": "frack113"
+ },
+ "detect-event_technique-aa5859ceaf": {
+  "id": "42a5f1e7-9603-4f6d-97ae-3f37d130d794",
+  "title": "Suspicious File Downloaded From File-Sharing Website Via Certutil.EXE",
+  "author": "Nasreddine Bencherchali (Nextron Systems)"
+ },
+ "detect-event_technique-adccfd4a89": {
+  "id": "7dbbcac2-57a0-45ac-b306-ff30a8bd2981",
+  "title": "Windows AMSI Related Registry Tampering Via CommandLine",
+  "author": "Swachchhanda Shrawan Poudel (Nextron Systems)"
+ },
+ "detect-event_technique-ae2aa39ccd": {
+  "id": "45a594aa-1fbd-4972-a809-ff5a99dd81b8",
+  "title": "Run PowerShell Script from ADS",
+  "author": "Sergey Soldatov, Kaspersky Lab, oscd.community"
+ },
+ "detect-event_technique-aee4c86d3e": {
+  "id": "e312efd0-35a1-407f-8439-b8d434b438a6",
+  "title": "Potential PowerShell Obfuscation Via WCHAR/CHAR",
+  "author": "Florian Roth (Nextron Systems)"
+ },
+ "detect-event_technique-b11a6d3528": {
+  "id": "271de298-cc0e-4842-acd8-079a0a99ea65",
+  "title": "Windows Suspicious Child Process from Node.js - React2Shell",
+  "author": "Swachchhanda Shrawan Poudel (Nextron Systems), Nasreddine Bencherchali"
+ },
+ "detect-event_technique-b11f707bfd": {
+  "id": "056c7317-9a09-4bd4-9067-d051312752ea",
+  "title": "Powershell Executed From Headless ConHost Process",
+  "author": "Matt Anderson (Huntress)"
+ },
+ "detect-event_technique-b271e45f4b": {
+  "id": "ed74fe75-7594-4b4b-ae38-e38e3fd2eb23",
+  "title": "Outbound RDP Connections Over Non-Standard Tools",
+  "author": "Markus Neis"
+ },
+ "detect-event_technique-b2c62fa683": {
+  "id": "189e3b02-82b2-4b90-9662-411eb64486d4",
+  "title": "Potential Invoke-Mimikatz PowerShell Script",
+  "author": "Tim Rauch, Elastic (idea)"
+ },
+ "detect-event_technique-b3682d5c27": {
+  "id": "b447f7de-1e53-4cbf-bfb4-f1f6d0b04e4e",
+  "title": "Suspicious Binaries and Scripts in Public Folder",
+  "author": "The DFIR Report"
+ },
+ "detect-event_technique-b3edfb5067": {
+  "id": "74a12f18-505c-4114-8d0b-8448dd5485c6",
+  "title": "PUA - Nimgrab Execution",
+  "author": "frack113"
+ },
+ "detect-event_technique-b520ac8a44": {
+  "id": "1547e27c-3974-43e2-a7d7-7f484fb928ec",
+  "title": "Registry Persistence via Service in Safe Mode",
+  "author": "frack113"
+ },
+ "detect-event_technique-b68eaa3e0d": {
+  "id": "78aa1347-1517-4454-9982-b338d6df8343",
+  "title": "Powershell MsXml COM Object",
+  "author": "frack113, MatilJ"
+ },
+ "detect-event_technique-b71dd2eb57": {
+  "id": "da92713f-ca2d-4fab-8320-098013d3f43a",
+  "title": "Windows Defender Disabled Via SystemSettingsAdminFlows.EXE",
+  "author": "Chirag Damani (KPMG India), Swachchhanda Shrawan Poudel (Nextron Systems)"
+ },
+ "detect-event_technique-b80e76daa6": {
+  "id": "ccb5742c-c248-4982-8c5c-5571b9275ad3",
+  "title": "Recon Command Output Piped To Findstr.EXE",
+  "author": "Nasreddine Bencherchali (Nextron Systems), frack113"
+ },
+ "detect-event_technique-b9761ea538": {
+  "id": "991a9744-f2f0-44f2-bd33-9092eba17dc3",
+  "title": "Enable Windows Remote Management",
+  "author": "frack113"
+ },
+ "detect-event_technique-bad0f9d5ba": {
+  "id": "df55196f-f105-44d3-a675-e9dfb6cc2f2b",
+  "title": "Renamed AdFind Execution",
+  "author": "Florian Roth (Nextron Systems)"
+ },
+ "detect-event_technique-bb1b11e709": {
+  "id": "904e8e61-8edf-4350-b59c-b905fc8e810c",
+  "title": "Security Software Discovery Via Powershell Script",
+  "author": "frack113, Anish Bogati, Nasreddine Bencherchali (Nextron Systems)"
+ },
+ "detect-event_technique-bbe5f62981": {
+  "id": "999e8307-a775-4d5f-addc-4855632335be",
+  "title": "Potential BlackByte Ransomware Activity",
+  "author": "Florian Roth (Nextron Systems)"
+ },
+ "detect-event_technique-bf393920d3": {
+  "id": "da34e323-1e65-42db-83be-a6725ac2caa3",
+  "title": "Potential Packet Capture Activity Via Start-NetEventSession - ScriptBlock",
+  "author": "frack113"
+ },
+ "detect-event_technique-bf977d1473": {
+  "id": "7c9340a9-e2ee-4e43-94c5-c54ebbea1006",
+  "title": "File And SubFolder Enumeration Via Dir Command",
+  "author": "frack113"
+ },
+ "detect-event_technique-c03100a2ad": {
+  "id": "b5522a23-82da-44e5-9c8b-e10ed8955f88",
+  "title": "Powershell Execute Batch Script",
+  "author": "frack113"
+ },
+ "detect-event_technique-c0a1ebe616": {
+  "id": "54773c5f-f1cc-4703-9126-2f797d96a69d",
+  "title": "PUA - Advanced Port Scanner Execution",
+  "author": "Nasreddine Bencherchali (Nextron Systems)"
+ },
+ "detect-event_technique-c1794810bf": {
+  "id": "2ddef153-167b-4e89-86b6-757a9e65dcac",
+  "title": "File Download Via Bitsadmin To A Suspicious Target Folder",
+  "author": "Florian Roth (Nextron Systems), Nasreddine Bencherchali (Nextron Systems)"
+ },
+ "detect-event_technique-c1b875cbe3": {
+  "id": "84c174ab-d3ef-481f-9c86-a50d0b8e3edb",
+  "title": "PowerShell Get-Process LSASS in ScriptBlock",
+  "author": "Florian Roth (Nextron Systems)"
+ },
+ "detect-event_technique-c259cd0830": {
+  "id": "21d856f9-9281-4ded-9377-51a1a6e2a432",
+  "title": "Potential Persistence Via Logon Scripts - CommandLine",
+  "author": "Tom Ueltschi (@c_APT_ure)"
+ },
+ "detect-event_technique-c7fcda1020": {
+  "id": "cdfa73b6-3c9d-4bb8-97f8-ddbd8921f5c5",
+  "title": "Potential Unconstrained Delegation Discovery Via Get-ADComputer - ScriptBlock",
+  "author": "frack113"
+ },
+ "detect-event_technique-c9be3a57f0": {
+  "id": "9c226817-8dc9-46c2-a58d-66655aafd7dc",
+  "title": "Modify User Shell Folders Startup Value",
+  "author": "frack113, Swachchhanda Shrawan Poudel (Nextron Systems)"
+ },
+ "detect-event_technique-cadab65ac4": {
+  "id": "9ec9fb1b-e059-4489-9642-f270c207923d",
+  "title": "Hiding User Account Via SpecialAccounts Registry Key - CommandLine",
+  "author": "@Kostastsale, TheDFIRReport"
+ },
+ "detect-event_technique-cb6f20eecc": {
+  "id": "fe63010f-8823-4864-a96b-a7b4a0f7b929",
+  "title": "LSASS Process Reconnaissance Via Findstr.EXE",
+  "author": "Florian Roth (Nextron Systems)"
+ },
+ "detect-event_technique-cc96aa1473": {
+  "id": "dcaa3f04-70c3-427a-80b4-b870d73c94c4",
+  "title": "Dynamic .NET Compilation Via Csc.EXE",
+  "author": "Florian Roth (Nextron Systems), X__Junior (Nextron Systems)"
+ },
+ "detect-event_technique-ce5fd135b8": {
+  "id": "e62a9f0c-ca1e-46b2-85d5-a6da77f86d1a",
+  "title": "File Encoded To Base64 Via Certutil.EXE",
+  "author": "Florian Roth (Nextron Systems), Jonhnathan Ribeiro, oscd.community, Nasreddine Bencherchali (Nextron Systems)"
+ },
+ "detect-event_technique-d054f90b66": {
+  "id": "a7f3c891-2e4d-4b6a-9f8c-d5e2a1b04c73",
+  "title": "Registry Hive File Staged Outside Standard User Profile Path",
+  "author": "Swachchhanda Shrawan Poudel (Nextron Systems)"
+ },
+ "detect-event_technique-d4b26f8505": {
+  "id": "34f90d3c-c297-49e9-b26d-911b05a4866c",
+  "title": "Powershell Keylogging",
+  "author": "frack113"
+ },
+ "detect-event_technique-d58c89f901": {
+  "id": "95afc12e-3cbb-40c3-9340-84a032e596a3",
+  "title": "Service Registry Permissions Weakness Check",
+  "author": "frack113"
+ },
+ "detect-event_technique-d6d8127464": {
+  "id": "1f6399cf-2c80-4924-ace1-6fcff3393480",
+  "title": "DirectorySearcher Powershell Exploitation",
+  "author": "frack113"
+ },
+ "detect-event_technique-d7393afc08": {
+  "id": "089fc3d2-71e8-4763-a8a5-c97fbb0a403e",
+  "title": "Regsvr32 DLL Execution With Suspicious File Extension",
+  "author": "Florian Roth (Nextron Systems), frack113"
+ },
+ "detect-event_technique-d9102ed0b9": {
+  "id": "d5866ddf-ce8f-4aea-b28e-d96485a20d3d",
+  "title": "Files With System Process Name In Unsuspected Locations",
+  "author": "Sander Wiebing, Tim Shelton, Nasreddine Bencherchali (Nextron Systems)"
+ },
+ "detect-event_technique-d9910ddaf7": {
+  "id": "aa37cbb0-da36-42cb-a90f-fdf216fc7467",
+  "title": "AMSI Disabled via Registry Modification",
+  "author": "Swachchhanda Shrawan Poudel (Nextron Systems)"
+ },
+ "detect-event_technique-da90cd2706": {
+  "id": "7f43c430-5001-4f8b-aaa9-c3b88f18fa5c",
+  "title": "Execute From Alternate Data Streams",
+  "author": "frack113"
+ },
+ "detect-event_technique-db76821b21": {
+  "id": "49d9671b-0a0a-4c09-8280-d215bfd30662",
+  "title": "Application Termination Attempt via Wmic.EXE",
+  "author": "Nasreddine Bencherchali (Nextron Systems)"
+ },
+ "detect-event_technique-db9a95d187": {
+  "id": "c453ab7a-1f5c-4716-a3b4-dea8135fb43a",
+  "title": "Registry Manipulation via WMI Stdregprov",
+  "author": "Daniel Koifman (KoifSec)"
+ },
+ "detect-event_technique-deb4705baa": {
+  "id": "6f4191bb-912b-48a8-9ce7-682769541e6d",
+  "title": "Suspicious Msiexec Execute Arbitrary DLL",
+  "author": "frack113"
+ },
+ "detect-event_technique-df573387b6": {
+  "id": "24c8392b-aa3c-46b7-a545-43f71657fe98",
+  "title": "Suspicious Schtasks Schedule Types",
+  "author": "Nasreddine Bencherchali (Nextron Systems)"
+ },
+ "detect-event_technique-e23f2b28a4": {
+  "id": "b4926b47-a9d7-434c-b3a0-adc3fa0bd13e",
+  "title": "Suspicious Double Extension Files",
+  "author": "Nasreddine Bencherchali (Nextron Systems), frack113"
+ },
+ "detect-event_technique-e37a3e3362": {
+  "id": "bef37fa2-f205-4a7b-b484-0759bfd5f86f",
+  "title": "PUA - Advanced IP Scanner Execution",
+  "author": "Nasreddine Bencherchali (Nextron Systems), @ROxPinTeddy"
+ },
+ "detect-event_technique-e3a3708f27": {
+  "id": "3b6ab547-8ec2-4991-b9d2-2b06702a48d7",
+  "title": "PowerShell Download Pattern",
+  "author": "Florian Roth (Nextron Systems), oscd.community, Jonhnathan Ribeiro"
+ },
+ "detect-event_technique-e50c250709": {
+  "id": "89819aa4-bbd6-46bc-88ec-c7f7fe30efa6",
+  "title": "Malicious PowerShell Commandlets - ScriptBlock",
+  "author": "Sean Metcalf, Florian Roth, Bartlomiej Czyz @bczyz1, oscd.community, Nasreddine Bencherchali, Tim Shelton, Mustafa Kaan Demir, Georg Lauenstein, Max Altgelt, Tobias Michalski, Austin Songer"
+ },
+ "detect-event_technique-e54fb69eec": {
+  "id": "e92a4287-e072-4a40-9739-370c106bb750",
+  "title": "HackTool - SOAPHound Execution",
+  "author": "@kostastsale"
+ },
+ "detect-event_technique-e78d89522b": {
+  "id": "b7216a7d-687e-4c8d-82b1-3080b2ad961f",
+  "title": "Modify Group Policy Settings - ScriptBlockLogging",
+  "author": "frack113"
+ },
+ "detect-event_technique-e8768e585f": {
+  "id": "99c49d9c-34ea-45f7-84a7-4751ae6b2cbc",
+  "title": "Dump Credentials from Windows Credential Manager With PowerShell",
+  "author": "frack113"
+ },
+ "detect-event_technique-e88b637a8b": {
+  "id": "f3a98ce4-6164-4dd4-867c-4d83de7eca51",
+  "title": "Powershell Token Obfuscation - Powershell",
+  "author": "frack113"
+ },
+ "detect-event_technique-ebad1e1c25": {
+  "id": "3bad990e-4848-4a78-9530-b427d854aac0",
+  "title": "Domain Trust Discovery Via Dsquery",
+  "author": "E.M. Anhaus, Tony Lambert, oscd.community, omkar72"
+ },
+ "detect-event_technique-ec59c3b6c3": {
+  "id": "213d6a77-3d55-4ce8-ba74-fcfef741974e",
+  "title": "Private Keys Reconnaissance Via CommandLine Tools",
+  "author": "frack113, Nasreddine Bencherchali (Nextron Systems)"
+ },
+ "detect-event_technique-ee919e99d5": {
+  "id": "51cbac1e-eee3-4a90-b1b7-358efb81fa0a",
+  "title": "Potential Windows Defender Tampering Via Wmic.EXE",
+  "author": "frack113"
+ },
+ "detect-event_technique-ef69564c8c": {
+  "id": "d4a11f63-2390-411c-9adf-d791fd152830",
+  "title": "Windows Screen Capture with CopyFromScreen",
+  "author": "frack113"
+ },
+ "detect-event_technique-ef93779e49": {
+  "id": "d93129cd-1ee0-479f-bc03-ca6f129882e3",
+  "title": "Powershell Detect Virtualization Environment",
+  "author": "frack113, Duc.Le-GTSC"
+ },
+ "detect-event_technique-ef9b088730": {
+  "id": "07aa184a-870d-413d-893a-157f317f6f58",
+  "title": "Suspicious Reconnaissance Activity Via GatherNetworkInfo.VBS",
+  "author": "Nasreddine Bencherchali (Nextron Systems)"
+ },
+ "detect-event_technique-f05095a572": {
+  "id": "0ba1da6d-b6ce-4366-828c-18826c9de23e",
+  "title": "Potential Defense Evasion Via Rename Of Highly Relevant Binaries",
+  "author": "Matthew Green - @mgreen27, Florian Roth (Nextron Systems), frack113"
+ },
+ "detect-event_technique-f1a62f8698": {
+  "id": "fa00b701-44c6-4679-994d-5a18afa8a707",
+  "title": "PUA - AdvancedRun Suspicious Execution",
+  "author": "Florian Roth (Nextron Systems)"
+ },
+ "detect-event_technique-f5c949f5cc": {
+  "id": "1cf465a1-2609-4c15-9b66-c32dbe4bfd67",
+  "title": "Legitimate Application Writing Files In Uncommon Location",
+  "author": "Swachchhanda Shrawan Poudel (Nextron Systems)"
+ },
+ "detect-event_technique-f66c269345": {
+  "id": "c69fc6a2-607d-4530-b7d1-75823af1bde4",
+  "title": "Allow Exceptions in Microsoft Defender Firewall via Registry",
+  "author": "frack113"
+ },
+ "detect-event_technique-f857231cec": {
+  "id": "a642964e-bead-4bed-8910-1bb4d63e3b4d",
+  "title": "HackTool - Mimikatz Execution",
+  "author": "Teymur Kheirkhabarov, oscd.community, David ANDRE (additional keywords), Tim Shelton"
+ },
+ "detect-event_technique-f889d937b6": {
+  "id": "f17211f1-1f24-4d0c-829f-31e28dc93cdd",
+  "title": "Uncommon Svchost Command Line Parameter",
+  "author": "Liran Ravich"
+ },
+ "detect-event_technique-fe140cac3f": {
+  "id": "526cc8bc-1cdc-48ad-8b26-f19bff969cec",
+  "title": "Removal Of Index Value to Hide Schedule Task - Registry",
+  "author": "Nasreddine Bencherchali (Nextron Systems)"
+ },
+ "detect-event_technique-ffbad18580": {
+  "id": "c7942406-33dd-4377-a564-0f62db0593a3",
+  "title": "Suspicious CodePage Switch Via CHCP",
+  "author": "Florian Roth (Nextron Systems), Jonhnathan Ribeiro, oscd.community"
+ },
+ "detect-sigma_technique-018e11b86f": {
+  "id": "557e3bd3-7f21-495d-8d50-7c8bdfb8041c",
+  "title": "AppLocker Application Would Have Been Blocked",
+  "author": "heyyanu"
+ },
+ "detect-sigma_technique-046bd77430": {
+  "id": "b30a8bc5-e21b-4ca2-9420-0a94019ac56a",
+  "title": "Use of VisualUiaVerifyNative.exe",
+  "author": "Christopher Peacock @SecurePeacock, SCYTHE @scythe_io"
+ },
+ "detect-sigma_technique-050944e1ab": {
+  "id": "6309645e-122d-4c5b-bb2b-22e4f9c2fa42",
+  "title": "HackTool - Potential CobaltStrike Process Injection",
+  "author": "Olaf Hartong, Florian Roth (Nextron Systems), Aleksey Potapov, oscd.community"
+ },
+ "detect-sigma_technique-0578a8f174": {
+  "id": "20c3f09d-c53d-4e85-8b74-6aa50e2f1b61",
+  "title": "Suspicious VBScript UN2452 Pattern",
+  "author": "Florian Roth (Nextron Systems)"
+ },
+ "detect-sigma_technique-057c1068c6": {
+  "id": "e4be5675-4a53-426a-8c81-a8bb2387e947",
+  "title": "CodeIntegrity - Blocked Image/Driver Load For Policy Violation",
+  "author": "Nasreddine Bencherchali (Nextron Systems)"
+ },
+ "detect-sigma_technique-07ac9a7410": {
+  "id": "8a4519e8-e64a-40b6-ae85-ba8ad2177559",
+  "title": "Renamed BrowserCore.EXE Execution",
+  "author": "Max Altgelt (Nextron Systems)"
+ },
+ "detect-sigma_technique-085d736812": {
+  "id": "3f6b7b62-61aa-45db-96bd-9c31b36b653c",
+  "title": "RDP Sensitive Settings Changed",
+  "author": "Samir Bousseaden, David ANDRE, Roberto Rodriguez @Cyb3rWard0g, Nasreddine Bencherchali"
+ },
+ "detect-sigma_technique-09bbc84b67": {
+  "id": "5d6c375a-18ae-4952-b4f6-8b803f6c8555",
+  "title": "File Access Of Signal Desktop Sensitive Data",
+  "author": "Andreas Braathen (mnemonic.io)"
+ },
+ "detect-sigma_technique-0a31eadc81": {
+  "id": "f1531fa4-5b84-4342-8f68-9cf3fdbd83d4",
+  "title": "Potential Dtrack RAT Activity",
+  "author": "Florian Roth (Nextron Systems), Nasreddine Bencherchali (Nextron Systems)"
+ },
+ "detect-sigma_technique-0fd5fefd74": {
+  "id": "129966c9-de17-4334-a123-8b58172e664d",
+  "title": "Potential Windows Defender AV Bypass Via Dump64.EXE Rename",
+  "author": "Austin Songer @austinsonger, Florian Roth (Nextron Systems), Nasreddine Bencherchali (Nextron Systems)"
+ },
+ "detect-sigma_technique-107be15cf0": {
+  "id": "91c95675-1f27-46d0-bead-d1ae96b97cd3",
+  "title": "User Added To Group With CA Policy Modification Access",
+  "author": "Mark Morowczynski '@markmorow', Thomas Detzner '@tdetzner'"
+ },
+ "detect-sigma_technique-10d9ec4ef7": {
+  "id": "b19146a3-25d4-41b4-928b-1e2a92641b1b",
+  "title": "Remote Access Tool - ScreenConnect Server Web Shell Execution",
+  "author": "Jason Rathbun (Blackpoint Cyber)"
+ },
+ "detect-sigma_technique-11e3264efc": {
+  "id": "ddbbe845-1d74-43a8-8231-2156d180234d",
+  "title": "FortiGate - New Local User Created",
+  "author": "Marco Pedrinazzi (@pedrinazziM) (InTheCyber)"
+ },
+ "detect-sigma_technique-122255666a": {
+  "id": "76a26006-0942-430b-8249-bd51d448f8e5",
+  "title": "Unattend.XML File Access Attempt",
+  "author": "frack113"
+ },
+ "detect-sigma_technique-12731dae2c": {
+  "id": "5325945e-f1f0-406e-97b8-65104d393fff",
+  "title": "Potential Snatch Ransomware Activity",
+  "author": "Florian Roth (Nextron Systems)"
+ },
+ "detect-sigma_technique-12c551ed29": {
+  "id": "487bb375-12ef-41f6-baae-c6a1572b4dd1",
+  "title": "Potential Persistence Via Outlook Today Page",
+  "author": "Tobias Michalski (Nextron Systems), David Bertho (@dbertho) & Eirik Sveen (@0xSV1), Storebrand"
+ },
+ "detect-sigma_technique-14b30a279e": {
+  "id": "cfeed607-6aa4-4bbd-9627-b637deb723c8",
+  "title": "New or Renamed User Account with '$' Character",
+  "author": "Ilyas Ochkov, oscd.community"
+ },
+ "detect-sigma_technique-160a7b72b8": {
+  "id": "1c2a3268-3881-414a-80af-a5b313b14c0e",
+  "title": "Registry Set With Crypto-Classes From The \"Cryptography\" PowerShell Namespace",
+  "author": "Andreas Braathen (mnemonic.io)"
+ },
+ "detect-sigma_technique-17182c86e6": {
+  "id": "11629c4d-0fe6-465b-be62-b39a1c442aad",
+  "title": "Potentially Suspicious Long Filename Pattern - Linux",
+  "author": "@kostastsale"
+ },
+ "detect-sigma_technique-1850e842c4": {
+  "id": "7cce6fc8-a07f-4d84-a53e-96e1879843c9",
+  "title": "Potential Binary Impersonating Sysinternals Tools",
+  "author": "frack113, Swachchhanda Shrawan Poudel (Nextron Systems)"
+ },
+ "detect-sigma_technique-186388492b": {
+  "id": "8622c92d-c00e-463c-b09d-fd06166f6794",
+  "title": "Github High Risk Configuration Disabled",
+  "author": "Muhammad Faisal (@faisalusuf)"
+ },
+ "detect-sigma_technique-18754f6bb8": {
+  "id": "881834a4-6659-4773-821e-1c151789d873",
+  "title": "Equation Group C2 Communication",
+  "author": "Florian Roth (Nextron Systems)"
+ },
+ "detect-sigma_technique-191596016a": {
+  "id": "869b9ca7-9ea2-4a5a-8325-e80e62f75445",
+  "title": "Suspicious Child Process Of SQL Server",
+  "author": "FPT.EagleEye Team, wagga"
+ },
+ "detect-sigma_technique-1920f2e299": {
+  "id": "f48f5368-355c-4a1b-8bf5-11c13d589eaa",
+  "title": "Potential Information Disclosure CVE-2023-43261 Exploitation - Proxy",
+  "author": "Nasreddine Bencherchali (Nextron Systems), Thurein Oo"
+ },
+ "detect-sigma_technique-1c2649959a": {
+  "id": "1f49f2ab-26bc-48b3-96cc-dcffbc93eadf",
+  "title": "Potential Suspicious PowerShell Keywords",
+  "author": "Florian Roth (Nextron Systems), Perez Diego (@darkquassar), Tuan Le (NCSGroup)"
+ },
+ "detect-sigma_technique-1e06c23383": {
+  "id": "0250638a-2b28-4541-86fc-ea4c558fa0c6",
+  "title": "Suspicious Browser Child Process - MacOS",
+  "author": "Sohan G (D4rkCiph3r)"
+ },
+ "detect-sigma_technique-1ef8b22e94": {
+  "id": "cbaa3ef3-07a9-4c8e-82d1-9e40578da7fd",
+  "title": "Kapeka Backdoor Configuration Persistence",
+  "author": "Swachchhanda Shrawan Poudel"
+ },
+ "detect-sigma_technique-202ff123d4": {
+  "id": "0e1ebc5a-15d0-4bf6-8199-b2535397433a",
+  "title": "Potential CVE-2023-23752 Exploitation Attempt",
+  "author": "Bhabesh Raj"
+ },
+ "detect-sigma_technique-205fc4d28d": {
+  "id": "6fb63b40-e02a-403e-9ffd-3bcc1d749442",
+  "title": "Metasploit Or Impacket Service Installation Via SMB PsExec",
+  "author": "Bartlomiej Czyz, Relativity"
+ },
+ "detect-sigma_technique-244ae15631": {
+  "id": "a2cb56ff-4f46-437a-a0fa-ffa4d1303cba",
+  "title": "Azure AD Threat Intelligence",
+  "author": "Mark Morowczynski '@markmorow', Gloria Lee, '@gleeiamglo'"
+ },
+ "detect-sigma_technique-264949b057": {
+  "id": "46a68649-f218-4f86-aea1-16a759d81820",
+  "title": "Windows Defender Exclusion List Modified",
+  "author": "@BarryShooshooga"
+ },
+ "detect-sigma_technique-26672346c9": {
+  "id": "81325ce1-be01-4250-944f-b4789644556f",
+  "title": "Schedule Task Creation From Env Variable Or Potentially Suspicious Path Via Schtasks.EXE",
+  "author": "Florian Roth (Nextron Systems)"
+ },
+ "detect-sigma_technique-2763ca5b2d": {
+  "id": "37e4024a-6c80-4d8f-b95d-2e7e94f3a8d1",
+  "title": "Outbound Network Connection Initiated By Microsoft Dialer",
+  "author": "CertainlyP"
+ },
+ "detect-sigma_technique-2a2c5dee8a": {
+  "id": "7ba08e95-1e0b-40cd-9db5-b980555e42fd",
+  "title": "SOURGUM Actor Behaviours",
+  "author": "MSTIC, FPT.EagleEye"
+ },
+ "detect-sigma_technique-2b4793f335": {
+  "id": "1b2ae822-6fe1-43ba-aa7c-d1a3b3d1d5f2",
+  "title": "Service Installation with Suspicious Folder Pattern",
+  "author": "pH-T (Nextron Systems)"
+ },
+ "detect-sigma_technique-2b5af7005b": {
+  "id": "ac8866c7-ce44-46fd-8c17-b24acff96ca8",
+  "title": "HybridConnectionManager Service Installation - Registry",
+  "author": "Roberto Rodriguez (Cyb3rWard0g), OTR (Open Threat Research)"
+ },
+ "detect-sigma_technique-2bec24bd10": {
+  "id": "5a35116f-43bc-4901-b62d-ef131f42a9af",
+  "title": "CVE-2020-10148 SolarWinds Orion API Auth Bypass",
+  "author": "Bhabesh Raj, Tim Shelton"
+ },
+ "detect-sigma_technique-2caea5d2fe": {
+  "id": "91174a41-dc8f-401b-be89-7bfc140612a0",
+  "title": "Office Macro File Creation",
+  "author": "Nasreddine Bencherchali (Nextron Systems)"
+ },
+ "detect-sigma_technique-2cf5b19d2b": {
+  "id": "c4a1f389-2e6b-4d9a-8f0c-b73e5a12d947",
+  "title": "ADCS - Certighost CDC Chase Certificate Request (CVE-2026-54121)",
+  "author": "Swachchhanda Shrawan Poudel (Nextron Systems)"
+ },
+ "detect-sigma_technique-2e6cb0c85f": {
+  "id": "0f9c21f1-6a73-4b0e-9809-cb562cb8d981",
+  "title": "Potential Privilege Escalation via Service Permissions Weakness",
+  "author": "Teymur Kheirkhabarov"
+ },
+ "detect-sigma_technique-2fa66afe84": {
+  "id": "cc7abbd0-762b-41e3-8a26-57ad50d2eea3",
+  "title": "MSHTA Execution with Suspicious File Extensions",
+  "author": "Diego Perez (@darkquassar), Markus Neis, Swisscom (Improve Rule), Swachchhanda Shrawan Poudel (Nextron Systems)"
+ },
+ "detect-sigma_technique-30a8023fd3": {
+  "id": "2c76a22b-702d-48fd-8fa9-e41e2fe203b3",
+  "title": "FunkLocker Ransomware File Creation",
+  "author": "Saiprashanth Pulisetti ( @Prashanthblogs)"
+ },
+ "detect-sigma_technique-3129c24bb3": {
+  "id": "6a7ba45c-63d8-473e-9736-2eaabff79964",
+  "title": "AWS EFS Fileshare Mount Modified or Deleted",
+  "author": "Austin Songer @austinsonger"
+ },
+ "detect-sigma_technique-3179a61303": {
+  "id": "65d506d3-fcfe-4071-b4b2-bcefe721bbbb",
+  "title": "Potential Persistence Via PlistBuddy",
+  "author": "Sohan G (D4rkCiph3r)"
+ },
+ "detect-sigma_technique-330cdea4e9": {
+  "id": "d51694fe-484a-46ac-92d6-969e76d60d10",
+  "title": "Access To Potentially Sensitive Sysvol Files By Uncommon Applications",
+  "author": "frack113"
+ },
+ "detect-sigma_technique-336451dde0": {
+  "id": "545a5da6-f103-4919-a519-e9aec1026ee4",
+  "title": "Microsoft Malware Protection Engine Crash",
+  "author": "Florian Roth (Nextron Systems)"
+ },
+ "detect-sigma_technique-3452b63980": {
+  "id": "ba5268de-4dd4-4d5c-8a90-2b5e6dc1aff8",
+  "title": "Exploitation Attempt Of CVE-2023-46214 Using Public POC Code",
+  "author": "Lars B. P. Frydenskov(Trifork Security)"
+ },
+ "detect-sigma_technique-34e49ecfb7": {
+  "id": "1f32d820-1d5c-43fe-8fe2-feef0c952eb7",
+  "title": "Emotet Loader Execution Via .LNK File",
+  "author": "@kostastsale"
+ },
+ "detect-sigma_technique-362c24fd64": {
+  "id": "1fc0809e-06bf-4de3-ad52-25e5263b7623",
+  "title": "Publicly Accessible RDP Service",
+  "author": "Josh Brower @DefensiveDepth"
+ },
+ "detect-sigma_technique-368e1174b2": {
+  "id": "6e61ee20-ce00-4f8d-8aee-bedd8216f7e3",
+  "title": "AWS GuardDuty Important Change",
+  "author": "faloker"
+ },
+ "detect-sigma_technique-3795a4b2e7": {
+  "id": "c74d7efc-8826-45d9-b8bb-f04fac9e4eff",
+  "title": "Run Once Task Configuration in Registry",
+  "author": "Avneet Singh @v3t0_, oscd.community"
+ },
+ "detect-sigma_technique-3866a4caa7": {
+  "id": "3711eee4-a808-4849-8a14-faf733da3612",
+  "title": "Greenbug Espionage Group Indicators",
+  "author": "Florian Roth (Nextron Systems)"
+ },
+ "detect-sigma_technique-3908392ef4": {
+  "id": "afe52666-401e-4a02-b4ff-5d128990b8cb",
+  "title": "Suspicious Greedy Compression Using Rar.EXE",
+  "author": "X__Junior (Nextron Systems), Florian Roth (Nextron Systems)"
+ },
+ "detect-sigma_technique-39b7c2bc35": {
+  "id": "18beca67-ab3e-4ee3-ba7a-a46ca8d7d0cc",
+  "title": "Sysmon Channel Reference Deletion",
+  "author": "Roberto Rodriguez (Cyb3rWard0g), OTR (Open Threat Research)"
+ },
+ "detect-sigma_technique-3a6886b806": {
+  "id": "4bb79b62-ef12-4861-981d-2aab43fab642",
+  "title": "TacticalRMM Service Installation",
+  "author": "Nasreddine Bencherchali (Nextron Systems)"
+ },
+ "detect-sigma_technique-3a8ddc95a5": {
+  "id": "e9a2b582-3f6a-48ac-b4a1-6849cdc50b3c",
+  "title": "Apache Threading Error",
+  "author": "Florian Roth (Nextron Systems)"
+ },
+ "detect-sigma_technique-3ae69dfbc7": {
+  "id": "99793437-3e16-439b-be0f-078782cf953d",
+  "title": "Tap Installer Execution",
+  "author": "Daniil Yugoslavskiy, Ian Davis, oscd.community"
+ },
+ "detect-sigma_technique-3b26ee8318": {
+  "id": "731231b9-0b5d-4219-94dd-abb6959aa7ea",
+  "title": "Suspicious Rundll32 Activity Invoking Sys File",
+  "author": "Florian Roth (Nextron Systems)"
+ },
+ "detect-sigma_technique-3d311925d9": {
+  "id": "14f3f1c8-02d5-43a2-a191-91ffb52d3015",
+  "title": "RDS Database Security Group Modification",
+  "author": "jamesc-grafana"
+ },
+ "detect-sigma_technique-404b642c69": {
+  "id": "c92f1896-d1d2-43c3-92d5-7a5b35c217bb",
+  "title": "Possible Exploitation of Exchange RCE CVE-2021-42321",
+  "author": "Florian Roth (Nextron Systems), @testanull"
+ },
+ "detect-sigma_technique-413456422f": {
+  "id": "2c95fa8a-8b8d-4787-afce-7117ceb8e3da",
+  "title": "Time Machine Backup Disabled Via Tmutil - MacOS",
+  "author": "Pratinav Chandra"
+ },
+ "detect-sigma_technique-4219940b71": {
+  "id": "d5601f8c-b26f-4ab0-9035-69e11a8d4ad2",
+  "title": "CobaltStrike Named Pipe",
+  "author": "Florian Roth (Nextron Systems), Wojciech Lesicki"
+ },
+ "detect-sigma_technique-42b9670245": {
+  "id": "0a13e132-651d-11eb-ae93-0242ac130002",
+  "title": "Audit Policy Tampering Via Auditpol",
+  "author": "Janantha Marasinghe (https://github.com/blueteam0ps)"
+ },
+ "detect-sigma_technique-44c9bb197b": {
+  "id": "c49c5062-0966-4170-9efd-9968c913a6cf",
+  "title": "Stop Windows Service Via PowerShell Stop-Service",
+  "author": "Jakob Weinzettl, oscd.community, Nasreddine Bencherchali (Nextron Systems)"
+ },
+ "detect-sigma_technique-46c5301ab9": {
+  "id": "f5e3b62f-e577-4e59-931e-0a15b2b94e1e",
+  "title": "HackTool - Htran/NATBypass Execution",
+  "author": "Florian Roth (Nextron Systems)"
+ },
+ "detect-sigma_technique-4781671380": {
+  "id": "666ecfc7-229d-42b8-821e-1a8f8cb7057c",
+  "title": "System Drawing DLL Load",
+  "author": "Roberto Rodriguez (Cyb3rWard0g), OTR (Open Threat Research)"
+ },
+ "detect-sigma_technique-4a320bd8d0": {
+  "id": "ea61bb82-a5e0-42e6-8537-91d29500f1b9",
+  "title": "Potential Abuse of Linux Magic System Request Key",
+  "author": "Milad Cheraghi"
+ },
+ "detect-sigma_technique-4e16585c45": {
+  "id": "e20b5b14-ce93-4230-88af-981983ef6e74",
+  "title": "QuickAssist Execution",
+  "author": "Muhammad Faisal (@faisalusuf)"
+ },
+ "detect-sigma_technique-4e91738cd8": {
+  "id": "81c0b7f5-81c9-435e-a291-bc32fc2b72cd",
+  "title": "TeamPCP LiteLLM Supply Chain Attack Persistence Indicators",
+  "author": "Swachchhanda Shrawan Poudel (Nextron Systems)"
+ },
+ "detect-sigma_technique-4ef3eacc9d": {
+  "id": "905d389b-b853-46d0-9d3d-dea0d3a3cd49",
+  "title": "AWS STS AssumeRole Misuse",
+  "author": "Austin Songer @austinsonger"
+ },
+ "detect-sigma_technique-4ffa01d656": {
+  "id": "5de632bc-7fbd-4c8a-944a-fce55c59eae5",
+  "title": "REvil Kaseya Incident Malware Patterns",
+  "author": "Florian Roth (Nextron Systems)"
+ },
+ "detect-sigma_technique-50398478c9": {
+  "id": "09706624-b7f6-455d-9d02-adee024cee1d",
+  "title": "HackTool - CobaltStrike BOF Injection Pattern",
+  "author": "Christian Burkard (Nextron Systems)"
+ },
+ "detect-sigma_technique-516c61b0d3": {
+  "id": "2d1b83e4-17c6-4896-a37b-29140b40a788",
+  "title": "Google Workspace User Granted Admin Privileges",
+  "author": "Austin Songer"
+ },
+ "detect-sigma_technique-51ad7bb0b5": {
+  "id": "a4eaf250-7dc1-4842-862a-5e71cd59a167",
+  "title": "Suspicious RazerInstaller Explorer Subprocess",
+  "author": "Florian Roth (Nextron Systems), Maxime Thiebaut"
+ },
+ "detect-sigma_technique-53a83e7157": {
+  "id": "e9928831-ba14-42ea-a4bc-33d352b9929a",
+  "title": "CVE-2023-46747 Exploitation Activity - Webserver",
+  "author": "Nasreddine Bencherchali (Nextron Systems)"
+ },
+ "detect-sigma_technique-557771591c": {
+  "id": "03409c93-a7c7-49ba-9a4c-a00badf2a153",
+  "title": "Troubleshooting Pack Cmdlet Execution",
+  "author": "Nasreddine Bencherchali (Nextron Systems)"
+ },
+ "detect-sigma_technique-55fdf812c9": {
+  "id": "bd3b5eaa-439d-4a42-8f35-a49f5c8a2582",
+  "title": "Remote Access Tool - Renamed MeshAgent Execution - MacOS",
+  "author": "Norbert Ja\u015bniewicz (AlphaSOC)"
+ },
+ "detect-sigma_technique-566c83c4cf": {
+  "id": "c86133ad-4725-4bd0-8170-210788e0a7ba",
+  "title": "Net WebClient Casing Anomalies",
+  "author": "Florian Roth (Nextron Systems)"
+ },
+ "detect-sigma_technique-57d96c3e5f": {
+  "id": "9b5de532-a757-4d70-946c-1f3e44f48b4d",
+  "title": "Shell Execution GCC  - Linux",
+  "author": "Li Ling, Andy Parkidomo, Robert Rakowski, Blake Hartstein (Bloomberg L.P.)"
+ },
+ "detect-sigma_technique-58f26c48ba": {
+  "id": "9f546b25-5f12-4c8d-8532-5893dcb1e4b8",
+  "title": "Potentially Suspicious Child Process Of DiskShadow.EXE",
+  "author": "Nasreddine Bencherchali (Nextron Systems)"
+ },
+ "detect-sigma_technique-5a3261de08": {
+  "id": "8a63cdd4-6207-414a-85bc-7e032bd3c1a2",
+  "title": "AWS RDS Master Password Change",
+  "author": "faloker"
+ },
+ "detect-sigma_technique-5a54adfa50": {
+  "id": "352a918a-34d8-4882-8470-44830c507aa3",
+  "title": "Malicious Usage Of IMDS Credentials Outside Of AWS Infrastructure",
+  "author": "jamesc-grafana"
+ },
+ "detect-sigma_technique-5aeca8506b": {
+  "id": "ec127035-a636-4b9a-8555-0efd4e59f316",
+  "title": "Clipboard Collection with Xclip Tool",
+  "author": "Pawel Mazur, Roberto Rodriguez (Cyb3rWard0g), OTR (Open Threat Research), MSTIC"
+ },
+ "detect-sigma_technique-5b54921ffe": {
+  "id": "71c276aa-49cd-43d2-b920-2dcd3e6962d5",
+  "title": "Service Installed By Unusual Client - System",
+  "author": "Tim Rauch (Nextron Systems), Elastic (idea)"
+ },
+ "detect-sigma_technique-5b7667a7b7": {
+  "id": "d443095b-a221-4957-a2c4-cd1756c9b747",
+  "title": "Suspicious Base64 Encoded User-Agent",
+  "author": "Nasreddine Bencherchali (Nextron Systems)"
+ },
+ "detect-sigma_technique-5b7db966b4": {
+  "id": "fb502828-2db0-438e-93e6-801c7548686d",
+  "title": "Chafer Malware URL Pattern",
+  "author": "Florian Roth (Nextron Systems)"
+ },
+ "detect-sigma_technique-5c23515812": {
+  "id": "5513deaf-f49a-46c2-a6c8-3f111b5cb453",
+  "title": "SQL Injection Strings In URI",
+  "author": "Saw Win Naung, Nasreddine Bencherchali (Nextron Systems), Thurein Oo (Yoma Bank)"
+ },
+ "detect-sigma_technique-5c621f3379": {
+  "id": "5f699bc5-5446-4a4a-a0b7-5ef2885a3eb4",
+  "title": "RDP Over Reverse SSH Tunnel",
+  "author": "Samir Bousseaden"
+ },
+ "detect-sigma_technique-5d6335655b": {
+  "id": "002bdb95-0cf1-46a6-9e08-d38c128a6127",
+  "title": "WScript or CScript Dropper - File",
+  "author": "Tim Shelton"
+ },
+ "detect-sigma_technique-5e5b995136": {
+  "id": "c2496b41-16a9-4016-a776-b23f8910dc58",
+  "title": "Certificate-Based Authentication Enabled",
+  "author": "Harjot Shah Singh, '@cyb3rjy0t'"
+ },
+ "detect-sigma_technique-60aaf9c7ca": {
+  "id": "102e11e3-2db5-4c9e-bc26-357d42585d21",
+  "title": "Bulk Deletion Changes To Privileged Account Permissions",
+  "author": "Mark Morowczynski '@markmorow', Yochana Henderson, '@Yochana-H'"
+ },
+ "detect-sigma_technique-60c536208f": {
+  "id": "5f0d5e5a-61d1-44cd-900d-2df14ffe4f82",
+  "title": "Potential KDS Root Key Access on Windows System",
+  "author": "Panos Gkatziroulis, Swachchhanda Shrawan Poudel (Nextron Systems)"
+ },
+ "detect-sigma_technique-60e59b25a1": {
+  "id": "ec0722a3-eb5c-4a56-8ab2-bf6f20708592",
+  "title": "Renamed Gpg.EXE Execution",
+  "author": "Nasreddine Bencherchali (Nextron Systems), frack113"
+ },
+ "detect-sigma_technique-610443dc32": {
+  "id": "b83f5166-9237-4b5e-9cd4-7b5d52f4d8ee",
+  "title": "Potential Russian APT Credential Theft Activity",
+  "author": "Florian Roth (Nextron Systems)"
+ },
+ "detect-sigma_technique-622b681a91": {
+  "id": "95361ce5-c891-4b0a-87ca-e24607884a96",
+  "title": "Binary Padding - MacOS",
+  "author": "Igor Fits, Mikhail Larin, oscd.community"
+ },
+ "detect-sigma_technique-625c3c7541": {
+  "id": "ab4561b1-6c7e-48a7-ad08-087cfb9ce8f1",
+  "title": "Important Windows Event Auditing Disabled",
+  "author": "Nasreddine Bencherchali (Nextron Systems)"
+ },
+ "detect-sigma_technique-6303c807b7": {
+  "id": "6ec820f2-e963-4801-9127-d8b2dce4d31b",
+  "title": "APT User Agent",
+  "author": "Florian Roth (Nextron Systems), Markus Neis"
+ },
+ "detect-sigma_technique-6312c8c6ba": {
+  "id": "78bc5783-81d9-4d73-ac97-59f6db4f72a8",
+  "title": "Relevant Anti-Virus Signature Keywords In Application Log",
+  "author": "Florian Roth (Nextron Systems), Arnim Rupp"
+ },
+ "detect-sigma_technique-68a2bb3c28": {
+  "id": "6f6afac3-8e7a-4e4b-9588-2608ffe08f82",
+  "title": "Potential CSharp Streamer RAT Loading .NET Executable Image",
+  "author": "Luca Di Bartolomeo"
+ },
+ "detect-sigma_technique-6a2493c7f9": {
+  "id": "aa1697b7-d611-4f9a-9cb2-5125b4ccfd5c",
+  "title": "Password Dumper Activity on LSASS",
+  "author": "sigma"
+ },
+ "detect-sigma_technique-6a8e226933": {
+  "id": "4627c6ae-6899-46e2-aa0c-6ebcb1becd19",
+  "title": "HackTool - Impacket Tools Execution",
+  "author": "Florian Roth (Nextron Systems)"
+ },
+ "detect-sigma_technique-6cd298a126": {
+  "id": "7ba05b43-adad-4c02-b5e9-c8c35cdf9fa8",
+  "title": "Potential Nimbuspwn Exploit CVE-2022-29799 and CVE-2022-27800",
+  "author": "Bhabesh Raj"
+ },
+ "detect-sigma_technique-6d4c838714": {
+  "id": "6ea3bf32-9680-422d-9f50-e90716b12a66",
+  "title": "UAC Bypass Via Wsreset",
+  "author": "oscd.community, Dmitry Uchakin"
+ },
+ "detect-sigma_technique-6e07a462bc": {
+  "id": "9c3d6e32-f4c8-4d73-8b8f-95c3b383a13c",
+  "title": "DNS Query To Katz Stealer Domains",
+  "author": "Swachchhanda Shrawan Poudel (Nextron Systems)"
+ },
+ "detect-sigma_technique-6f36c3529e": {
+  "id": "fe3ac066-98bb-432a-b1e7-a5229cb39d4a",
+  "title": "Malicious Named Pipe Created",
+  "author": "Florian Roth (Nextron Systems), blueteam0ps, elhoim"
+ },
+ "detect-sigma_technique-6f54da11e3": {
+  "id": "402b955c-8fe0-4a8c-b635-622b4ac5f902",
+  "title": "Container With A hostPath Mount Created",
+  "author": "Leo Tsaousis (@laripping)"
+ },
+ "detect-sigma_technique-705e7aa0e5": {
+  "id": "214e8f95-100a-4e04-bb31-ef6cba8ce07e",
+  "title": "DCERPC SMB Spoolss Named Pipe",
+  "author": "OTR (Open Threat Research)"
+ },
+ "detect-sigma_technique-71bb826a4d": {
+  "id": "98054878-5eab-434c-85d4-72d4e5a3361b",
+  "title": "HackTool - EDRSilencer Execution - Filter Added",
+  "author": "Thodoris Polyzos (@SmoothDeploy)"
+ },
+ "detect-sigma_technique-72ff2f2708": {
+  "id": "cd951fdc-4b2f-47f5-ba99-a33bf61e3770",
+  "title": "Always Install Elevated Windows Installer",
+  "author": "Teymur Kheirkhabarov (idea), Mangatas Tondang (rule), oscd.community"
+ },
+ "detect-sigma_technique-744d87617e": {
+  "id": "b07e58cf-cacc-4135-8473-ccb2eba63dd2",
+  "title": "Potential Kerberos Coercion by Spoofing SPNs via DNS Manipulation",
+  "author": "Swachchhanda Shrawan Poudel (Nextron Systems)"
+ },
+ "detect-sigma_technique-747fa61757": {
+  "id": "4f1707b1-b50b-45b4-b5a2-3978b5a5d0d6",
+  "title": "Potential Homoglyph Attack Using Lookalike Characters in Filename",
+  "author": "Micah Babinski, @micahbabinski"
+ },
+ "detect-sigma_technique-75f956295e": {
+  "id": "fc0e89b5-adb0-43c1-b749-c12a10ec37de",
+  "title": "SafeBoot Registry Key Deleted Via Reg.EXE",
+  "author": "Nasreddine Bencherchali (Nextron Systems), Tim Shelton"
+ },
+ "detect-sigma_technique-7604b44d12": {
+  "id": "9df5f547-c86a-433e-b533-f2794357e242",
+  "title": "Classes Autorun Keys Modification",
+  "author": "Victor Sergeev, Daniil Yugoslavskiy, Gleb Sukhodolskiy, Timur Zinniatullin, oscd.community, Tim Shelton, frack113 (split)"
+ },
+ "detect-sigma_technique-76981cc858": {
+  "id": "f8be3e82-46a3-4e4e-ada5-8e538ae8b9c9",
+  "title": "Credential Dumping Activity By Python Based Tool",
+  "author": "Bhabesh Raj, Jonhnathan Ribeiro"
+ },
+ "detect-sigma_technique-77b7f80701": {
+  "id": "958d81aa-8566-4cea-a565-59ccd4df27b0",
+  "title": "Defrag Deactivation",
+  "author": "Florian Roth (Nextron Systems), Bartlomiej Czyz (@bczyz1)"
+ },
+ "detect-sigma_technique-77f9af7551": {
+  "id": "1e0e1a81-e79b-44bc-935b-ddb9c8006b3d",
+  "title": "Potential Script Proxy Execution Via CL_Mutexverifiers.ps1",
+  "author": "Nasreddine Bencherchali (Nextron Systems), oscd.community, Natalia Shornikova, frack113"
+ },
+ "detect-sigma_technique-7acbc427cf": {
+  "id": "bb58aa4a-b80b-415a-a2c0-2f65a4c81009",
+  "title": "Suspicious Desktopimgdownldr Command",
+  "author": "Florian Roth (Nextron Systems)"
+ },
+ "detect-sigma_technique-7bc0f7f9a5": {
+  "id": "e4d22291-f3d5-4b78-9a0c-a1fbaf32a6a4",
+  "title": "Potentially Suspicious ODBC Driver Registered",
+  "author": "Nasreddine Bencherchali (Nextron Systems)"
+ },
+ "detect-sigma_technique-7dc4d7ddad": {
+  "id": "d08722cd-3d09-449a-80b4-83ea2d9d4616",
+  "title": "Hidden Files and Directories",
+  "author": "Pawel Mazur"
+ },
+ "detect-sigma_technique-7de98b80c2": {
+  "id": "1da8ce0b-855d-4004-8860-7d64d42063b1",
+  "title": "Apache Segmentation Fault",
+  "author": "Florian Roth (Nextron Systems)"
+ },
+ "detect-sigma_technique-7e089b9bca": {
+  "id": "953945c5-22fe-4a92-9f8a-a9edc1e522da",
+  "title": "Abuse of Service Permissions to Hide Services Via Set-Service - PS",
+  "author": "Nasreddine Bencherchali (Nextron Systems)"
+ },
+ "detect-sigma_technique-7e48127699": {
+  "id": "850d55f9-6eeb-4492-ad69-a72338f65ba4",
+  "title": "C# IL Code Compilation Via Ilasm.EXE",
+  "author": "frack113, Nasreddine Bencherchali (Nextron Systems)"
+ },
+ "detect-sigma_technique-7f30236bb7": {
+  "id": "cdf05894-89e7-4ead-b2b0-0a5f97a90f2f",
+  "title": "Potential Encoded PowerShell Patterns In CommandLine",
+  "author": "Teymur Kheirkhabarov (idea), Vasiliy Burov (rule), oscd.community, Tim Shelton"
+ },
+ "detect-sigma_technique-8095ebd166": {
+  "id": "53ad8e36-f573-46bf-97e4-15ba5bf4bb51",
+  "title": "Password Change on Directory Service Restore Mode (DSRM) Account",
+  "author": "Thomas Patzke"
+ },
+ "detect-sigma_technique-815d938aff": {
+  "id": "e6ce8457-68b1-485b-9bdd-3c2b5d679aa9",
+  "title": "VBA DLL Loaded Via Office Application",
+  "author": "Antonlovesdnb"
+ },
+ "detect-sigma_technique-817e4383b8": {
+  "id": "d4498716-1d52-438f-8084-4a603157d131",
+  "title": "Password Provided In Command Line Of Net.EXE",
+  "author": "Tim Shelton (HAWK.IO)"
+ },
+ "detect-sigma_technique-82cd217e38": {
+  "id": "aef9d1f1-7396-4e92-a927-4567c7a495c1",
+  "title": "Suspicious Git Clone",
+  "author": "Nasreddine Bencherchali (Nextron Systems)"
+ },
+ "detect-sigma_technique-8327ed408d": {
+  "id": "f9df325d-d7bc-4a32-8a1a-2cc61dcefc63",
+  "title": "Third Party Software DLL Sideloading",
+  "author": "Nasreddine Bencherchali (Nextron Systems), Wietze Beukema (project and research)"
+ },
+ "detect-sigma_technique-83bea3e2a9": {
+  "id": "cf0c254b-22f1-4b2b-8221-e137b3c0af94",
+  "title": "HackTool - Impersonate Execution",
+  "author": "Sai Prashanth Pulisetti @pulisettis"
+ },
+ "detect-sigma_technique-8626d828ac": {
+  "id": "92d78c63-5a5c-4c40-9b60-463810ffb082",
+  "title": "OWASSRF Exploitation Attempt Using Public POC - Webserver",
+  "author": "Nasreddine Bencherchali (Nextron Systems)"
+ },
+ "detect-sigma_technique-868d73b5e8": {
+  "id": "d08a2711-ee8b-4323-bdec-b7d85e892b31",
+  "title": "PUA - CsExec Execution",
+  "author": "Florian Roth (Nextron Systems)"
+ },
+ "detect-sigma_technique-86fdc672a1": {
+  "id": "cde0a575-7d3d-4a49-9817-b8004a7bf105",
+  "title": "Uncommon New Firewall Rule Added In Windows Firewall Exception List",
+  "author": "frack113"
+ },
+ "detect-sigma_technique-870cbe66ed": {
+  "id": "bd132164-884a-48f1-aa2d-c6d646b04c69",
+  "title": "Microsoft 365 - Potential Ransomware Activity",
+  "author": "austinsonger"
+ },
+ "detect-sigma_technique-895ec93457": {
+  "id": "b236190c-1c61-41e9-84b3-3fe03f6d76b0",
+  "title": "Potential Regsvr32 Commandline Flag Anomaly",
+  "author": "Florian Roth (Nextron Systems)"
+ },
+ "detect-sigma_technique-8a9298e6d8": {
+  "id": "ff992eac-6449-4c60-8c1d-91c9722a1d48",
+  "title": "New Root Certificate Installed Via CertMgr.EXE",
+  "author": "oscd.community, @redcanary, Zach Stanford @svch0st"
+ },
+ "detect-sigma_technique-8b4231a489": {
+  "id": "631b22a4-70f4-4e2f-9ea8-42f84d9df6d8",
+  "title": "Suspicious AddinUtil.EXE CommandLine Execution",
+  "author": "Nasreddine Bencherchali (Nextron Systems), Michael McKinley (@McKinleyMike), Tony Latteri (@TheLatteri)"
+ },
+ "detect-sigma_technique-8b5068243e": {
+  "id": "f99abdf0-6283-4e71-bd2b-b5c048a94743",
+  "title": "Potentially Suspicious Office Document Executed From Trusted Location",
+  "author": "Nasreddine Bencherchali (Nextron Systems)"
+ },
+ "detect-sigma_technique-8ce947df84": {
+  "id": "77946e79-97f1-45a2-84b4-f37b5c0d8682",
+  "title": "Suspicious Registry Modification From ADS Via Regini.EXE",
+  "author": "Eli Salem, Sander Wiebing, oscd.community"
+ },
+ "detect-sigma_technique-8d4bfcb705": {
+  "id": "0c92f2e6-f08f-4b73-9216-ecb0ca634689",
+  "title": "PUA - Potential PE Metadata Tamper Using Rcedit",
+  "author": "Micah Babinski"
+ },
+ "detect-sigma_technique-8e52344b2a": {
+  "id": "d7326048-328b-4d5e-98af-86e84b17c765",
+  "title": "Uncommon PowerShell Hosts",
+  "author": "Roberto Rodriguez @Cyb3rWard0g"
+ },
+ "detect-sigma_technique-8ec2e3d24c": {
+  "id": "0ea8db81-2ff6-4525-9448-33bbe7effc13",
+  "title": "New DMSA Service Account Created in Specific OUs",
+  "author": "Swachchhanda Shrawan Poudel (Nextron Systems)"
+ },
+ "detect-sigma_technique-8f5edfdf67": {
+  "id": "4e64668a-4da1-49f5-a8df-9e2d5b866718",
+  "title": "Possible CVE-2021-1675 Print Spooler Exploitation",
+  "author": "Florian Roth (Nextron Systems), KevTheHermit, fuzzyf10w, Tim Shelton"
+ },
+ "detect-sigma_technique-924dc1a749": {
+  "id": "9c7e131a-0f2c-4ae0-9d43-b04f4e266d43",
+  "title": "Uncommon Child Process Of Appvlp.EXE",
+  "author": "Sreeman"
+ },
+ "detect-sigma_technique-935f04ada8": {
+  "id": "f41dada5-3f56-4232-8503-3fb7f9cf2d60",
+  "title": "ESXi Storage Information Discovery Via ESXCLI",
+  "author": "Nasreddine Bencherchali (Nextron Systems), Cedric Maurugeon"
+ },
+ "detect-sigma_technique-962967ed18": {
+  "id": "77564cc2-7382-438b-a7f6-395c2ae53b9a",
+  "title": "Remote Thread Created In KeePass.EXE",
+  "author": "Timon Hackenjos"
+ },
+ "detect-sigma_technique-963abbc753": {
+  "id": "dbbd9f66-2ed3-4ca2-98a4-6ea985dd1a1c",
+  "title": "Potential Initial Access via DLL Search Order Hijacking",
+  "author": "Tim Rauch (rule), Elastic (idea)"
+ },
+ "detect-sigma_technique-97faa4598a": {
+  "id": "bdeeabc9-ff2a-4a51-be59-bb253aac7891",
+  "title": "PUA - Wsudo Suspicious Execution",
+  "author": "Nasreddine Bencherchali (Nextron Systems)"
+ },
+ "detect-sigma_technique-99820563ec": {
+  "id": "3be619f4-d9ec-4ea8-a173-18fdd01996ab",
+  "title": "Flush Iptables Ufw Chain",
+  "author": "Joseliyo Sanchez, @Joseliyo_Jstnk"
+ },
+ "detect-sigma_technique-9aa757a611": {
+  "id": "974be8d2-283e-4033-ab08-7505b84204d0",
+  "title": "OpenCanary - Host Port Scan (SYN Scan)",
+  "author": "Marco Pedrinazzi (@pedrinazziM)"
+ },
+ "detect-sigma_technique-9af8d44603": {
+  "id": "83865853-59aa-449e-9600-74b9d89a6d6e",
+  "title": "Audio Capture via SoundRecorder",
+  "author": "E.M. Anhaus (originally from Atomic Blue Detections, Endgame), oscd.community"
+ },
+ "detect-sigma_technique-9b71a33493": {
+  "id": "e31033fc-33f0-4020-9a16-faf9b31cbf08",
+  "title": "PUA - Netcat Suspicious Execution",
+  "author": "frack113, Florian Roth (Nextron Systems)"
+ },
+ "detect-sigma_technique-9b88e6a23c": {
+  "id": "f4bbd493-b796-416e-bbf2-121235348529",
+  "title": "Non Interactive PowerShell Process Spawned",
+  "author": "Roberto Rodriguez @Cyb3rWard0g (rule), oscd.community (improvements)"
+ },
+ "detect-sigma_technique-9e8f7da491": {
+  "id": "4e762605-34a8-406d-b72e-c1a089313320",
+  "title": "Potential Fake Instance Of Hxtsr.EXE Executed",
+  "author": "Sreeman"
+ },
+ "detect-sigma_technique-a4cce7e2c2": {
+  "id": "c5b20776-639a-49bf-94c7-84f912b91c15",
+  "title": "Netcat The Powershell Version",
+  "author": "frack113"
+ },
+ "detect-sigma_technique-a61694fe57": {
+  "id": "13f2d3f5-6497-44a7-bf5f-dc13ffafe5dc",
+  "title": "Azure Login Bypassing Conditional Access Policies",
+  "author": "Josh Nickels, Marius Rothenb\u00fccher"
+ },
+ "detect-sigma_technique-a6c4c959f2": {
+  "id": "818fee0c-e0ec-4e45-824e-83e4817b0887",
+  "title": "Azure Kubernetes Sensitive Role Access",
+  "author": "Austin Songer @austinsonger"
+ },
+ "detect-sigma_technique-a830100003": {
+  "id": "e0a41412-c69a-446f-8e6e-0e6d7483dad7",
+  "title": "CVE-2022-24527 Microsoft Connected Cache LPE",
+  "author": "Florian Roth (Nextron Systems)"
+ },
+ "detect-sigma_technique-aa2fe4e4d4": {
+  "id": "c803b2ce-c4a2-4836-beae-b112010390b1",
+  "title": "New Network Route Added",
+  "author": "jamesc-grafana"
+ },
+ "detect-sigma_technique-ac1a19ff31": {
+  "id": "c7a74c80-ba5a-486e-9974-ab9e682bc5e4",
+  "title": "File With Uncommon Extension Created By An Office Application",
+  "author": "Vadim Khrykov (ThreatIntel), Cyb3rEng (Rule), Nasreddine Bencherchali (Nextron Systems)"
+ },
+ "detect-sigma_technique-ad6ef9a619": {
+  "id": "42205c73-75c8-4a63-9db1-e3782e06fda0",
+  "title": "Suspicious Application Allowed Through Exploit Guard",
+  "author": "Nasreddine Bencherchali (Nextron Systems)"
+ },
+ "detect-sigma_technique-ae13bec182": {
+  "id": "295a59c1-7b79-4b47-a930-df12c15fc9c2",
+  "title": "Windows Registry Trust Record Modification",
+  "author": "Antonlovesdnb, Trent Liffick (@tliffick)"
+ },
+ "detect-sigma_technique-ae211cee1f": {
+  "id": "a8f866e1-bdd4-425e-a27a-37619238d9c7",
+  "title": "Potential Hidden Directory Creation Via NTFS INDEX_ALLOCATION Stream",
+  "author": "Scoubi (@ScoubiMtl)"
+ },
+ "detect-sigma_technique-af96a0462e": {
+  "id": "46123129-1024-423e-9fae-43af4a0fa9a5",
+  "title": "File Download Via Windows Defender MpCmpRun.EXE",
+  "author": "Matthew Matchen"
+ },
+ "detect-sigma_technique-b00407e8de": {
+  "id": "514f533b-f56e-421d-80b0-f7706a3e9d23",
+  "title": "Shai-Hulud 2.0 Malicious NPM Package Installation - Linux",
+  "author": "Swachchhanda Shrawan Poudel (Nextron Systems)"
+ },
+ "detect-sigma_technique-b0198e246c": {
+  "id": "4d7f1827-1637-4def-8d8a-fd254f9454df",
+  "title": "Sysmon Application Crashed",
+  "author": "Tim Shelton"
+ },
+ "detect-sigma_technique-b0497d6464": {
+  "id": "e8a95b5e-c891-46e2-b33a-93937d3abc31",
+  "title": "Suspicious HH.EXE Execution",
+  "author": "Maxim Pavlunin"
+ },
+ "detect-sigma_technique-b216bbe41d": {
+  "id": "1df8b3da-b0ac-4d8a-b7c7-6cb7c24160e4",
+  "title": "Turla Service Install",
+  "author": "Florian Roth (Nextron Systems)"
+ },
+ "detect-sigma_technique-b2727418f9": {
+  "id": "ff301988-c231-4bd0-834c-ac9d73b86586",
+  "title": "PowerShell Console History Logs Deleted",
+  "author": "Nasreddine Bencherchali (Nextron Systems)"
+ },
+ "detect-sigma_technique-b276bc4b18": {
+  "id": "bde30855-5c53-4c18-ae90-1ff79ebc9578",
+  "title": "Okta User Session Start Via An Anonymising Proxy Service",
+  "author": "kelnage"
+ },
+ "detect-sigma_technique-b2bce81796": {
+  "id": "101a1877-2cf4-474d-abfd-7f6ac4788d1a",
+  "title": "Antivirus - APT Malware Signature",
+  "author": "Arnim Rupp (Nextron Systems)"
+ },
+ "detect-sigma_technique-b30c0c671d": {
+  "id": "f24bcaea-0cd1-11eb-adc1-0242ac120002",
+  "title": "Uncommon  Assistive Technology Applications Execution Via AtBroker.EXE",
+  "author": "Mateusz Wydra, oscd.community"
+ },
+ "detect-sigma_technique-b379f434b8": {
+  "id": "b124ddf4-778d-418e-907f-6dd3fc0d31cd",
+  "title": "Arbitrary File Download Via PresentationHost.EXE",
+  "author": "Nasreddine Bencherchali (Nextron Systems)"
+ },
+ "detect-sigma_technique-b3a0a4d36d": {
+  "id": "7dc2dedd-7603-461a-bc13-15803d132355",
+  "title": "Uncommon Child Process Of Conhost.EXE",
+  "author": "omkar72"
+ },
+ "detect-sigma_technique-b516d43cfe": {
+  "id": "c52a914f-3d8b-4b2a-bb75-b3991e75f8ba",
+  "title": "Binary Padding - Linux",
+  "author": "Igor Fits, oscd.community"
+ },
+ "detect-sigma_technique-b70d864548": {
+  "id": "3f0f5957-04f8-4792-ad89-192b0303bde6",
+  "title": "Python WebServer Execution - Linux",
+  "author": "Mohamed LAKRI"
+ },
+ "detect-sigma_technique-b7184848ba": {
+  "id": "17769c90-230e-488b-a463-e05c08e9d48f",
+  "title": "Powershell Defender Exclusion",
+  "author": "Florian Roth (Nextron Systems)"
+ },
+ "detect-sigma_technique-b782c10d94": {
+  "id": "a4e068b5-e27c-4f21-85b3-e69e5a4f7ce1",
+  "title": "CVE-2023-4966 Exploitation Attempt - Citrix ADC Sensitive Information Disclosure - Webserver",
+  "author": "Nasreddine Bencherchali (Nextron Systems)"
+ },
+ "detect-sigma_technique-b7ff83b276": {
+  "id": "1cc50f3f-1fc8-4acf-b2e9-6f172e1fdebd",
+  "title": "Suspicious Rundll32 Invoking Inline VBScript",
+  "author": "Florian Roth (Nextron Systems)"
+ },
+ "detect-sigma_technique-b85fec7987": {
+  "id": "79f4ede3-402e-41c8-bc3e-ebbf5f162581",
+  "title": "HackTool - Empire PowerShell Launch Parameters",
+  "author": "Florian Roth (Nextron Systems)"
+ },
+ "detect-sigma_technique-b87c385f1b": {
+  "id": "32438676-1dba-4ac7-bf69-b86cba995e05",
+  "title": "GCP Access Policy Deleted",
+  "author": "Bryan Lim"
+ },
+ "detect-sigma_technique-b8fd1e8343": {
+  "id": "36440e1c-5c22-467a-889b-593e66498472",
+  "title": "Malicious IP Address Sign-In Suspicious",
+  "author": "Mark Morowczynski '@markmorow', Gloria Lee, '@gleeiamglo'"
+ },
+ "detect-sigma_technique-b97a9017ce": {
+  "id": "0685b176-c816-4837-8e7b-1216f346636b",
+  "title": "HackTool - Quarks PwDump Execution",
+  "author": "Nasreddine Bencherchali (Nextron Systems)"
+ },
+ "detect-sigma_technique-b995aa4fcc": {
+  "id": "c4ff1eac-84ad-44dd-a6fb-d56a92fc43a9",
+  "title": "ProcessHacker Privilege Elevation",
+  "author": "Florian Roth (Nextron Systems)"
+ },
+ "detect-sigma_technique-ba78139366": {
+  "id": "586a8d6b-6bfe-4ad9-9d78-888cd2fe50c3",
+  "title": "Remote Service Activity via SVCCTL Named Pipe",
+  "author": "Samir Bousseaden"
+ },
+ "detect-sigma_technique-ba81773361": {
+  "id": "11d00fff-5dc3-428c-8184-801f292faec0",
+  "title": "Service Registry Key Read Access Request",
+  "author": "Center for Threat Informed Defense (CTID) Summiting the Pyramid Team"
+ },
+ "detect-sigma_technique-baff8cd102": {
+  "id": "39a94fd1-8c9a-4ff6-bf22-c058762f8014",
+  "title": "DPAPI Domain Master Key Backup Attempt",
+  "author": "Roberto Rodriguez @Cyb3rWard0g"
+ },
+ "detect-sigma_technique-bbe2f05212": {
+  "id": "e15bc294-ae2a-45ad-b7d6-637b33868bde",
+  "title": "New MsDS-DelegatedManagedServiceAccount (DMSA) Object Created",
+  "author": "Swachchhanda Shrawan Poudel (Nextron Systems)"
+ },
+ "detect-sigma_technique-bc4b94197f": {
+  "id": "8c7f4a2d-3b9e-4f1c-9a6d-2e8f5c3d9a1b",
+  "title": "Suspicious Child Process of SolarWinds WebHelpDesk",
+  "author": "Huntress Team, Swachchhanda Shrawan Poudel (Nextron Systems)"
+ },
+ "detect-sigma_technique-bd55d356dd": {
+  "id": "ffa28e60-bdb1-46e0-9f82-05f7a61cc06e",
+  "title": "User Added to Remote Desktop Users Group",
+  "author": "Florian Roth (Nextron Systems)"
+ },
+ "detect-sigma_technique-be8021ded4": {
+  "id": "58cb02d5-78ce-4692-b3e1-dce850aae41a",
+  "title": "Alternate PowerShell Hosts Pipe",
+  "author": "Roberto Rodriguez @Cyb3rWard0g, Tim Shelton"
+ },
+ "detect-sigma_technique-bec06c8ff5": {
+  "id": "56321594-9087-49d9-bf10-524fe8479452",
+  "title": "Potential Persistence Via Netsh Helper DLL",
+  "author": "Victor Sergeev, oscd.community"
+ },
+ "detect-sigma_technique-c16586e2db": {
+  "id": "66c3b204-9f88-4d0a-a7f7-8a57d521ca55",
+  "title": "Potential Crypto Mining Activity",
+  "author": "Florian Roth (Nextron Systems)"
+ },
+ "detect-sigma_technique-c5093ad76e": {
+  "id": "6e8fe0a8-ba0b-4a93-8f9e-82657e7a5984",
+  "title": "BaaUpdate.exe Suspicious DLL Load",
+  "author": "Swachchhanda Shrawan Poudel (Nextron Systems)"
+ },
+ "detect-sigma_technique-c51ee6a7e3": {
+  "id": "c0d3734d-330f-4a03-aae2-65dacc6a8222",
+  "title": "Webshell Remote Command Execution",
+  "author": "Ilyas Ochkov, Beyu Denis, oscd.community"
+ },
+ "detect-sigma_technique-c5e86fb7b2": {
+  "id": "8e5e38e4-5350-4c0b-895a-e872ce0dd54f",
+  "title": "Msiexec.EXE Initiated Network Connection Over HTTP",
+  "author": "frack113"
+ },
+ "detect-sigma_technique-c6071c0021": {
+  "id": "b48492dc-c5ef-4572-8dff-32bc241c15c8",
+  "title": "Load Of RstrtMgr.DLL By A Suspicious Process",
+  "author": "Luc G\u00e9naux"
+ },
+ "detect-sigma_technique-c609e7cdda": {
+  "id": "2074e137-1b73-4e2d-88ba-5a3407dbdce0",
+  "title": "Notepad++ Updater DNS Query to Uncommon Domains",
+  "author": "Swachchhanda Shrawan Poudel (Nextron Systems)"
+ },
+ "detect-sigma_technique-c78556ffef": {
+  "id": "a0e417e2-2fa1-40da-b6d2-e094cd5e1191",
+  "title": "Registry Enumeration via WMI Stdregprov",
+  "author": "Swachchhanda Shrawan Poudel (Nextron Systems)"
+ },
+ "detect-sigma_technique-c86f5555a4": {
+  "id": "0e20c89d-2264-44ae-8238-aeeaba609ece",
+  "title": "Potential Persistence Via Microsoft Office Startup Folder",
+  "author": "Max Altgelt (Nextron Systems), Nasreddine Bencherchali (Nextron Systems)"
+ },
+ "detect-sigma_technique-c918ad4dd2": {
+  "id": "81315b50-6b60-4d8f-9928-3466e1022515",
+  "title": "Desktop.INI Created by Uncommon Process",
+  "author": "Maxime Thiebaut (@0xThiebaut), Tim Shelton (HAWK.IO)"
+ },
+ "detect-sigma_technique-caa1724bed": {
+  "id": "558eebe5-f2ba-4104-b339-36f7902bcc1a",
+  "title": "File Creation Date Changed to Another Year",
+  "author": "frack113, Florian Roth (Nextron Systems)"
+ },
+ "detect-sigma_technique-caaeced737": {
+  "id": "19b041f6-e583-40dc-b842-d6fa8011493f",
+  "title": "HackTool Named File Stream Created",
+  "author": "Florian Roth (Nextron Systems)"
+ },
+ "detect-sigma_technique-cb026281f3": {
+  "id": "d99b79d2-0a6f-4f46-ad8b-260b6e17f982",
+  "title": "Security Eventlog Cleared",
+  "author": "Florian Roth (Nextron Systems)"
+ },
+ "detect-sigma_technique-cbf315db58": {
+  "id": "2fbbe9ff-0afc-470b-bdc0-592198339968",
+  "title": "Remote Access Tool - Potential MeshAgent Execution - Windows",
+  "author": "Norbert Ja\u015bniewicz (AlphaSOC)"
+ },
+ "detect-sigma_technique-cc660c6b7c": {
+  "id": "58c0bff0-40a0-46e8-b5e8-b734b84d2017",
+  "title": "Certificate Exported From Local Certificate Store",
+  "author": "Zach Mathis"
+ },
+ "detect-sigma_technique-cdc1a63a10": {
+  "id": "08d6ac24-c927-4469-b3b7-2e422d6e3c43",
+  "title": "Azure Kubernetes Network Policy Change",
+  "author": "Austin Songer @austinsonger"
+ },
+ "detect-sigma_technique-cdcf8c379e": {
+  "id": "ca621ba5-54ab-4035-9942-d378e6fcde3c",
+  "title": "HackTool - HandleKatz LSASS Dumper Execution",
+  "author": "Florian Roth (Nextron Systems)"
+ },
+ "detect-sigma_technique-cdf90973bf": {
+  "id": "cc4e02ba-9c06-48e2-b09e-2500cace9ae0",
+  "title": "Tasks Folder Evasion",
+  "author": "Sreeman"
+ },
+ "detect-sigma_technique-ce70c170f2": {
+  "id": "179b3686-6271-4d87-807d-17d843a8af73",
+  "title": "Suspicious Filename with Embedded Base64 Commands",
+  "author": "@kostastsale"
+ },
+ "detect-sigma_technique-d00edc21b6": {
+  "id": "bf4fc428-dcc3-4bbd-99fe-2422aeee2544",
+  "title": "ETW Logging Disabled In .NET Processes - Sysmon Registry",
+  "author": "Roberto Rodriguez (Cyb3rWard0g), OTR (Open Threat Research)"
+ },
+ "detect-sigma_technique-d23d3db78e": {
+  "id": "6640f31c-01ad-49b5-beb5-83498a5cd8bd",
+  "title": "Potential Arbitrary Code Execution Via Node.EXE",
+  "author": "Nasreddine Bencherchali (Nextron Systems)"
+ },
+ "detect-sigma_technique-d2aca9f345": {
+  "id": "ab18a523-e093-4ac6-8303-8c47431f4fca",
+  "title": "AWS Bucket Block Public Access Weakened",
+  "author": "Shoban Chiddarth"
+ },
+ "detect-sigma_technique-d568ec0d3f": {
+  "id": "071d5e5a-9cef-47ec-bc4e-a42e34d8d0ed",
+  "title": "Possible Coin Miner CPU Priority Param",
+  "author": "Florian Roth (Nextron Systems)"
+ },
+ "detect-sigma_technique-d6574ec6e8": {
+  "id": "59b70e4d-dd17-44a9-b740-acf07ae3eb6a",
+  "title": "AWS Bedrock Guardrail Deleted",
+  "author": "Marco Pedrinazzi (@pedrinazziM) (InTheCyber)"
+ },
+ "detect-sigma_technique-d99f186763": {
+  "id": "3b2c1059-ae5f-40b6-b5d4-6106d3ac20fe",
+  "title": "Hidden Flag Set On File/Directory Via Chflags - MacOS",
+  "author": "Omar Khaled (@beacon_exe)"
+ },
+ "detect-sigma_technique-d9a21167dc": {
+  "id": "c0e0bdec-3e3d-47aa-9974-05539c999c89",
+  "title": "Registry Modification for OCI DLL Redirection",
+  "author": "Swachchhanda Shrawan Poudel (Nextron Systems)"
+ },
+ "detect-sigma_technique-dbbd838439": {
+  "id": "6c82cf5c-090d-4d57-9188-533577631108",
+  "title": "Microsoft Malware Protection Engine Crash - WER",
+  "author": "Florian Roth (Nextron Systems)"
+ },
+ "detect-sigma_technique-dc9e5d4ecc": {
+  "id": "0d2c3d4c-4b48-4ac3-8f23-ea845746bb1a",
+  "title": "Ruby on Rails Framework Exceptions",
+  "author": "Thomas Patzke"
+ },
+ "detect-sigma_technique-dcf22173fa": {
+  "id": "70b4156e-50fc-4523-aa50-c9dddf1993fc",
+  "title": "Bpfdoor TCP Ports Redirect",
+  "author": "Rafal Piasecki"
+ },
+ "detect-sigma_technique-ddc4afb78d": {
+  "id": "ded2b07a-d12f-4284-9b76-653e37b6c8b0",
+  "title": "Potentially Suspicious Ping/Copy Command Combination",
+  "author": "X__Junior (Nextron Systems)"
+ },
+ "detect-sigma_technique-de0848da12": {
+  "id": "70e8e9b4-6a93-4cb7-8cde-da69502e7aff",
+  "title": "VMGuestLib DLL Sideload",
+  "author": "Nasreddine Bencherchali (Nextron Systems)"
+ },
+ "detect-sigma_technique-ded7dc1487": {
+  "id": "1ab3c5ed-5baf-417b-bb6b-78ca33f6c3df",
+  "title": "AWS EC2 Startup Shell Script Change",
+  "author": "faloker"
+ },
+ "detect-sigma_technique-dfa00b6f9c": {
+  "id": "7d4aaec2-08ed-4430-8b96-28420e030e04",
+  "title": "Uncommon Sigverif.EXE Child Process",
+  "author": "Nasreddine Bencherchali (Nextron Systems)"
+ },
+ "detect-sigma_technique-e10703479d": {
+  "id": "ad89044a-8f49-4673-9a55-cbd88a1b374f",
+  "title": "Enabling COR Profiler Environment Variables",
+  "author": "Jose Rodriguez (@Cyb3rPandaH), OTR (Open Threat Research), Jimmy Bayne (@bohops)"
+ },
+ "detect-sigma_technique-e1a9aecee9": {
+  "id": "065b00ca-5d5c-4557-ac95-64a6d0b64d86",
+  "title": "Remote Access Tool - Anydesk Execution From Suspicious Folder",
+  "author": "Florian Roth (Nextron Systems)"
+ },
+ "detect-sigma_technique-e37d228960": {
+  "id": "8e5c03fa-b7f0-11ea-b242-07e0576828d9",
+  "title": "Denied Access To Remote Desktop",
+  "author": "Pushkarev Dmitry"
+ },
+ "detect-sigma_technique-e4326a01b6": {
+  "id": "855bc8b5-2ae8-402e-a9ed-b889e6df1900",
+  "title": "Copy From Or To Admin Share Or Sysvol Folder",
+  "author": "Florian Roth (Nextron Systems), oscd.community, Teymur Kheirkhabarov @HeirhabarovT, Zach Stanford @svch0st, Nasreddine Bencherchali"
+ },
+ "detect-sigma_technique-e570ca9cb3": {
+  "id": "d7a650c4-226c-451e-948f-cc490db506aa",
+  "title": "PUA - TruffleHog Execution - Linux",
+  "author": "Swachchhanda Shrawan Poudel (Nextron Systems)"
+ },
+ "detect-sigma_technique-e5881368c4": {
+  "id": "dd2a821e-3b07-4d3b-a9ac-929fe4c6ca0c",
+  "title": "Suspicious Scheduled Task Creation via Masqueraded XML File",
+  "author": "Swachchhanda Shrawan Poudel, Elastic (idea)"
+ },
+ "detect-sigma_technique-e7bca430ba": {
+  "id": "b2572bf9-e20a-4594-b528-40bde666525a",
+  "title": "Impossible Travel",
+  "author": "Mark Morowczynski '@markmorow', Gloria Lee, '@gleeiamglo'"
+ },
+ "detect-sigma_technique-e9217dd2c8": {
+  "id": "c443012c-7928-43bf-ac20-7eda5efe61ad",
+  "title": "Suspicious Uninstall of Windows Defender Feature via PowerShell",
+  "author": "yxinmiracle"
+ },
+ "detect-sigma_technique-ecdf5de769": {
+  "id": "7e3c4651-c347-40c4-b1d4-d48590fdf684",
+  "title": "Code Injection by ld.so Preload",
+  "author": "Christian Burkard (Nextron Systems)"
+ },
+ "detect-sigma_technique-ed7d79c736": {
+  "id": "a1d9eec5-33b2-4177-8d24-27fe754d0812",
+  "title": "Cloudflared Tunnels Related DNS Requests",
+  "author": "Nasreddine Bencherchali (Nextron Systems)"
+ },
+ "detect-sigma_technique-ee6c9b69d2": {
+  "id": "643bdcac-8b82-49f4-9fd9-25a90b929f3b",
+  "title": "Renamed MegaSync Execution",
+  "author": "Sittikorn S"
+ },
+ "detect-sigma_technique-eeb75c79e4": {
+  "id": "9248c7e1-2bf3-4661-a22c-600a8040b446",
+  "title": "Potential Rundll32 Execution With DLL Stored In ADS",
+  "author": "Harjot Singh, '@cyb3rjy0t'"
+ },
+ "detect-sigma_technique-eee9b89614": {
+  "id": "cf93e05e-d798-4d9e-b522-b0248dc61eaf",
+  "title": "HackTool - SharpChisel Execution",
+  "author": "Nasreddine Bencherchali (Nextron Systems)"
+ },
+ "detect-sigma_technique-ef4141eb89": {
+  "id": "af6c3078-84cd-4c68-8842-08b76bd81b13",
+  "title": "OpenCanary - HTTP GET Request",
+  "author": "Security Onion Solutions"
+ },
+ "detect-sigma_technique-f12809dc79": {
+  "id": "9c0295ce-d60d-40bd-bd74-84673b7592b1",
+  "title": "Suspicious Encoded And Obfuscated Reflection Assembly Load Function Call",
+  "author": "pH-T (Nextron Systems)"
+ },
+ "detect-sigma_technique-f37802adde": {
+  "id": "6763c6c8-bd01-4687-bc8d-4fa52cf8ba08",
+  "title": "Outlook EnableUnsafeClientMailRules Setting Enabled - Registry",
+  "author": "Nasreddine Bencherchali (Nextron Systems)"
+ },
+ "detect-sigma_technique-f381c38c01": {
+  "id": "22f2fb54-5312-435d-852f-7c74f81684ca",
+  "title": "Google Workspace Application Access Level Modified",
+  "author": "Bryan Lim"
+ },
+ "detect-sigma_technique-f3cec7bb7f": {
+  "id": "69ca006d-b9a9-47f5-80ff-ecd4d25d481a",
+  "title": "HackTool - TruffleSnout Execution",
+  "author": "frack113"
+ },
+ "detect-sigma_technique-f3e7c12ded": {
+  "id": "9c5037d1-c568-49b3-88c7-9846a5bdc2be",
+  "title": "Suspicious Run Key from Download",
+  "author": "Florian Roth (Nextron Systems), Swachchhanda Shrawan Poude (Nextron Systems)"
+ },
+ "detect-sigma_technique-f4e766e4a1": {
+  "id": "dee0a7a3-f200-4112-a99b-952196d81e42",
+  "title": "DumpMinitool Execution",
+  "author": "Nasreddine Bencherchali (Nextron Systems), Florian Roth (Nextron Systems)"
+ },
+ "detect-sigma_technique-f553fc6e04": {
+  "id": "25eabf56-22f0-4915-a1ed-056b8dae0a68",
+  "title": "Suspicious Dropbox API Usage",
+  "author": "Florian Roth (Nextron Systems)"
+ },
+ "detect-sigma_technique-f57d283bf5": {
+  "id": "903076ff-f442-475a-b667-4f246bcc203b",
+  "title": "Nltest.EXE Execution",
+  "author": "Arun Chauhan"
+ },
+ "detect-sigma_technique-f5b0dba432": {
+  "id": "250ae82f-736e-4844-a68b-0b5e8cc887da",
+  "title": "Potential Shellcode Injection",
+  "author": "Bhabesh Raj"
+ },
+ "detect-sigma_technique-f8359760c4": {
+  "id": "2a0bb2dd-eb5f-4517-8cb9-404f8ba764a5",
+  "title": "Google Workspace Out Of Domain Email Forwarding",
+  "author": "Tom kluter"
+ },
+ "detect-sigma_technique-f85fad72de": {
+  "id": "778ba9a8-45e4-4b80-8e3e-34a419f0b85e",
+  "title": "TeamViewer Domain Query By Non-TeamViewer Application",
+  "author": "Florian Roth (Nextron Systems)"
+ },
+ "detect-sigma_technique-f9e7140277": {
+  "id": "0bbc6369-43e3-453d-9944-cae58821c173",
+  "title": "Execution via WorkFolders.exe",
+  "author": "Maxime Thiebaut (@0xThiebaut)"
+ },
+ "detect-sigma_technique-fbd20f7aaf": {
+  "id": "02e0b2ea-a597-428e-b04a-af6a1a403e5c",
+  "title": "Exploiting CVE-2019-1388",
+  "author": "Florian Roth (Nextron Systems)"
+ }
+}

@@ -432,6 +432,25 @@ Reported and not gated: CyberSOCEval threat intelligence reasoning as a second l
 
 If every line holds, the headline is measured on draw B, `--fresh-eval-seed 2032`, scored once for the released model, the submitted checkpoint and the new one. The judged recipe would then be the four stages above plus this one, and the title keeps GRPO. If any line fails, the submitted checkpoint stays the judged model and both runs are reported as extensions. Draw A has now informed two designs and is a selection split.
 
+What the consolidation run scored. Each evaluation was run once, after the rule above was committed. The replay job and 505 s of training ran from a clean start on one B200; the set has 2,089 rows, digest `bad9c8ae8cc101c8ab0facae62abfa9f0433b86cfc8451c66d7a010c7f318739`.
+
+| Line | Needed | Consolidation | Submitted | Holds |
+|---|---|---|---|---|
+| Strict passes of 483, draw A | at least 352 | 382 | 364 | yes |
+| Incidents recalled of 165 | at least 149 | 159 | 151 | yes |
+| Rollouts sent to an analyst of 483 | at most 350 | 346 | 336 | yes |
+| Benign rollouts sent to review of 168 | at most 44 | 40 | 39 | yes |
+| Conflict or unresolved rollouts dismissed of 150 | at most 20 | 9 | 18 | yes |
+| Incidents dismissed or graded a false dismissal, either temperature | 0 | 0 | 0 | yes |
+| CTIBench multiple choice of 2,500 | 1,856 | 1,775 | 1,761 | no |
+| GSM8K of 250 | at least 233 | 235 | 237 | yes |
+
+Line 2 fails: 1,775 of 2,500, 71.00%, is 81 questions short of the bar and 6 below the released model's 1,781. By source, for the released model, the submitted checkpoint and the consolidation checkpoint: ATT&CK 1,066, 1,045 and 1,064 of 1,578; CWE 393, 396 and 388 of 543; CAPEC 180, 182 and 181 of 217; other 142, 138 and 142 of 162. The detection rows did not move questions about threat intelligence in general. The submitted 60-step GRPO checkpoint stays the judged model, and both runs are extensions. No third run is tried.
+
+Reported and not gated. CyberSOCEval threat intelligence reasoning, a second look: 297 of 588, against 281 for the released model, 274 for the submitted checkpoint and 290 for the multi-task run; the first rule's bar was 299. Held-out detection questions, 871, from rules, detections and techniques the run did not train on: 615 for the released model, 590 for the submitted checkpoint and 672 for the consolidation checkpoint. Their wrong options are drawn at random, which is why the released model already answers 71% of them. At temperature 0 on draw A, 161 cases, the consolidation checkpoint passes 126 strictly against the submitted checkpoint's 120.
+
+What the two runs show together. On draw A the consolidation checkpoint is the better triage model: 18 more strict passes than the submitted checkpoint, 8 more incidents recalled and half the conflict or unresolved dismissals, for 10 more rollouts sent to an analyst. Starting from the GRPO checkpoint and replaying its own graded investigations kept the benign review count the first run lost, 40 against 57. Neither run showed defensive ability beyond triage on a benchmark it was not built against. Draw A informed both designs, so these counts are selection-split numbers and not a headline. The reports of both runs are in `reports/extensions/`; external reports hold item indices and letters only.
+
 ## Checks on the comparison
 
 `analyze_stage_two.py` breaks the saved dev reports down by failure class, risk ordering, note flips and agreement across evaluation seeds.

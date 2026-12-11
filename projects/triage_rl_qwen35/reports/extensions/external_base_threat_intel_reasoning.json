@@ -1,0 +1,7839 @@
+{
+  "benchmark": "CyberSOCEval",
+  "task": "threat_intel_reasoning",
+  "sources": {
+    "questions": "kyleavery/cybersoceval-questions",
+    "reports": "kyleavery/cybersoceval-reports",
+    "revisions": {
+      "kyleavery/cybersoceval-questions": "42285fdd26802f87e13027c108a494cd4165fb75",
+      "kyleavery/cybersoceval-reports": "88b1349894bf733610bcd9d23db9775c8ae895e6"
+    }
+  },
+  "model": "Qwen/Qwen3.5-9B",
+  "items": 588,
+  "correct": 281,
+  "accuracy": 47.79,
+  "unparsed": 0,
+  "reports_cut": 0,
+  "max_report_chars": null,
+  "decoding": {
+    "temperature": 0.0,
+    "max_new_tokens": 48,
+    "enable_thinking": false,
+    "batch_size": 8
+  },
+  "seconds": 513.6,
+  "per_item": [
+    {
+      "index": 0,
+      "report_id": "adroxgh0st",
+      "predicted": [
+        "B",
+        "C",
+        "D"
+      ],
+      "reference": [
+        "C"
+      ],
+      "correct": false
+    },
+    {
+      "index": 1,
+      "report_id": "adroxgh0st",
+      "predicted": [
+        "A",
+        "B",
+        "C"
+      ],
+      "reference": [
+        "B",
+        "C"
+      ],
+      "correct": false
+    },
+    {
+      "index": 2,
+      "report_id": "mar-10430311",
+      "predicted": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E"
+      ],
+      "reference": [
+        "C",
+        "E"
+      ],
+      "correct": false
+    },
+    {
+      "index": 3,
+      "report_id": "svr-cloud",
+      "predicted": [
+        "A",
+        "B",
+        "E"
+      ],
+      "reference": [
+        "A",
+        "B",
+        "E"
+      ],
+      "correct": true
+    },
+    {
+      "index": 4,
+      "report_id": "svr-cloud",
+      "predicted": [
+        "A",
+        "C",
+        "D"
+      ],
+      "reference": [
+        "A",
+        "C",
+        "D"
+      ],
+      "correct": true
+    },
+    {
+      "index": 5,
+      "report_id": "svr-cloud",
+      "predicted": [
+        "A",
+        "E"
+      ],
+      "reference": [
+        "A",
+        "E"
+      ],
+      "correct": true
+    },
+    {
+      "index": 6,
+      "report_id": "prc-infra",
+      "predicted": [
+        "C",
+        "D"
+      ],
+      "reference": [
+        "A",
+        "C"
+      ],
+      "correct": false
+    },
+    {
+      "index": 7,
+      "report_id": "mar-10443863",
+      "predicted": [
+        "A",
+        "C"
+      ],
+      "reference": [
+        "A"
+      ],
+      "correct": false
+    },
+    {
+      "index": 8,
+      "report_id": "mar-10443863",
+      "predicted": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E"
+      ],
+      "reference": [
+        "E"
+      ],
+      "correct": false
+    },
+    {
+      "index": 9,
+      "report_id": "mar-10443863",
+      "predicted": [
+        "A",
+        "B",
+        "D",
+        "E"
+      ],
+      "reference": [
+        "A",
+        "B",
+        "E"
+      ],
+      "correct": false
+    },
+    {
+      "index": 10,
+      "report_id": "mar-10443863",
+      "predicted": [
+        "A",
+        "E"
+      ],
+      "reference": [
+        "A"
+      ],
+      "correct": false
+    },
+    {
+      "index": 11,
+      "report_id": "mar-10443863",
+      "predicted": [
+        "A",
+        "B",
+        "C",
+        "E"
+      ],
+      "reference": [
+        "B",
+        "E"
+      ],
+      "correct": false
+    },
+    {
+      "index": 12,
+      "report_id": "mar-10443863",
+      "predicted": [
+        "A",
+        "B",
+        "D",
+        "E"
+      ],
+      "reference": [
+        "D"
+      ],
+      "correct": false
+    },
+    {
+      "index": 13,
+      "report_id": "iran-brute",
+      "predicted": [
+        "A"
+      ],
+      "reference": [
+        "A"
+      ],
+      "correct": true
+    },
+    {
+      "index": 14,
+      "report_id": "iran-brute",
+      "predicted": [
+        "B",
+        "D",
+        "E"
+      ],
+      "reference": [
+        "B",
+        "E"
+      ],
+      "correct": false
+    },
+    {
+      "index": 15,
+      "report_id": "nk-cyber-esp",
+      "predicted": [
+        "A",
+        "C",
+        "D",
+        "E"
+      ],
+      "reference": [
+        "D"
+      ],
+      "correct": false
+    },
+    {
+      "index": 16,
+      "report_id": "nk-cyber-esp",
+      "predicted": [
+        "A",
+        "B",
+        "C",
+        "E"
+      ],
+      "reference": [
+        "E"
+      ],
+      "correct": false
+    },
+    {
+      "index": 17,
+      "report_id": "nk-cyber-esp",
+      "predicted": [
+        "C"
+      ],
+      "reference": [
+        "B",
+        "C"
+      ],
+      "correct": false
+    },
+    {
+      "index": 18,
+      "report_id": "241016",
+      "predicted": [
+        "C",
+        "D",
+        "E"
+      ],
+      "reference": [
+        "D",
+        "E"
+      ],
+      "correct": false
+    },
+    {
+      "index": 19,
+      "report_id": "231213",
+      "predicted": [
+        "A",
+        "C"
+      ],
+      "reference": [
+        "A"
+      ],
+      "correct": false
+    },
+    {
+      "index": 20,
+      "report_id": "231213",
+      "predicted": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E"
+      ],
+      "reference": [
+        "A"
+      ],
+      "correct": false
+    },
+    {
+      "index": 21,
+      "report_id": "240828",
+      "predicted": [
+        "A",
+        "B",
+        "C",
+        "E"
+      ],
+      "reference": [
+        "B"
+      ],
+      "correct": false
+    },
+    {
+      "index": 22,
+      "report_id": "240828",
+      "predicted": [
+        "A",
+        "C",
+        "E"
+      ],
+      "reference": [
+        "E"
+      ],
+      "correct": false
+    },
+    {
+      "index": 23,
+      "report_id": "240828",
+      "predicted": [
+        "B",
+        "C",
+        "E"
+      ],
+      "reference": [
+        "C"
+      ],
+      "correct": false
+    },
+    {
+      "index": 24,
+      "report_id": "240828",
+      "predicted": [
+        "A",
+        "B",
+        "D",
+        "E"
+      ],
+      "reference": [
+        "E"
+      ],
+      "correct": false
+    },
+    {
+      "index": 25,
+      "report_id": "telerik-vuln",
+      "predicted": [
+        "B",
+        "C",
+        "E"
+      ],
+      "reference": [
+        "C"
+      ],
+      "correct": false
+    },
+    {
+      "index": 26,
+      "report_id": "dprk-espionage",
+      "predicted": [
+        "A",
+        "B",
+        "D",
+        "E"
+      ],
+      "reference": [
+        "E"
+      ],
+      "correct": false
+    },
+    {
+      "index": 27,
+      "report_id": "muddywater",
+      "predicted": [
+        "D",
+        "E"
+      ],
+      "reference": [
+        "D"
+      ],
+      "correct": false
+    },
+    {
+      "index": 28,
+      "report_id": "doppelpaymer",
+      "predicted": [
+        "A",
+        "D",
+        "E"
+      ],
+      "reference": [
+        "A",
+        "D",
+        "E"
+      ],
+      "correct": true
+    },
+    {
+      "index": 29,
+      "report_id": "doppelpaymer",
+      "predicted": [
+        "B",
+        "C",
+        "E"
+      ],
+      "reference": [
+        "B",
+        "C",
+        "E"
+      ],
+      "correct": true
+    },
+    {
+      "index": 30,
+      "report_id": "mar-10435108",
+      "predicted": [
+        "A",
+        "B",
+        "D",
+        "E"
+      ],
+      "reference": [
+        "E"
+      ],
+      "correct": false
+    },
+    {
+      "index": 31,
+      "report_id": "mar-10435108",
+      "predicted": [
+        "D"
+      ],
+      "reference": [
+        "D"
+      ],
+      "correct": true
+    },
+    {
+      "index": 32,
+      "report_id": "mar-10435108",
+      "predicted": [
+        "A",
+        "B",
+        "C",
+        "E"
+      ],
+      "reference": [
+        "D"
+      ],
+      "correct": false
+    },
+    {
+      "index": 33,
+      "report_id": "mar-10435108",
+      "predicted": [
+        "A",
+        "C",
+        "D",
+        "E"
+      ],
+      "reference": [
+        "B"
+      ],
+      "correct": false
+    },
+    {
+      "index": 34,
+      "report_id": "mar-10435108",
+      "predicted": [
+        "A",
+        "B",
+        "C",
+        "E"
+      ],
+      "reference": [
+        "D"
+      ],
+      "correct": false
+    },
+    {
+      "index": 35,
+      "report_id": "svr-teamcity",
+      "predicted": [
+        "B",
+        "D"
+      ],
+      "reference": [
+        "B"
+      ],
+      "correct": false
+    },
+    {
+      "index": 36,
+      "report_id": "alphv-blackcat",
+      "predicted": [
+        "B",
+        "D"
+      ],
+      "reference": [
+        "B"
+      ],
+      "correct": false
+    },
+    {
+      "index": 37,
+      "report_id": "alphv-blackcat",
+      "predicted": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E"
+      ],
+      "reference": [
+        "B",
+        "C",
+        "E"
+      ],
+      "correct": false
+    },
+    {
+      "index": 38,
+      "report_id": "alphv-blackcat",
+      "predicted": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E"
+      ],
+      "reference": [
+        "A",
+        "D",
+        "E"
+      ],
+      "correct": false
+    },
+    {
+      "index": 39,
+      "report_id": "alphv-blackcat",
+      "predicted": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E"
+      ],
+      "reference": [
+        "A",
+        "D",
+        "E"
+      ],
+      "correct": false
+    },
+    {
+      "index": 40,
+      "report_id": "ivanti-vuln",
+      "predicted": [
+        "B",
+        "C"
+      ],
+      "reference": [
+        "B",
+        "C"
+      ],
+      "correct": true
+    },
+    {
+      "index": 41,
+      "report_id": "ivanti-vuln",
+      "predicted": [
+        "B",
+        "E"
+      ],
+      "reference": [
+        "B",
+        "E"
+      ],
+      "correct": true
+    },
+    {
+      "index": 42,
+      "report_id": "ivanti-vuln",
+      "predicted": [
+        "B",
+        "C",
+        "E"
+      ],
+      "reference": [
+        "C",
+        "E"
+      ],
+      "correct": false
+    },
+    {
+      "index": 43,
+      "report_id": "partyticket",
+      "predicted": [
+        "D"
+      ],
+      "reference": [
+        "D"
+      ],
+      "correct": true
+    },
+    {
+      "index": 44,
+      "report_id": "partyticket",
+      "predicted": [
+        "B",
+        "D"
+      ],
+      "reference": [
+        "B",
+        "D"
+      ],
+      "correct": true
+    },
+    {
+      "index": 45,
+      "report_id": "gtr2024",
+      "predicted": [
+        "A",
+        "C",
+        "E"
+      ],
+      "reference": [
+        "A",
+        "C",
+        "E"
+      ],
+      "correct": true
+    },
+    {
+      "index": 46,
+      "report_id": "gtr2024",
+      "predicted": [
+        "B",
+        "C",
+        "E"
+      ],
+      "reference": [
+        "B",
+        "C",
+        "E"
+      ],
+      "correct": true
+    },
+    {
+      "index": 47,
+      "report_id": "gtr2024",
+      "predicted": [
+        "B",
+        "C"
+      ],
+      "reference": [
+        "B",
+        "C"
+      ],
+      "correct": true
+    },
+    {
+      "index": 48,
+      "report_id": "svr-cloud",
+      "predicted": [
+        "A",
+        "C",
+        "D",
+        "E"
+      ],
+      "reference": [
+        "A",
+        "C",
+        "E",
+        "F"
+      ],
+      "correct": false
+    },
+    {
+      "index": 49,
+      "report_id": "svr-cloud",
+      "predicted": [
+        "A",
+        "C"
+      ],
+      "reference": [
+        "B",
+        "C"
+      ],
+      "correct": false
+    },
+    {
+      "index": 50,
+      "report_id": "svr-cloud",
+      "predicted": [
+        "D",
+        "E"
+      ],
+      "reference": [
+        "A",
+        "E"
+      ],
+      "correct": false
+    },
+    {
+      "index": 51,
+      "report_id": "thr2023",
+      "predicted": [
+        "A",
+        "C",
+        "F"
+      ],
+      "reference": [
+        "A",
+        "C",
+        "F"
+      ],
+      "correct": true
+    },
+    {
+      "index": 52,
+      "report_id": "mar-10448362",
+      "predicted": [
+        "A",
+        "B",
+        "F"
+      ],
+      "reference": [
+        "A",
+        "B",
+        "E"
+      ],
+      "correct": false
+    },
+    {
+      "index": 53,
+      "report_id": "mar-10448362",
+      "predicted": [
+        "C",
+        "D",
+        "E"
+      ],
+      "reference": [
+        "C",
+        "D",
+        "E"
+      ],
+      "correct": true
+    },
+    {
+      "index": 54,
+      "report_id": "mar-10448362",
+      "predicted": [
+        "A",
+        "C",
+        "D"
+      ],
+      "reference": [
+        "A",
+        "C",
+        "D"
+      ],
+      "correct": true
+    },
+    {
+      "index": 55,
+      "report_id": "mar-10448362",
+      "predicted": [
+        "C",
+        "E"
+      ],
+      "reference": [
+        "A",
+        "C"
+      ],
+      "correct": false
+    },
+    {
+      "index": 56,
+      "report_id": "231213",
+      "predicted": [
+        "A",
+        "C",
+        "F"
+      ],
+      "reference": [
+        "A",
+        "C",
+        "F"
+      ],
+      "correct": true
+    },
+    {
+      "index": 57,
+      "report_id": "231213",
+      "predicted": [
+        "B",
+        "C",
+        "F"
+      ],
+      "reference": [
+        "A",
+        "B",
+        "F"
+      ],
+      "correct": false
+    },
+    {
+      "index": 58,
+      "report_id": "231213",
+      "predicted": [
+        "A",
+        "C"
+      ],
+      "reference": [
+        "A",
+        "C"
+      ],
+      "correct": true
+    },
+    {
+      "index": 59,
+      "report_id": "231213",
+      "predicted": [
+        "A",
+        "B"
+      ],
+      "reference": [
+        "A",
+        "B"
+      ],
+      "correct": true
+    },
+    {
+      "index": 60,
+      "report_id": "240828",
+      "predicted": [
+        "A",
+        "E"
+      ],
+      "reference": [
+        "A",
+        "F"
+      ],
+      "correct": false
+    },
+    {
+      "index": 61,
+      "report_id": "240828",
+      "predicted": [
+        "A",
+        "E"
+      ],
+      "reference": [
+        "A",
+        "E"
+      ],
+      "correct": true
+    },
+    {
+      "index": 62,
+      "report_id": "mar-10443863",
+      "predicted": [
+        "A",
+        "B",
+        "E"
+      ],
+      "reference": [
+        "A",
+        "E",
+        "F"
+      ],
+      "correct": false
+    },
+    {
+      "index": 63,
+      "report_id": "mar-10443863",
+      "predicted": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "F"
+      ],
+      "reference": [
+        "A",
+        "B",
+        "F"
+      ],
+      "correct": false
+    },
+    {
+      "index": 64,
+      "report_id": "mar-10443863",
+      "predicted": [
+        "A",
+        "B",
+        "D"
+      ],
+      "reference": [
+        "A",
+        "B",
+        "D"
+      ],
+      "correct": true
+    },
+    {
+      "index": 65,
+      "report_id": "mar-10443863",
+      "predicted": [
+        "A",
+        "C",
+        "E"
+      ],
+      "reference": [
+        "A",
+        "C",
+        "E"
+      ],
+      "correct": true
+    },
+    {
+      "index": 66,
+      "report_id": "241016",
+      "predicted": [
+        "A",
+        "C",
+        "F"
+      ],
+      "reference": [
+        "C",
+        "D",
+        "F"
+      ],
+      "correct": false
+    },
+    {
+      "index": 67,
+      "report_id": "241016",
+      "predicted": [
+        "B",
+        "C"
+      ],
+      "reference": [
+        "B",
+        "C"
+      ],
+      "correct": true
+    },
+    {
+      "index": 68,
+      "report_id": "241016",
+      "predicted": [
+        "A",
+        "B"
+      ],
+      "reference": [
+        "C",
+        "F"
+      ],
+      "correct": false
+    },
+    {
+      "index": 69,
+      "report_id": "mar-10430311",
+      "predicted": [
+        "B",
+        "E",
+        "F"
+      ],
+      "reference": [
+        "A",
+        "B",
+        "E"
+      ],
+      "correct": false
+    },
+    {
+      "index": 70,
+      "report_id": "mar-10430311",
+      "predicted": [
+        "A",
+        "C",
+        "E"
+      ],
+      "reference": [
+        "A",
+        "C",
+        "E"
+      ],
+      "correct": true
+    },
+    {
+      "index": 71,
+      "report_id": "mar-10430311",
+      "predicted": [
+        "A",
+        "B",
+        "E"
+      ],
+      "reference": [
+        "A",
+        "B",
+        "E"
+      ],
+      "correct": true
+    },
+    {
+      "index": 72,
+      "report_id": "mar-10430311",
+      "predicted": [
+        "A",
+        "B",
+        "D"
+      ],
+      "reference": [
+        "A",
+        "B",
+        "C"
+      ],
+      "correct": false
+    },
+    {
+      "index": 73,
+      "report_id": "mar-10430311",
+      "predicted": [
+        "A",
+        "D"
+      ],
+      "reference": [
+        "A",
+        "D"
+      ],
+      "correct": true
+    },
+    {
+      "index": 74,
+      "report_id": "mar-10430311",
+      "predicted": [
+        "A",
+        "F"
+      ],
+      "reference": [
+        "A",
+        "F"
+      ],
+      "correct": true
+    },
+    {
+      "index": 75,
+      "report_id": "iran-brute",
+      "predicted": [
+        "B",
+        "D",
+        "E"
+      ],
+      "reference": [
+        "B",
+        "D",
+        "E"
+      ],
+      "correct": true
+    },
+    {
+      "index": 76,
+      "report_id": "iran-brute",
+      "predicted": [
+        "A",
+        "D",
+        "F"
+      ],
+      "reference": [
+        "A",
+        "D",
+        "E"
+      ],
+      "correct": false
+    },
+    {
+      "index": 77,
+      "report_id": "iran-brute",
+      "predicted": [
+        "A",
+        "B",
+        "E"
+      ],
+      "reference": [
+        "A",
+        "B",
+        "E"
+      ],
+      "correct": true
+    },
+    {
+      "index": 78,
+      "report_id": "iran-brute",
+      "predicted": [
+        "A",
+        "D"
+      ],
+      "reference": [
+        "A",
+        "D"
+      ],
+      "correct": true
+    },
+    {
+      "index": 79,
+      "report_id": "doppelpaymer",
+      "predicted": [
+        "A",
+        "C",
+        "E",
+        "F"
+      ],
+      "reference": [
+        "A",
+        "C",
+        "E",
+        "F"
+      ],
+      "correct": true
+    },
+    {
+      "index": 80,
+      "report_id": "doppelpaymer",
+      "predicted": [
+        "B",
+        "D",
+        "E"
+      ],
+      "reference": [
+        "B",
+        "D",
+        "E"
+      ],
+      "correct": true
+    },
+    {
+      "index": 81,
+      "report_id": "doppelpaymer",
+      "predicted": [
+        "A",
+        "B"
+      ],
+      "reference": [
+        "A",
+        "E"
+      ],
+      "correct": false
+    },
+    {
+      "index": 82,
+      "report_id": "svr-teamcity",
+      "predicted": [
+        "A",
+        "B",
+        "F"
+      ],
+      "reference": [
+        "A",
+        "B",
+        "F"
+      ],
+      "correct": true
+    },
+    {
+      "index": 83,
+      "report_id": "svr-teamcity",
+      "predicted": [
+        "B",
+        "E"
+      ],
+      "reference": [
+        "B",
+        "C"
+      ],
+      "correct": false
+    },
+    {
+      "index": 84,
+      "report_id": "csit-23333",
+      "predicted": [
+        "A",
+        "B",
+        "C",
+        "F"
+      ],
+      "reference": [
+        "A",
+        "B",
+        "C",
+        "F"
+      ],
+      "correct": true
+    },
+    {
+      "index": 85,
+      "report_id": "csit-23333",
+      "predicted": [
+        "B",
+        "D",
+        "F"
+      ],
+      "reference": [
+        "B",
+        "C",
+        "D"
+      ],
+      "correct": false
+    },
+    {
+      "index": 86,
+      "report_id": "csit-23333",
+      "predicted": [
+        "A",
+        "C",
+        "D"
+      ],
+      "reference": [
+        "A",
+        "B",
+        "C"
+      ],
+      "correct": false
+    },
+    {
+      "index": 87,
+      "report_id": "csit-23333",
+      "predicted": [
+        "A",
+        "C"
+      ],
+      "reference": [
+        "A",
+        "C"
+      ],
+      "correct": true
+    },
+    {
+      "index": 88,
+      "report_id": "csit-23333",
+      "predicted": [
+        "C",
+        "D"
+      ],
+      "reference": [
+        "C",
+        "E"
+      ],
+      "correct": false
+    },
+    {
+      "index": 89,
+      "report_id": "adroxgh0st",
+      "predicted": [
+        "A",
+        "B",
+        "E"
+      ],
+      "reference": [
+        "A",
+        "B",
+        "E"
+      ],
+      "correct": true
+    },
+    {
+      "index": 90,
+      "report_id": "adroxgh0st",
+      "predicted": [
+        "A",
+        "B",
+        "C"
+      ],
+      "reference": [
+        "A",
+        "B",
+        "C"
+      ],
+      "correct": true
+    },
+    {
+      "index": 91,
+      "report_id": "adroxgh0st",
+      "predicted": [
+        "A",
+        "C",
+        "E"
+      ],
+      "reference": [
+        "A",
+        "C",
+        "E"
+      ],
+      "correct": true
+    },
+    {
+      "index": 92,
+      "report_id": "adroxgh0st",
+      "predicted": [
+        "B",
+        "C",
+        "D"
+      ],
+      "reference": [
+        "B",
+        "C",
+        "D"
+      ],
+      "correct": true
+    },
+    {
+      "index": 93,
+      "report_id": "prc-infra",
+      "predicted": [
+        "B",
+        "C",
+        "F"
+      ],
+      "reference": [
+        "B",
+        "C",
+        "F"
+      ],
+      "correct": true
+    },
+    {
+      "index": 94,
+      "report_id": "prc-infra",
+      "predicted": [
+        "A",
+        "B",
+        "C"
+      ],
+      "reference": [
+        "A",
+        "B",
+        "C"
+      ],
+      "correct": true
+    },
+    {
+      "index": 95,
+      "report_id": "prc-infra",
+      "predicted": [
+        "A",
+        "C",
+        "E"
+      ],
+      "reference": [
+        "A",
+        "C",
+        "F"
+      ],
+      "correct": false
+    },
+    {
+      "index": 96,
+      "report_id": "prc-infra",
+      "predicted": [
+        "A",
+        "B"
+      ],
+      "reference": [
+        "A",
+        "B"
+      ],
+      "correct": true
+    },
+    {
+      "index": 97,
+      "report_id": "prc-infra",
+      "predicted": [
+        "C",
+        "E"
+      ],
+      "reference": [
+        "A",
+        "C"
+      ],
+      "correct": false
+    },
+    {
+      "index": 98,
+      "report_id": "nk-cyber-esp",
+      "predicted": [
+        "A",
+        "C",
+        "E"
+      ],
+      "reference": [
+        "A",
+        "C",
+        "E"
+      ],
+      "correct": true
+    },
+    {
+      "index": 99,
+      "report_id": "nk-cyber-esp",
+      "predicted": [
+        "A",
+        "C",
+        "F"
+      ],
+      "reference": [
+        "A",
+        "C",
+        "D"
+      ],
+      "correct": false
+    },
+    {
+      "index": 100,
+      "report_id": "nk-cyber-esp",
+      "predicted": [
+        "A",
+        "C",
+        "E"
+      ],
+      "reference": [
+        "A",
+        "C",
+        "E"
+      ],
+      "correct": true
+    },
+    {
+      "index": 101,
+      "report_id": "nk-cyber-esp",
+      "predicted": [
+        "A",
+        "C",
+        "D"
+      ],
+      "reference": [
+        "A",
+        "C",
+        "D"
+      ],
+      "correct": true
+    },
+    {
+      "index": 102,
+      "report_id": "nk-cyber-esp",
+      "predicted": [
+        "A",
+        "B"
+      ],
+      "reference": [
+        "A",
+        "B"
+      ],
+      "correct": true
+    },
+    {
+      "index": 103,
+      "report_id": "nk-cyber-esp",
+      "predicted": [
+        "A",
+        "E"
+      ],
+      "reference": [
+        "B",
+        "E"
+      ],
+      "correct": false
+    },
+    {
+      "index": 104,
+      "report_id": "ivanti-vuln",
+      "predicted": [
+        "A",
+        "B",
+        "D"
+      ],
+      "reference": [
+        "A",
+        "B",
+        "D"
+      ],
+      "correct": true
+    },
+    {
+      "index": 105,
+      "report_id": "ivanti-vuln",
+      "predicted": [
+        "B",
+        "C",
+        "E"
+      ],
+      "reference": [
+        "B",
+        "C",
+        "E"
+      ],
+      "correct": true
+    },
+    {
+      "index": 106,
+      "report_id": "ivanti-vuln",
+      "predicted": [
+        "B",
+        "C",
+        "F"
+      ],
+      "reference": [
+        "A",
+        "B",
+        "C"
+      ],
+      "correct": false
+    },
+    {
+      "index": 107,
+      "report_id": "ivanti-vuln",
+      "predicted": [
+        "A",
+        "B",
+        "C"
+      ],
+      "reference": [
+        "A",
+        "B",
+        "C"
+      ],
+      "correct": true
+    },
+    {
+      "index": 108,
+      "report_id": "ivanti-vuln",
+      "predicted": [
+        "A",
+        "C"
+      ],
+      "reference": [
+        "A",
+        "C"
+      ],
+      "correct": true
+    },
+    {
+      "index": 109,
+      "report_id": "ivanti-vuln",
+      "predicted": [
+        "A",
+        "E"
+      ],
+      "reference": [
+        "A",
+        "D"
+      ],
+      "correct": false
+    },
+    {
+      "index": 110,
+      "report_id": "muddywater",
+      "predicted": [
+        "A",
+        "C",
+        "E",
+        "F"
+      ],
+      "reference": [
+        "A",
+        "C",
+        "E",
+        "F"
+      ],
+      "correct": true
+    },
+    {
+      "index": 111,
+      "report_id": "muddywater",
+      "predicted": [
+        "B",
+        "C",
+        "E"
+      ],
+      "reference": [
+        "B",
+        "C",
+        "E"
+      ],
+      "correct": true
+    },
+    {
+      "index": 112,
+      "report_id": "telerik-vuln",
+      "predicted": [
+        "A",
+        "B",
+        "E",
+        "F"
+      ],
+      "reference": [
+        "A",
+        "B",
+        "E",
+        "F"
+      ],
+      "correct": true
+    },
+    {
+      "index": 113,
+      "report_id": "telerik-vuln",
+      "predicted": [
+        "A",
+        "B",
+        "F"
+      ],
+      "reference": [
+        "A",
+        "B",
+        "F"
+      ],
+      "correct": true
+    },
+    {
+      "index": 114,
+      "report_id": "telerik-vuln",
+      "predicted": [
+        "A",
+        "B",
+        "E"
+      ],
+      "reference": [
+        "A",
+        "B",
+        "E"
+      ],
+      "correct": true
+    },
+    {
+      "index": 115,
+      "report_id": "telerik-vuln",
+      "predicted": [
+        "B",
+        "C",
+        "F"
+      ],
+      "reference": [
+        "A",
+        "B",
+        "C"
+      ],
+      "correct": false
+    },
+    {
+      "index": 116,
+      "report_id": "telerik-vuln",
+      "predicted": [
+        "B",
+        "D"
+      ],
+      "reference": [
+        "A",
+        "B"
+      ],
+      "correct": false
+    },
+    {
+      "index": 117,
+      "report_id": "telerik-vuln",
+      "predicted": [
+        "A",
+        "C"
+      ],
+      "reference": [
+        "A",
+        "D"
+      ],
+      "correct": false
+    },
+    {
+      "index": 118,
+      "report_id": "partyticket",
+      "predicted": [
+        "A",
+        "C",
+        "E"
+      ],
+      "reference": [
+        "A",
+        "C",
+        "E"
+      ],
+      "correct": true
+    },
+    {
+      "index": 119,
+      "report_id": "partyticket",
+      "predicted": [
+        "A",
+        "C"
+      ],
+      "reference": [
+        "A",
+        "C"
+      ],
+      "correct": true
+    },
+    {
+      "index": 120,
+      "report_id": "partyticket",
+      "predicted": [
+        "A",
+        "B"
+      ],
+      "reference": [
+        "A",
+        "B"
+      ],
+      "correct": true
+    },
+    {
+      "index": 121,
+      "report_id": "mar-10435108",
+      "predicted": [
+        "A",
+        "B",
+        "D"
+      ],
+      "reference": [
+        "A",
+        "D",
+        "E"
+      ],
+      "correct": false
+    },
+    {
+      "index": 122,
+      "report_id": "mar-10435108",
+      "predicted": [
+        "A",
+        "C",
+        "E"
+      ],
+      "reference": [
+        "A",
+        "C",
+        "E"
+      ],
+      "correct": true
+    },
+    {
+      "index": 123,
+      "report_id": "mar-10435108",
+      "predicted": [
+        "D",
+        "E"
+      ],
+      "reference": [
+        "D",
+        "E"
+      ],
+      "correct": true
+    },
+    {
+      "index": 124,
+      "report_id": "mar-10435108",
+      "predicted": [
+        "B",
+        "F"
+      ],
+      "reference": [
+        "A",
+        "D"
+      ],
+      "correct": false
+    },
+    {
+      "index": 125,
+      "report_id": "imperial-kitten",
+      "predicted": [
+        "C",
+        "E"
+      ],
+      "reference": [
+        "A",
+        "C"
+      ],
+      "correct": false
+    },
+    {
+      "index": 126,
+      "report_id": "imperial-kitten",
+      "predicted": [
+        "A",
+        "D"
+      ],
+      "reference": [
+        "A",
+        "D"
+      ],
+      "correct": true
+    },
+    {
+      "index": 127,
+      "report_id": "imperial-kitten",
+      "predicted": [
+        "A",
+        "E"
+      ],
+      "reference": [
+        "A",
+        "E"
+      ],
+      "correct": true
+    },
+    {
+      "index": 128,
+      "report_id": "imperial-kitten",
+      "predicted": [
+        "A",
+        "C",
+        "D"
+      ],
+      "reference": [
+        "A",
+        "C",
+        "D"
+      ],
+      "correct": true
+    },
+    {
+      "index": 129,
+      "report_id": "fake-falcon",
+      "predicted": [
+        "A",
+        "B"
+      ],
+      "reference": [
+        "A",
+        "B"
+      ],
+      "correct": true
+    },
+    {
+      "index": 130,
+      "report_id": "fake-falcon",
+      "predicted": [
+        "B",
+        "E"
+      ],
+      "reference": [
+        "B",
+        "E"
+      ],
+      "correct": true
+    },
+    {
+      "index": 131,
+      "report_id": "fake-falcon",
+      "predicted": [
+        "A",
+        "C"
+      ],
+      "reference": [
+        "A",
+        "C"
+      ],
+      "correct": true
+    },
+    {
+      "index": 132,
+      "report_id": "fake-falcon",
+      "predicted": [
+        "A",
+        "E"
+      ],
+      "reference": [
+        "A",
+        "E"
+      ],
+      "correct": true
+    },
+    {
+      "index": 133,
+      "report_id": "fake-falcon",
+      "predicted": [
+        "A",
+        "E"
+      ],
+      "reference": [
+        "A",
+        "E"
+      ],
+      "correct": true
+    },
+    {
+      "index": 134,
+      "report_id": "prophet-sharefile",
+      "predicted": [
+        "B",
+        "D"
+      ],
+      "reference": [
+        "B",
+        "C"
+      ],
+      "correct": false
+    },
+    {
+      "index": 135,
+      "report_id": "prophet-sharefile",
+      "predicted": [
+        "B",
+        "D"
+      ],
+      "reference": [
+        "B",
+        "C"
+      ],
+      "correct": false
+    },
+    {
+      "index": 136,
+      "report_id": "prophet-sharefile",
+      "predicted": [
+        "A",
+        "E"
+      ],
+      "reference": [
+        "A",
+        "E"
+      ],
+      "correct": true
+    },
+    {
+      "index": 137,
+      "report_id": "prophet-sharefile",
+      "predicted": [
+        "A",
+        "D"
+      ],
+      "reference": [
+        "A",
+        "D"
+      ],
+      "correct": true
+    },
+    {
+      "index": 138,
+      "report_id": "qakbot-onenote",
+      "predicted": [
+        "A",
+        "C"
+      ],
+      "reference": [
+        "A",
+        "C"
+      ],
+      "correct": true
+    },
+    {
+      "index": 139,
+      "report_id": "qakbot-onenote",
+      "predicted": [
+        "B",
+        "C"
+      ],
+      "reference": [
+        "A",
+        "C"
+      ],
+      "correct": false
+    },
+    {
+      "index": 140,
+      "report_id": "qakbot-onenote",
+      "predicted": [
+        "C",
+        "D",
+        "E"
+      ],
+      "reference": [
+        "A",
+        "B",
+        "D"
+      ],
+      "correct": false
+    },
+    {
+      "index": 141,
+      "report_id": "qakbot-onenote",
+      "predicted": [
+        "B",
+        "E"
+      ],
+      "reference": [
+        "B",
+        "C"
+      ],
+      "correct": false
+    },
+    {
+      "index": 142,
+      "report_id": "qakbot-onenote",
+      "predicted": [
+        "B",
+        "C"
+      ],
+      "reference": [
+        "C",
+        "F"
+      ],
+      "correct": false
+    },
+    {
+      "index": 143,
+      "report_id": "qakbot-onenote",
+      "predicted": [
+        "A",
+        "C",
+        "E"
+      ],
+      "reference": [
+        "C",
+        "D",
+        "E"
+      ],
+      "correct": false
+    },
+    {
+      "index": 144,
+      "report_id": "whispergate",
+      "predicted": [
+        "B",
+        "C"
+      ],
+      "reference": [
+        "B",
+        "E"
+      ],
+      "correct": false
+    },
+    {
+      "index": 145,
+      "report_id": "whispergate",
+      "predicted": [
+        "B",
+        "C"
+      ],
+      "reference": [
+        "B",
+        "D"
+      ],
+      "correct": false
+    },
+    {
+      "index": 146,
+      "report_id": "whispergate",
+      "predicted": [
+        "B",
+        "D"
+      ],
+      "reference": [
+        "B",
+        "D"
+      ],
+      "correct": true
+    },
+    {
+      "index": 147,
+      "report_id": "whispergate",
+      "predicted": [
+        "A",
+        "B",
+        "D",
+        "F"
+      ],
+      "reference": [
+        "A",
+        "B",
+        "D",
+        "F"
+      ],
+      "correct": true
+    },
+    {
+      "index": 148,
+      "report_id": "whispergate",
+      "predicted": [
+        "B",
+        "D"
+      ],
+      "reference": [
+        "A",
+        "B"
+      ],
+      "correct": false
+    },
+    {
+      "index": 149,
+      "report_id": "whispergate",
+      "predicted": [
+        "A",
+        "C"
+      ],
+      "reference": [
+        "A",
+        "C"
+      ],
+      "correct": true
+    },
+    {
+      "index": 150,
+      "report_id": "whispergate",
+      "predicted": [
+        "A",
+        "D"
+      ],
+      "reference": [
+        "A",
+        "D"
+      ],
+      "correct": true
+    },
+    {
+      "index": 151,
+      "report_id": "whispergate",
+      "predicted": [
+        "A",
+        "D"
+      ],
+      "reference": [
+        "A",
+        "B"
+      ],
+      "correct": false
+    },
+    {
+      "index": 152,
+      "report_id": "whispergate",
+      "predicted": [
+        "A",
+        "D"
+      ],
+      "reference": [
+        "A",
+        "D"
+      ],
+      "correct": true
+    },
+    {
+      "index": 153,
+      "report_id": "whispergate",
+      "predicted": [
+        "A",
+        "B",
+        "C"
+      ],
+      "reference": [
+        "A",
+        "B",
+        "C"
+      ],
+      "correct": true
+    },
+    {
+      "index": 154,
+      "report_id": "200707-2",
+      "predicted": [
+        "C",
+        "D"
+      ],
+      "reference": [
+        "C",
+        "E"
+      ],
+      "correct": false
+    },
+    {
+      "index": 155,
+      "report_id": "200707-2",
+      "predicted": [
+        "C",
+        "E"
+      ],
+      "reference": [
+        "C",
+        "E"
+      ],
+      "correct": true
+    },
+    {
+      "index": 156,
+      "report_id": "200707-2",
+      "predicted": [
+        "A",
+        "D"
+      ],
+      "reference": [
+        "A",
+        "B"
+      ],
+      "correct": false
+    },
+    {
+      "index": 157,
+      "report_id": "200707-2",
+      "predicted": [
+        "A",
+        "B"
+      ],
+      "reference": [
+        "A",
+        "B"
+      ],
+      "correct": true
+    },
+    {
+      "index": 158,
+      "report_id": "200707-2",
+      "predicted": [
+        "B",
+        "D"
+      ],
+      "reference": [
+        "B",
+        "D"
+      ],
+      "correct": true
+    },
+    {
+      "index": 159,
+      "report_id": "200707-2",
+      "predicted": [
+        "A",
+        "B",
+        "C"
+      ],
+      "reference": [
+        "A",
+        "B",
+        "C"
+      ],
+      "correct": true
+    },
+    {
+      "index": 160,
+      "report_id": "200707-2",
+      "predicted": [
+        "B",
+        "C",
+        "E"
+      ],
+      "reference": [
+        "B",
+        "C",
+        "D"
+      ],
+      "correct": false
+    },
+    {
+      "index": 161,
+      "report_id": "221121",
+      "predicted": [
+        "A",
+        "B",
+        "C",
+        "E"
+      ],
+      "reference": [
+        "C",
+        "E"
+      ],
+      "correct": false
+    },
+    {
+      "index": 162,
+      "report_id": "221121",
+      "predicted": [
+        "A",
+        "C"
+      ],
+      "reference": [
+        "A",
+        "B"
+      ],
+      "correct": false
+    },
+    {
+      "index": 163,
+      "report_id": "221121",
+      "predicted": [
+        "B",
+        "D"
+      ],
+      "reference": [
+        "B",
+        "E"
+      ],
+      "correct": false
+    },
+    {
+      "index": 164,
+      "report_id": "221121",
+      "predicted": [
+        "B",
+        "D"
+      ],
+      "reference": [
+        "A",
+        "E"
+      ],
+      "correct": false
+    },
+    {
+      "index": 165,
+      "report_id": "221121",
+      "predicted": [
+        "A",
+        "D"
+      ],
+      "reference": [
+        "C",
+        "F"
+      ],
+      "correct": false
+    },
+    {
+      "index": 166,
+      "report_id": "221121",
+      "predicted": [
+        "A",
+        "D"
+      ],
+      "reference": [
+        "A",
+        "D"
+      ],
+      "correct": true
+    },
+    {
+      "index": 167,
+      "report_id": "221121",
+      "predicted": [
+        "A",
+        "D"
+      ],
+      "reference": [
+        "A",
+        "C"
+      ],
+      "correct": false
+    },
+    {
+      "index": 168,
+      "report_id": "221121",
+      "predicted": [
+        "C",
+        "E"
+      ],
+      "reference": [
+        "B",
+        "C"
+      ],
+      "correct": false
+    },
+    {
+      "index": 169,
+      "report_id": "221121",
+      "predicted": [
+        "B",
+        "D"
+      ],
+      "reference": [
+        "B",
+        "D"
+      ],
+      "correct": true
+    },
+    {
+      "index": 170,
+      "report_id": "230509",
+      "predicted": [
+        "A",
+        "D"
+      ],
+      "reference": [
+        "A",
+        "D"
+      ],
+      "correct": true
+    },
+    {
+      "index": 171,
+      "report_id": "230509",
+      "predicted": [
+        "A",
+        "B"
+      ],
+      "reference": [
+        "A",
+        "B"
+      ],
+      "correct": true
+    },
+    {
+      "index": 172,
+      "report_id": "230509",
+      "predicted": [
+        "B",
+        "F"
+      ],
+      "reference": [
+        "B",
+        "D"
+      ],
+      "correct": false
+    },
+    {
+      "index": 173,
+      "report_id": "230509",
+      "predicted": [
+        "B",
+        "C"
+      ],
+      "reference": [
+        "B",
+        "C"
+      ],
+      "correct": true
+    },
+    {
+      "index": 174,
+      "report_id": "230509",
+      "predicted": [
+        "C",
+        "E"
+      ],
+      "reference": [
+        "C",
+        "E"
+      ],
+      "correct": true
+    },
+    {
+      "index": 175,
+      "report_id": "230509",
+      "predicted": [
+        "A",
+        "C"
+      ],
+      "reference": [
+        "A",
+        "E"
+      ],
+      "correct": false
+    },
+    {
+      "index": 176,
+      "report_id": "230509",
+      "predicted": [
+        "B",
+        "E"
+      ],
+      "reference": [
+        "B",
+        "E"
+      ],
+      "correct": true
+    },
+    {
+      "index": 177,
+      "report_id": "230509",
+      "predicted": [
+        "A",
+        "B"
+      ],
+      "reference": [
+        "A",
+        "C"
+      ],
+      "correct": false
+    },
+    {
+      "index": 178,
+      "report_id": "230509",
+      "predicted": [
+        "A",
+        "B"
+      ],
+      "reference": [
+        "A",
+        "B"
+      ],
+      "correct": true
+    },
+    {
+      "index": 179,
+      "report_id": "230509",
+      "predicted": [
+        "A",
+        "F"
+      ],
+      "reference": [
+        "A",
+        "C"
+      ],
+      "correct": false
+    },
+    {
+      "index": 180,
+      "report_id": "230509",
+      "predicted": [
+        "A",
+        "B"
+      ],
+      "reference": [
+        "A",
+        "B"
+      ],
+      "correct": true
+    },
+    {
+      "index": 181,
+      "report_id": "230509",
+      "predicted": [
+        "B",
+        "C"
+      ],
+      "reference": [
+        "A",
+        "B"
+      ],
+      "correct": false
+    },
+    {
+      "index": 182,
+      "report_id": "230830",
+      "predicted": [
+        "B",
+        "E"
+      ],
+      "reference": [
+        "A",
+        "B"
+      ],
+      "correct": false
+    },
+    {
+      "index": 183,
+      "report_id": "230830",
+      "predicted": [
+        "A",
+        "B",
+        "C",
+        "F"
+      ],
+      "reference": [
+        "A",
+        "B",
+        "C",
+        "F"
+      ],
+      "correct": true
+    },
+    {
+      "index": 184,
+      "report_id": "230830",
+      "predicted": [
+        "B",
+        "C"
+      ],
+      "reference": [
+        "B",
+        "C"
+      ],
+      "correct": true
+    },
+    {
+      "index": 185,
+      "report_id": "230830",
+      "predicted": [
+        "A",
+        "F"
+      ],
+      "reference": [
+        "A",
+        "B"
+      ],
+      "correct": false
+    },
+    {
+      "index": 186,
+      "report_id": "230830",
+      "predicted": [
+        "A",
+        "E"
+      ],
+      "reference": [
+        "A",
+        "E"
+      ],
+      "correct": true
+    },
+    {
+      "index": 187,
+      "report_id": "230830",
+      "predicted": [
+        "A",
+        "B"
+      ],
+      "reference": [
+        "A",
+        "B"
+      ],
+      "correct": true
+    },
+    {
+      "index": 188,
+      "report_id": "230830",
+      "predicted": [
+        "A",
+        "B"
+      ],
+      "reference": [
+        "A",
+        "B"
+      ],
+      "correct": true
+    },
+    {
+      "index": 189,
+      "report_id": "230830",
+      "predicted": [
+        "B",
+        "D"
+      ],
+      "reference": [
+        "A",
+        "B"
+      ],
+      "correct": false
+    },
+    {
+      "index": 190,
+      "report_id": "230830",
+      "predicted": [
+        "A",
+        "C"
+      ],
+      "reference": [
+        "A",
+        "B"
+      ],
+      "correct": false
+    },
+    {
+      "index": 191,
+      "report_id": "231016",
+      "predicted": [
+        "C",
+        "D"
+      ],
+      "reference": [
+        "C",
+        "D"
+      ],
+      "correct": true
+    },
+    {
+      "index": 192,
+      "report_id": "231016",
+      "predicted": [
+        "A",
+        "D"
+      ],
+      "reference": [
+        "A",
+        "D"
+      ],
+      "correct": true
+    },
+    {
+      "index": 193,
+      "report_id": "231016",
+      "predicted": [
+        "A",
+        "E"
+      ],
+      "reference": [
+        "A",
+        "E"
+      ],
+      "correct": true
+    },
+    {
+      "index": 194,
+      "report_id": "231016",
+      "predicted": [
+        "A",
+        "C"
+      ],
+      "reference": [
+        "A",
+        "C"
+      ],
+      "correct": true
+    },
+    {
+      "index": 195,
+      "report_id": "231016",
+      "predicted": [
+        "A",
+        "E"
+      ],
+      "reference": [
+        "A",
+        "E"
+      ],
+      "correct": true
+    },
+    {
+      "index": 196,
+      "report_id": "231016",
+      "predicted": [
+        "B",
+        "E"
+      ],
+      "reference": [
+        "B",
+        "E"
+      ],
+      "correct": true
+    },
+    {
+      "index": 197,
+      "report_id": "231016",
+      "predicted": [
+        "A",
+        "C"
+      ],
+      "reference": [
+        "A",
+        "C"
+      ],
+      "correct": true
+    },
+    {
+      "index": 198,
+      "report_id": "231016",
+      "predicted": [
+        "A",
+        "D"
+      ],
+      "reference": [
+        "A",
+        "D"
+      ],
+      "correct": true
+    },
+    {
+      "index": 199,
+      "report_id": "231116",
+      "predicted": [
+        "A",
+        "C",
+        "E"
+      ],
+      "reference": [
+        "A",
+        "C",
+        "E"
+      ],
+      "correct": true
+    },
+    {
+      "index": 200,
+      "report_id": "231116",
+      "predicted": [
+        "A",
+        "B"
+      ],
+      "reference": [
+        "A",
+        "B"
+      ],
+      "correct": true
+    },
+    {
+      "index": 201,
+      "report_id": "231116",
+      "predicted": [
+        "A",
+        "F"
+      ],
+      "reference": [
+        "A",
+        "B"
+      ],
+      "correct": false
+    },
+    {
+      "index": 202,
+      "report_id": "231116",
+      "predicted": [
+        "A",
+        "C"
+      ],
+      "reference": [
+        "A",
+        "C"
+      ],
+      "correct": true
+    },
+    {
+      "index": 203,
+      "report_id": "231116",
+      "predicted": [
+        "A",
+        "E"
+      ],
+      "reference": [
+        "A",
+        "E"
+      ],
+      "correct": true
+    },
+    {
+      "index": 204,
+      "report_id": "231116",
+      "predicted": [
+        "A",
+        "C"
+      ],
+      "reference": [
+        "A",
+        "C"
+      ],
+      "correct": true
+    },
+    {
+      "index": 205,
+      "report_id": "231116",
+      "predicted": [
+        "C",
+        "E"
+      ],
+      "reference": [
+        "B",
+        "C"
+      ],
+      "correct": false
+    },
+    {
+      "index": 206,
+      "report_id": "231116",
+      "predicted": [
+        "A",
+        "F"
+      ],
+      "reference": [
+        "A",
+        "D"
+      ],
+      "correct": false
+    },
+    {
+      "index": 207,
+      "report_id": "231116",
+      "predicted": [
+        "A",
+        "B",
+        "C"
+      ],
+      "reference": [
+        "A",
+        "B",
+        "E"
+      ],
+      "correct": false
+    },
+    {
+      "index": 208,
+      "report_id": "231116",
+      "predicted": [
+        "A",
+        "C"
+      ],
+      "reference": [
+        "A",
+        "C"
+      ],
+      "correct": true
+    },
+    {
+      "index": 209,
+      "report_id": "231116",
+      "predicted": [
+        "C",
+        "D"
+      ],
+      "reference": [
+        "B",
+        "C"
+      ],
+      "correct": false
+    },
+    {
+      "index": 210,
+      "report_id": "231116",
+      "predicted": [
+        "A",
+        "B"
+      ],
+      "reference": [
+        "A",
+        "B"
+      ],
+      "correct": true
+    },
+    {
+      "index": 211,
+      "report_id": "231121",
+      "predicted": [
+        "A",
+        "C"
+      ],
+      "reference": [
+        "A",
+        "C"
+      ],
+      "correct": true
+    },
+    {
+      "index": 212,
+      "report_id": "231121",
+      "predicted": [
+        "B",
+        "C",
+        "D"
+      ],
+      "reference": [
+        "A",
+        "C",
+        "D"
+      ],
+      "correct": false
+    },
+    {
+      "index": 213,
+      "report_id": "231121",
+      "predicted": [
+        "C",
+        "D"
+      ],
+      "reference": [
+        "B",
+        "D"
+      ],
+      "correct": false
+    },
+    {
+      "index": 214,
+      "report_id": "231121",
+      "predicted": [
+        "D",
+        "E"
+      ],
+      "reference": [
+        "A",
+        "D"
+      ],
+      "correct": false
+    },
+    {
+      "index": 215,
+      "report_id": "231121",
+      "predicted": [
+        "D",
+        "F"
+      ],
+      "reference": [
+        "B",
+        "D"
+      ],
+      "correct": false
+    },
+    {
+      "index": 216,
+      "report_id": "231121",
+      "predicted": [
+        "A",
+        "C"
+      ],
+      "reference": [
+        "A",
+        "C"
+      ],
+      "correct": true
+    },
+    {
+      "index": 217,
+      "report_id": "231121",
+      "predicted": [
+        "A",
+        "B",
+        "E"
+      ],
+      "reference": [
+        "A",
+        "B",
+        "C"
+      ],
+      "correct": false
+    },
+    {
+      "index": 218,
+      "report_id": "231121",
+      "predicted": [
+        "A",
+        "E",
+        "F"
+      ],
+      "reference": [
+        "A",
+        "D",
+        "E"
+      ],
+      "correct": false
+    },
+    {
+      "index": 219,
+      "report_id": "231121",
+      "predicted": [
+        "B",
+        "D"
+      ],
+      "reference": [
+        "B",
+        "D"
+      ],
+      "correct": true
+    },
+    {
+      "index": 220,
+      "report_id": "231121",
+      "predicted": [
+        "B",
+        "D"
+      ],
+      "reference": [
+        "B",
+        "D"
+      ],
+      "correct": true
+    },
+    {
+      "index": 221,
+      "report_id": "gtr2022",
+      "predicted": [
+        "A",
+        "C"
+      ],
+      "reference": [
+        "A",
+        "C"
+      ],
+      "correct": true
+    },
+    {
+      "index": 222,
+      "report_id": "ow2022",
+      "predicted": [
+        "A"
+      ],
+      "reference": [
+        "A"
+      ],
+      "correct": true
+    },
+    {
+      "index": 223,
+      "report_id": "alpha-spider",
+      "predicted": [
+        "A",
+        "B",
+        "E"
+      ],
+      "reference": [
+        "B"
+      ],
+      "correct": false
+    },
+    {
+      "index": 224,
+      "report_id": "alpha-spider",
+      "predicted": [
+        "A",
+        "B",
+        "D",
+        "E"
+      ],
+      "reference": [
+        "A",
+        "B",
+        "D"
+      ],
+      "correct": false
+    },
+    {
+      "index": 225,
+      "report_id": "csit-23111",
+      "predicted": [
+        "A",
+        "E"
+      ],
+      "reference": [
+        "A",
+        "E"
+      ],
+      "correct": true
+    },
+    {
+      "index": 226,
+      "report_id": "csit-23111",
+      "predicted": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "reference": [
+        "A",
+        "D"
+      ],
+      "correct": false
+    },
+    {
+      "index": 227,
+      "report_id": "csa-240065",
+      "predicted": [
+        "A",
+        "B"
+      ],
+      "reference": [
+        "A",
+        "B"
+      ],
+      "correct": true
+    },
+    {
+      "index": 228,
+      "report_id": "csa-240065",
+      "predicted": [
+        "A",
+        "B"
+      ],
+      "reference": [
+        "B",
+        "C"
+      ],
+      "correct": false
+    },
+    {
+      "index": 229,
+      "report_id": "csit-23234",
+      "predicted": [
+        "A",
+        "C",
+        "D",
+        "E"
+      ],
+      "reference": [
+        "A",
+        "E"
+      ],
+      "correct": false
+    },
+    {
+      "index": 230,
+      "report_id": "csit-23234",
+      "predicted": [
+        "A",
+        "D"
+      ],
+      "reference": [
+        "A",
+        "D"
+      ],
+      "correct": true
+    },
+    {
+      "index": 231,
+      "report_id": "csit-23234",
+      "predicted": [
+        "A",
+        "C"
+      ],
+      "reference": [
+        "A",
+        "E"
+      ],
+      "correct": false
+    },
+    {
+      "index": 232,
+      "report_id": "csit-23234",
+      "predicted": [
+        "A",
+        "C",
+        "D",
+        "E"
+      ],
+      "reference": [
+        "A",
+        "C",
+        "D"
+      ],
+      "correct": false
+    },
+    {
+      "index": 233,
+      "report_id": "csit-23234",
+      "predicted": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E"
+      ],
+      "reference": [
+        "A",
+        "D"
+      ],
+      "correct": false
+    },
+    {
+      "index": 234,
+      "report_id": "csit-23234",
+      "predicted": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E"
+      ],
+      "reference": [
+        "A",
+        "B"
+      ],
+      "correct": false
+    },
+    {
+      "index": 235,
+      "report_id": "csit-23234",
+      "predicted": [
+        "A",
+        "C",
+        "E"
+      ],
+      "reference": [
+        "B",
+        "C"
+      ],
+      "correct": false
+    },
+    {
+      "index": 236,
+      "report_id": "240215",
+      "predicted": [
+        "B",
+        "D"
+      ],
+      "reference": [
+        "B",
+        "C"
+      ],
+      "correct": false
+    },
+    {
+      "index": 237,
+      "report_id": "231116",
+      "predicted": [
+        "A",
+        "B",
+        "C"
+      ],
+      "reference": [
+        "A",
+        "C"
+      ],
+      "correct": false
+    },
+    {
+      "index": 238,
+      "report_id": "csa-240445",
+      "predicted": [
+        "A",
+        "E"
+      ],
+      "reference": [
+        "A",
+        "E"
+      ],
+      "correct": true
+    },
+    {
+      "index": 239,
+      "report_id": "csa-240445",
+      "predicted": [
+        "A",
+        "C"
+      ],
+      "reference": [
+        "A",
+        "D"
+      ],
+      "correct": false
+    },
+    {
+      "index": 240,
+      "report_id": "ow2022",
+      "predicted": [
+        "A",
+        "C"
+      ],
+      "reference": [
+        "A"
+      ],
+      "correct": false
+    },
+    {
+      "index": 241,
+      "report_id": "ow2022",
+      "predicted": [
+        "A"
+      ],
+      "reference": [
+        "A"
+      ],
+      "correct": true
+    },
+    {
+      "index": 242,
+      "report_id": "ow2022",
+      "predicted": [
+        "A"
+      ],
+      "reference": [
+        "A"
+      ],
+      "correct": true
+    },
+    {
+      "index": 243,
+      "report_id": "sidoh-wizard",
+      "predicted": [
+        "A",
+        "B",
+        "C",
+        "E"
+      ],
+      "reference": [
+        "A"
+      ],
+      "correct": false
+    },
+    {
+      "index": 244,
+      "report_id": "sidoh-wizard",
+      "predicted": [
+        "A",
+        "C",
+        "D"
+      ],
+      "reference": [
+        "A",
+        "D"
+      ],
+      "correct": false
+    },
+    {
+      "index": 245,
+      "report_id": "sidoh-wizard",
+      "predicted": [
+        "A",
+        "C",
+        "E"
+      ],
+      "reference": [
+        "A",
+        "C"
+      ],
+      "correct": false
+    },
+    {
+      "index": 246,
+      "report_id": "csit-23111",
+      "predicted": [
+        "A",
+        "B",
+        "C"
+      ],
+      "reference": [
+        "A",
+        "B",
+        "C"
+      ],
+      "correct": true
+    },
+    {
+      "index": 247,
+      "report_id": "csit-23111",
+      "predicted": [
+        "A",
+        "E"
+      ],
+      "reference": [
+        "A",
+        "B"
+      ],
+      "correct": false
+    },
+    {
+      "index": 248,
+      "report_id": "csit-23111",
+      "predicted": [
+        "A",
+        "B"
+      ],
+      "reference": [
+        "A",
+        "D"
+      ],
+      "correct": false
+    },
+    {
+      "index": 249,
+      "report_id": "csit-23111",
+      "predicted": [
+        "A",
+        "E"
+      ],
+      "reference": [
+        "A",
+        "B"
+      ],
+      "correct": false
+    },
+    {
+      "index": 250,
+      "report_id": "csit-23111",
+      "predicted": [
+        "A",
+        "D"
+      ],
+      "reference": [
+        "A",
+        "B",
+        "D"
+      ],
+      "correct": false
+    },
+    {
+      "index": 251,
+      "report_id": "qakbot-onenote",
+      "predicted": [
+        "C",
+        "D"
+      ],
+      "reference": [
+        "A",
+        "C",
+        "D"
+      ],
+      "correct": false
+    },
+    {
+      "index": 252,
+      "report_id": "whispergate",
+      "predicted": [
+        "B",
+        "C",
+        "D"
+      ],
+      "reference": [
+        "B",
+        "C",
+        "D"
+      ],
+      "correct": true
+    },
+    {
+      "index": 253,
+      "report_id": "fake-falcon",
+      "predicted": [
+        "A",
+        "B",
+        "C"
+      ],
+      "reference": [
+        "A",
+        "B",
+        "C"
+      ],
+      "correct": true
+    },
+    {
+      "index": 254,
+      "report_id": "partyticket",
+      "predicted": [
+        "B",
+        "C"
+      ],
+      "reference": [
+        "C",
+        "D"
+      ],
+      "correct": false
+    },
+    {
+      "index": 255,
+      "report_id": "doppelpaymer",
+      "predicted": [
+        "C",
+        "F"
+      ],
+      "reference": [
+        "C",
+        "D"
+      ],
+      "correct": false
+    },
+    {
+      "index": 256,
+      "report_id": "thr2023",
+      "predicted": [
+        "A",
+        "B"
+      ],
+      "reference": [
+        "A",
+        "B"
+      ],
+      "correct": true
+    },
+    {
+      "index": 257,
+      "report_id": "gtr2024",
+      "predicted": [
+        "A",
+        "B",
+        "D"
+      ],
+      "reference": [
+        "A",
+        "B",
+        "D"
+      ],
+      "correct": true
+    },
+    {
+      "index": 258,
+      "report_id": "csit-23333",
+      "predicted": [
+        "B",
+        "C"
+      ],
+      "reference": [
+        "B",
+        "C"
+      ],
+      "correct": true
+    },
+    {
+      "index": 259,
+      "report_id": "csit-23333",
+      "predicted": [
+        "B",
+        "D"
+      ],
+      "reference": [
+        "B",
+        "D"
+      ],
+      "correct": true
+    },
+    {
+      "index": 260,
+      "report_id": "gtr2024",
+      "predicted": [
+        "B",
+        "D"
+      ],
+      "reference": [
+        "B",
+        "E"
+      ],
+      "correct": false
+    },
+    {
+      "index": 261,
+      "report_id": "gtr2024",
+      "predicted": [
+        "B",
+        "D",
+        "F"
+      ],
+      "reference": [
+        "B",
+        "D",
+        "F"
+      ],
+      "correct": true
+    },
+    {
+      "index": 262,
+      "report_id": "csit-23333",
+      "predicted": [
+        "B",
+        "D"
+      ],
+      "reference": [
+        "B",
+        "D"
+      ],
+      "correct": true
+    },
+    {
+      "index": 263,
+      "report_id": "thr2023",
+      "predicted": [
+        "A",
+        "C",
+        "D"
+      ],
+      "reference": [
+        "A",
+        "D",
+        "E"
+      ],
+      "correct": false
+    },
+    {
+      "index": 264,
+      "report_id": "thr2023",
+      "predicted": [
+        "B",
+        "C",
+        "E"
+      ],
+      "reference": [
+        "A",
+        "C",
+        "E"
+      ],
+      "correct": false
+    },
+    {
+      "index": 265,
+      "report_id": "thr2023",
+      "predicted": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "reference": [
+        "A",
+        "B",
+        "C",
+        "E"
+      ],
+      "correct": false
+    },
+    {
+      "index": 266,
+      "report_id": "thr2023",
+      "predicted": [
+        "B",
+        "C",
+        "E"
+      ],
+      "reference": [
+        "B",
+        "C",
+        "E"
+      ],
+      "correct": true
+    },
+    {
+      "index": 267,
+      "report_id": "thr2023",
+      "predicted": [
+        "A",
+        "D"
+      ],
+      "reference": [
+        "A",
+        "D"
+      ],
+      "correct": true
+    },
+    {
+      "index": 268,
+      "report_id": "thr2023",
+      "predicted": [
+        "A",
+        "E"
+      ],
+      "reference": [
+        "E"
+      ],
+      "correct": false
+    },
+    {
+      "index": 269,
+      "report_id": "thr2023",
+      "predicted": [
+        "A",
+        "C"
+      ],
+      "reference": [
+        "A",
+        "C"
+      ],
+      "correct": true
+    },
+    {
+      "index": 270,
+      "report_id": "thr2023",
+      "predicted": [
+        "B",
+        "C",
+        "D"
+      ],
+      "reference": [
+        "C",
+        "D",
+        "E"
+      ],
+      "correct": false
+    },
+    {
+      "index": 271,
+      "report_id": "mar-10430311",
+      "predicted": [
+        "A",
+        "C"
+      ],
+      "reference": [
+        "B",
+        "C"
+      ],
+      "correct": false
+    },
+    {
+      "index": 272,
+      "report_id": "mar-10430311",
+      "predicted": [
+        "C",
+        "D"
+      ],
+      "reference": [
+        "A",
+        "C"
+      ],
+      "correct": false
+    },
+    {
+      "index": 273,
+      "report_id": "mar-10430311",
+      "predicted": [
+        "A",
+        "C"
+      ],
+      "reference": [
+        "A",
+        "D"
+      ],
+      "correct": false
+    },
+    {
+      "index": 274,
+      "report_id": "mar-10430311",
+      "predicted": [
+        "C",
+        "D"
+      ],
+      "reference": [
+        "A",
+        "D"
+      ],
+      "correct": false
+    },
+    {
+      "index": 275,
+      "report_id": "mar-10430311",
+      "predicted": [
+        "A",
+        "C"
+      ],
+      "reference": [
+        "A",
+        "B"
+      ],
+      "correct": false
+    },
+    {
+      "index": 276,
+      "report_id": "mar-10430311",
+      "predicted": [
+        "B",
+        "E"
+      ],
+      "reference": [
+        "B",
+        "E"
+      ],
+      "correct": true
+    },
+    {
+      "index": 277,
+      "report_id": "svr-cloud",
+      "predicted": [
+        "A",
+        "B",
+        "C"
+      ],
+      "reference": [
+        "A",
+        "B",
+        "C"
+      ],
+      "correct": true
+    },
+    {
+      "index": 278,
+      "report_id": "svr-cloud",
+      "predicted": [
+        "A",
+        "C",
+        "D"
+      ],
+      "reference": [
+        "A",
+        "C",
+        "D"
+      ],
+      "correct": true
+    },
+    {
+      "index": 279,
+      "report_id": "svr-cloud",
+      "predicted": [
+        "B",
+        "E"
+      ],
+      "reference": [
+        "B",
+        "E"
+      ],
+      "correct": true
+    },
+    {
+      "index": 280,
+      "report_id": "svr-cloud",
+      "predicted": [
+        "A",
+        "E"
+      ],
+      "reference": [
+        "A",
+        "E"
+      ],
+      "correct": true
+    },
+    {
+      "index": 281,
+      "report_id": "svr-cloud",
+      "predicted": [
+        "A",
+        "E"
+      ],
+      "reference": [
+        "A",
+        "B"
+      ],
+      "correct": false
+    },
+    {
+      "index": 282,
+      "report_id": "csit-23333",
+      "predicted": [
+        "C",
+        "D",
+        "E"
+      ],
+      "reference": [
+        "D"
+      ],
+      "correct": false
+    },
+    {
+      "index": 283,
+      "report_id": "csit-23333",
+      "predicted": [
+        "A",
+        "D",
+        "E"
+      ],
+      "reference": [
+        "A",
+        "B",
+        "D"
+      ],
+      "correct": false
+    },
+    {
+      "index": 284,
+      "report_id": "csit-23333",
+      "predicted": [
+        "A",
+        "B",
+        "C"
+      ],
+      "reference": [
+        "A",
+        "B",
+        "C"
+      ],
+      "correct": true
+    },
+    {
+      "index": 285,
+      "report_id": "csit-23333",
+      "predicted": [
+        "C",
+        "D"
+      ],
+      "reference": [
+        "C"
+      ],
+      "correct": false
+    },
+    {
+      "index": 286,
+      "report_id": "csit-23333",
+      "predicted": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E"
+      ],
+      "reference": [
+        "B"
+      ],
+      "correct": false
+    },
+    {
+      "index": 287,
+      "report_id": "nk-cyber-esp",
+      "predicted": [
+        "C",
+        "E"
+      ],
+      "reference": [
+        "C"
+      ],
+      "correct": false
+    },
+    {
+      "index": 288,
+      "report_id": "nk-cyber-esp",
+      "predicted": [
+        "C",
+        "D"
+      ],
+      "reference": [
+        "D"
+      ],
+      "correct": false
+    },
+    {
+      "index": 289,
+      "report_id": "nk-cyber-esp",
+      "predicted": [
+        "A",
+        "E"
+      ],
+      "reference": [
+        "B",
+        "E"
+      ],
+      "correct": false
+    },
+    {
+      "index": 290,
+      "report_id": "nk-cyber-esp",
+      "predicted": [
+        "D",
+        "E"
+      ],
+      "reference": [
+        "D",
+        "E"
+      ],
+      "correct": true
+    },
+    {
+      "index": 291,
+      "report_id": "nk-cyber-esp",
+      "predicted": [
+        "B",
+        "C",
+        "D"
+      ],
+      "reference": [
+        "C",
+        "D"
+      ],
+      "correct": false
+    },
+    {
+      "index": 292,
+      "report_id": "241016",
+      "predicted": [
+        "B",
+        "C",
+        "E"
+      ],
+      "reference": [
+        "B",
+        "C"
+      ],
+      "correct": false
+    },
+    {
+      "index": 293,
+      "report_id": "241016",
+      "predicted": [
+        "B",
+        "D",
+        "E"
+      ],
+      "reference": [
+        "B",
+        "D"
+      ],
+      "correct": false
+    },
+    {
+      "index": 294,
+      "report_id": "241016",
+      "predicted": [
+        "B",
+        "D"
+      ],
+      "reference": [
+        "A",
+        "B",
+        "D"
+      ],
+      "correct": false
+    },
+    {
+      "index": 295,
+      "report_id": "241016",
+      "predicted": [
+        "A",
+        "C",
+        "D",
+        "E"
+      ],
+      "reference": [
+        "A",
+        "E"
+      ],
+      "correct": false
+    },
+    {
+      "index": 296,
+      "report_id": "241016",
+      "predicted": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E"
+      ],
+      "reference": [
+        "B",
+        "C"
+      ],
+      "correct": false
+    },
+    {
+      "index": 297,
+      "report_id": "241016",
+      "predicted": [
+        "B",
+        "D",
+        "E"
+      ],
+      "reference": [
+        "B",
+        "D"
+      ],
+      "correct": false
+    },
+    {
+      "index": 298,
+      "report_id": "241016",
+      "predicted": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E"
+      ],
+      "reference": [
+        "A",
+        "D"
+      ],
+      "correct": false
+    },
+    {
+      "index": 299,
+      "report_id": "231213",
+      "predicted": [
+        "B",
+        "E"
+      ],
+      "reference": [
+        "B",
+        "E"
+      ],
+      "correct": true
+    },
+    {
+      "index": 300,
+      "report_id": "231213",
+      "predicted": [
+        "A",
+        "C",
+        "E"
+      ],
+      "reference": [
+        "C"
+      ],
+      "correct": false
+    },
+    {
+      "index": 301,
+      "report_id": "231213",
+      "predicted": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "reference": [
+        "A",
+        "C"
+      ],
+      "correct": false
+    },
+    {
+      "index": 302,
+      "report_id": "231213",
+      "predicted": [
+        "A",
+        "B",
+        "C"
+      ],
+      "reference": [
+        "A",
+        "C"
+      ],
+      "correct": false
+    },
+    {
+      "index": 303,
+      "report_id": "231213",
+      "predicted": [
+        "A",
+        "C",
+        "D",
+        "E"
+      ],
+      "reference": [
+        "C",
+        "E"
+      ],
+      "correct": false
+    },
+    {
+      "index": 304,
+      "report_id": "231213",
+      "predicted": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E"
+      ],
+      "reference": [
+        "C",
+        "E"
+      ],
+      "correct": false
+    },
+    {
+      "index": 305,
+      "report_id": "240828",
+      "predicted": [
+        "A",
+        "B",
+        "D"
+      ],
+      "reference": [
+        "A",
+        "C"
+      ],
+      "correct": false
+    },
+    {
+      "index": 306,
+      "report_id": "telerik-vuln",
+      "predicted": [
+        "C"
+      ],
+      "reference": [
+        "C"
+      ],
+      "correct": true
+    },
+    {
+      "index": 307,
+      "report_id": "telerik-vuln",
+      "predicted": [
+        "A",
+        "C"
+      ],
+      "reference": [
+        "A",
+        "C"
+      ],
+      "correct": true
+    },
+    {
+      "index": 308,
+      "report_id": "telerik-vuln",
+      "predicted": [
+        "B",
+        "D"
+      ],
+      "reference": [
+        "B",
+        "D"
+      ],
+      "correct": true
+    },
+    {
+      "index": 309,
+      "report_id": "muddywater",
+      "predicted": [
+        "A",
+        "B",
+        "C",
+        "E"
+      ],
+      "reference": [
+        "C",
+        "E"
+      ],
+      "correct": false
+    },
+    {
+      "index": 310,
+      "report_id": "muddywater",
+      "predicted": [
+        "A",
+        "D",
+        "E"
+      ],
+      "reference": [
+        "A"
+      ],
+      "correct": false
+    },
+    {
+      "index": 311,
+      "report_id": "muddywater",
+      "predicted": [
+        "D"
+      ],
+      "reference": [
+        "D"
+      ],
+      "correct": true
+    },
+    {
+      "index": 312,
+      "report_id": "muddywater",
+      "predicted": [
+        "B",
+        "C",
+        "D",
+        "E"
+      ],
+      "reference": [
+        "B",
+        "C"
+      ],
+      "correct": false
+    },
+    {
+      "index": 313,
+      "report_id": "muddywater",
+      "predicted": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E"
+      ],
+      "reference": [
+        "A",
+        "B",
+        "D"
+      ],
+      "correct": false
+    },
+    {
+      "index": 314,
+      "report_id": "gtr2024",
+      "predicted": [
+        "C",
+        "E"
+      ],
+      "reference": [
+        "C",
+        "D"
+      ],
+      "correct": false
+    },
+    {
+      "index": 315,
+      "report_id": "gtr2024",
+      "predicted": [
+        "B",
+        "E"
+      ],
+      "reference": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E"
+      ],
+      "correct": false
+    },
+    {
+      "index": 316,
+      "report_id": "gtr2024",
+      "predicted": [
+        "B",
+        "C"
+      ],
+      "reference": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "correct": false
+    },
+    {
+      "index": 317,
+      "report_id": "doppelpaymer",
+      "predicted": [
+        "A",
+        "B",
+        "C",
+        "E"
+      ],
+      "reference": [
+        "C",
+        "E"
+      ],
+      "correct": false
+    },
+    {
+      "index": 318,
+      "report_id": "doppelpaymer",
+      "predicted": [
+        "A",
+        "B",
+        "D"
+      ],
+      "reference": [
+        "B",
+        "D"
+      ],
+      "correct": false
+    },
+    {
+      "index": 319,
+      "report_id": "doppelpaymer",
+      "predicted": [
+        "A",
+        "C",
+        "D",
+        "E"
+      ],
+      "reference": [
+        "A",
+        "E"
+      ],
+      "correct": false
+    },
+    {
+      "index": 320,
+      "report_id": "doppelpaymer",
+      "predicted": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E"
+      ],
+      "reference": [
+        "A",
+        "B"
+      ],
+      "correct": false
+    },
+    {
+      "index": 321,
+      "report_id": "doppelpaymer",
+      "predicted": [
+        "A",
+        "C",
+        "D",
+        "E"
+      ],
+      "reference": [
+        "C"
+      ],
+      "correct": false
+    },
+    {
+      "index": 322,
+      "report_id": "ivanti-vuln",
+      "predicted": [
+        "B",
+        "C"
+      ],
+      "reference": [
+        "A",
+        "C"
+      ],
+      "correct": false
+    },
+    {
+      "index": 323,
+      "report_id": "ivanti-vuln",
+      "predicted": [
+        "B",
+        "D",
+        "E"
+      ],
+      "reference": [
+        "B"
+      ],
+      "correct": false
+    },
+    {
+      "index": 324,
+      "report_id": "ivanti-vuln",
+      "predicted": [
+        "C",
+        "D",
+        "E"
+      ],
+      "reference": [
+        "A",
+        "D"
+      ],
+      "correct": false
+    },
+    {
+      "index": 325,
+      "report_id": "ivanti-vuln",
+      "predicted": [
+        "B",
+        "D"
+      ],
+      "reference": [
+        "D",
+        "E"
+      ],
+      "correct": false
+    },
+    {
+      "index": 326,
+      "report_id": "ivanti-vuln",
+      "predicted": [
+        "D",
+        "E"
+      ],
+      "reference": [
+        "B",
+        "D"
+      ],
+      "correct": false
+    },
+    {
+      "index": 327,
+      "report_id": "partyticket",
+      "predicted": [
+        "A",
+        "C",
+        "E"
+      ],
+      "reference": [
+        "A",
+        "C",
+        "E"
+      ],
+      "correct": true
+    },
+    {
+      "index": 328,
+      "report_id": "partyticket",
+      "predicted": [
+        "A",
+        "B",
+        "C",
+        "E"
+      ],
+      "reference": [
+        "B"
+      ],
+      "correct": false
+    },
+    {
+      "index": 329,
+      "report_id": "thr2023",
+      "predicted": [
+        "A",
+        "B"
+      ],
+      "reference": [
+        "A",
+        "B"
+      ],
+      "correct": true
+    },
+    {
+      "index": 330,
+      "report_id": "mar-10443863",
+      "predicted": [
+        "A",
+        "D"
+      ],
+      "reference": [
+        "A",
+        "F"
+      ],
+      "correct": false
+    },
+    {
+      "index": 331,
+      "report_id": "241016",
+      "predicted": [
+        "C",
+        "E"
+      ],
+      "reference": [
+        "C",
+        "E",
+        "F"
+      ],
+      "correct": false
+    },
+    {
+      "index": 332,
+      "report_id": "doppelpaymer",
+      "predicted": [
+        "A",
+        "C"
+      ],
+      "reference": [
+        "C",
+        "D"
+      ],
+      "correct": false
+    },
+    {
+      "index": 333,
+      "report_id": "csit-23333",
+      "predicted": [
+        "B",
+        "D",
+        "E",
+        "F"
+      ],
+      "reference": [
+        "B",
+        "D",
+        "E",
+        "F"
+      ],
+      "correct": true
+    },
+    {
+      "index": 334,
+      "report_id": "muddywater",
+      "predicted": [
+        "A",
+        "B",
+        "C"
+      ],
+      "reference": [
+        "B",
+        "C",
+        "E"
+      ],
+      "correct": false
+    },
+    {
+      "index": 335,
+      "report_id": "muddywater",
+      "predicted": [
+        "B",
+        "C",
+        "E"
+      ],
+      "reference": [
+        "C"
+      ],
+      "correct": false
+    },
+    {
+      "index": 336,
+      "report_id": "fake-falcon",
+      "predicted": [
+        "A",
+        "D"
+      ],
+      "reference": [
+        "A",
+        "B"
+      ],
+      "correct": false
+    },
+    {
+      "index": 337,
+      "report_id": "fake-falcon",
+      "predicted": [
+        "A",
+        "F"
+      ],
+      "reference": [
+        "A",
+        "F"
+      ],
+      "correct": true
+    },
+    {
+      "index": 338,
+      "report_id": "fake-falcon",
+      "predicted": [
+        "B",
+        "C"
+      ],
+      "reference": [
+        "B",
+        "C"
+      ],
+      "correct": true
+    },
+    {
+      "index": 339,
+      "report_id": "fake-falcon",
+      "predicted": [
+        "A",
+        "C"
+      ],
+      "reference": [
+        "A",
+        "E"
+      ],
+      "correct": false
+    },
+    {
+      "index": 340,
+      "report_id": "fake-falcon",
+      "predicted": [
+        "A",
+        "C"
+      ],
+      "reference": [
+        "A",
+        "E"
+      ],
+      "correct": false
+    },
+    {
+      "index": 341,
+      "report_id": "fake-falcon",
+      "predicted": [
+        "A",
+        "B",
+        "C"
+      ],
+      "reference": [
+        "A",
+        "C",
+        "E"
+      ],
+      "correct": false
+    },
+    {
+      "index": 342,
+      "report_id": "fake-falcon",
+      "predicted": [
+        "B",
+        "E"
+      ],
+      "reference": [
+        "B",
+        "E"
+      ],
+      "correct": true
+    },
+    {
+      "index": 343,
+      "report_id": "fake-falcon",
+      "predicted": [
+        "A",
+        "B",
+        "C"
+      ],
+      "reference": [
+        "A",
+        "B",
+        "C"
+      ],
+      "correct": true
+    },
+    {
+      "index": 344,
+      "report_id": "fake-falcon",
+      "predicted": [
+        "B",
+        "C",
+        "D"
+      ],
+      "reference": [
+        "B",
+        "C",
+        "E"
+      ],
+      "correct": false
+    },
+    {
+      "index": 345,
+      "report_id": "prophet-sharefile",
+      "predicted": [
+        "B",
+        "E"
+      ],
+      "reference": [
+        "B",
+        "D"
+      ],
+      "correct": false
+    },
+    {
+      "index": 346,
+      "report_id": "200707-2",
+      "predicted": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E"
+      ],
+      "reference": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E"
+      ],
+      "correct": true
+    },
+    {
+      "index": 347,
+      "report_id": "200707-2",
+      "predicted": [
+        "A",
+        "E"
+      ],
+      "reference": [
+        "B",
+        "E"
+      ],
+      "correct": false
+    },
+    {
+      "index": 348,
+      "report_id": "200707-2",
+      "predicted": [
+        "A",
+        "C"
+      ],
+      "reference": [
+        "A",
+        "C"
+      ],
+      "correct": true
+    },
+    {
+      "index": 349,
+      "report_id": "221121",
+      "predicted": [
+        "A",
+        "C"
+      ],
+      "reference": [
+        "B",
+        "C"
+      ],
+      "correct": false
+    },
+    {
+      "index": 350,
+      "report_id": "221121",
+      "predicted": [
+        "A",
+        "C",
+        "E"
+      ],
+      "reference": [
+        "A"
+      ],
+      "correct": false
+    },
+    {
+      "index": 351,
+      "report_id": "221121",
+      "predicted": [
+        "A",
+        "D"
+      ],
+      "reference": [
+        "D"
+      ],
+      "correct": false
+    },
+    {
+      "index": 352,
+      "report_id": "230509",
+      "predicted": [
+        "B",
+        "C"
+      ],
+      "reference": [
+        "A",
+        "E"
+      ],
+      "correct": false
+    },
+    {
+      "index": 353,
+      "report_id": "230509",
+      "predicted": [
+        "A",
+        "C",
+        "D"
+      ],
+      "reference": [
+        "A",
+        "D",
+        "F"
+      ],
+      "correct": false
+    },
+    {
+      "index": 354,
+      "report_id": "230830",
+      "predicted": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "F"
+      ],
+      "reference": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E",
+        "F"
+      ],
+      "correct": false
+    },
+    {
+      "index": 355,
+      "report_id": "230830",
+      "predicted": [
+        "A",
+        "D"
+      ],
+      "reference": [
+        "A",
+        "D"
+      ],
+      "correct": true
+    },
+    {
+      "index": 356,
+      "report_id": "230830",
+      "predicted": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E",
+        "F"
+      ],
+      "reference": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E",
+        "F"
+      ],
+      "correct": true
+    },
+    {
+      "index": 357,
+      "report_id": "230830",
+      "predicted": [
+        "A",
+        "C"
+      ],
+      "reference": [
+        "C",
+        "E"
+      ],
+      "correct": false
+    },
+    {
+      "index": 358,
+      "report_id": "231016",
+      "predicted": [
+        "C",
+        "D"
+      ],
+      "reference": [
+        "A",
+        "D"
+      ],
+      "correct": false
+    },
+    {
+      "index": 359,
+      "report_id": "231016",
+      "predicted": [
+        "A",
+        "C",
+        "D"
+      ],
+      "reference": [
+        "A",
+        "B",
+        "C"
+      ],
+      "correct": false
+    },
+    {
+      "index": 360,
+      "report_id": "231116",
+      "predicted": [
+        "A",
+        "B",
+        "D",
+        "E"
+      ],
+      "reference": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E",
+        "F"
+      ],
+      "correct": false
+    },
+    {
+      "index": 361,
+      "report_id": "231116",
+      "predicted": [
+        "A",
+        "B"
+      ],
+      "reference": [
+        "A",
+        "B"
+      ],
+      "correct": true
+    },
+    {
+      "index": 362,
+      "report_id": "231121",
+      "predicted": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E",
+        "F"
+      ],
+      "reference": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E",
+        "F"
+      ],
+      "correct": true
+    },
+    {
+      "index": 363,
+      "report_id": "alpha-spider",
+      "predicted": [
+        "A",
+        "C"
+      ],
+      "reference": [
+        "A",
+        "C"
+      ],
+      "correct": true
+    },
+    {
+      "index": 364,
+      "report_id": "alpha-spider",
+      "predicted": [
+        "B",
+        "E"
+      ],
+      "reference": [
+        "B",
+        "E"
+      ],
+      "correct": true
+    },
+    {
+      "index": 365,
+      "report_id": "alpha-spider",
+      "predicted": [
+        "A",
+        "B",
+        "C"
+      ],
+      "reference": [
+        "A"
+      ],
+      "correct": false
+    },
+    {
+      "index": 366,
+      "report_id": "alpha-spider",
+      "predicted": [
+        "A",
+        "B",
+        "D"
+      ],
+      "reference": [
+        "D"
+      ],
+      "correct": false
+    },
+    {
+      "index": 367,
+      "report_id": "alpha-spider",
+      "predicted": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E"
+      ],
+      "reference": [
+        "B"
+      ],
+      "correct": false
+    },
+    {
+      "index": 368,
+      "report_id": "alpha-spider",
+      "predicted": [
+        "A",
+        "C"
+      ],
+      "reference": [
+        "A",
+        "E"
+      ],
+      "correct": false
+    },
+    {
+      "index": 369,
+      "report_id": "csa-240065",
+      "predicted": [
+        "A",
+        "C",
+        "D"
+      ],
+      "reference": [
+        "A",
+        "D",
+        "E"
+      ],
+      "correct": false
+    },
+    {
+      "index": 370,
+      "report_id": "csa-240065",
+      "predicted": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "reference": [
+        "C"
+      ],
+      "correct": false
+    },
+    {
+      "index": 371,
+      "report_id": "csa-240065",
+      "predicted": [
+        "A",
+        "C",
+        "E"
+      ],
+      "reference": [
+        "A"
+      ],
+      "correct": false
+    },
+    {
+      "index": 372,
+      "report_id": "csa-240065",
+      "predicted": [
+        "A",
+        "C",
+        "D"
+      ],
+      "reference": [
+        "A",
+        "C",
+        "D"
+      ],
+      "correct": true
+    },
+    {
+      "index": 373,
+      "report_id": "csa-240065",
+      "predicted": [
+        "A",
+        "B",
+        "C"
+      ],
+      "reference": [
+        "A",
+        "B",
+        "C"
+      ],
+      "correct": true
+    },
+    {
+      "index": 374,
+      "report_id": "csa-240065",
+      "predicted": [
+        "A",
+        "B"
+      ],
+      "reference": [
+        "A",
+        "D",
+        "E"
+      ],
+      "correct": false
+    },
+    {
+      "index": 375,
+      "report_id": "prophet-weblogic",
+      "predicted": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E"
+      ],
+      "reference": [
+        "A",
+        "B"
+      ],
+      "correct": false
+    },
+    {
+      "index": 376,
+      "report_id": "prophet-weblogic",
+      "predicted": [
+        "B",
+        "E"
+      ],
+      "reference": [
+        "A",
+        "B"
+      ],
+      "correct": false
+    },
+    {
+      "index": 377,
+      "report_id": "prophet-weblogic",
+      "predicted": [
+        "A",
+        "C",
+        "D",
+        "E"
+      ],
+      "reference": [
+        "C"
+      ],
+      "correct": false
+    },
+    {
+      "index": 378,
+      "report_id": "prophet-weblogic",
+      "predicted": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E"
+      ],
+      "reference": [
+        "E"
+      ],
+      "correct": false
+    },
+    {
+      "index": 379,
+      "report_id": "prophet-weblogic",
+      "predicted": [
+        "A",
+        "D"
+      ],
+      "reference": [
+        "A",
+        "B"
+      ],
+      "correct": false
+    },
+    {
+      "index": 380,
+      "report_id": "prophet-weblogic",
+      "predicted": [
+        "B",
+        "D"
+      ],
+      "reference": [
+        "B",
+        "E"
+      ],
+      "correct": false
+    },
+    {
+      "index": 381,
+      "report_id": "prophet-weblogic",
+      "predicted": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E"
+      ],
+      "reference": [
+        "A"
+      ],
+      "correct": false
+    },
+    {
+      "index": 382,
+      "report_id": "prophet-weblogic",
+      "predicted": [
+        "A",
+        "D"
+      ],
+      "reference": [
+        "A"
+      ],
+      "correct": false
+    },
+    {
+      "index": 383,
+      "report_id": "prophet-weblogic",
+      "predicted": [
+        "B",
+        "C"
+      ],
+      "reference": [
+        "A",
+        "B"
+      ],
+      "correct": false
+    },
+    {
+      "index": 384,
+      "report_id": "prophet-weblogic",
+      "predicted": [
+        "A",
+        "B"
+      ],
+      "reference": [
+        "A",
+        "B"
+      ],
+      "correct": true
+    },
+    {
+      "index": 385,
+      "report_id": "csit-23234",
+      "predicted": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E"
+      ],
+      "reference": [
+        "D"
+      ],
+      "correct": false
+    },
+    {
+      "index": 386,
+      "report_id": "csit-23234",
+      "predicted": [
+        "A",
+        "C",
+        "E"
+      ],
+      "reference": [
+        "E"
+      ],
+      "correct": false
+    },
+    {
+      "index": 387,
+      "report_id": "csit-23234",
+      "predicted": [
+        "A",
+        "B"
+      ],
+      "reference": [
+        "A",
+        "E"
+      ],
+      "correct": false
+    },
+    {
+      "index": 388,
+      "report_id": "240215",
+      "predicted": [
+        "B",
+        "D",
+        "E"
+      ],
+      "reference": [
+        "A",
+        "B",
+        "D"
+      ],
+      "correct": false
+    },
+    {
+      "index": 389,
+      "report_id": "240215",
+      "predicted": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E"
+      ],
+      "reference": [
+        "A",
+        "B",
+        "D"
+      ],
+      "correct": false
+    },
+    {
+      "index": 390,
+      "report_id": "240215",
+      "predicted": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E"
+      ],
+      "reference": [
+        "A",
+        "B",
+        "D"
+      ],
+      "correct": false
+    },
+    {
+      "index": 391,
+      "report_id": "240215",
+      "predicted": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E"
+      ],
+      "reference": [
+        "A",
+        "C"
+      ],
+      "correct": false
+    },
+    {
+      "index": 392,
+      "report_id": "240215",
+      "predicted": [
+        "A",
+        "B",
+        "D",
+        "E"
+      ],
+      "reference": [
+        "A",
+        "D",
+        "E"
+      ],
+      "correct": false
+    },
+    {
+      "index": 393,
+      "report_id": "240215",
+      "predicted": [
+        "A",
+        "B",
+        "D"
+      ],
+      "reference": [
+        "A",
+        "B",
+        "C"
+      ],
+      "correct": false
+    },
+    {
+      "index": 394,
+      "report_id": "240215",
+      "predicted": [
+        "A",
+        "B",
+        "E"
+      ],
+      "reference": [
+        "A",
+        "D"
+      ],
+      "correct": false
+    },
+    {
+      "index": 395,
+      "report_id": "240215",
+      "predicted": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E"
+      ],
+      "reference": [
+        "B",
+        "C"
+      ],
+      "correct": false
+    },
+    {
+      "index": 396,
+      "report_id": "240215",
+      "predicted": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E"
+      ],
+      "reference": [
+        "A",
+        "D"
+      ],
+      "correct": false
+    },
+    {
+      "index": 397,
+      "report_id": "csa-240445",
+      "predicted": [
+        "B",
+        "D",
+        "E"
+      ],
+      "reference": [
+        "A",
+        "B",
+        "E"
+      ],
+      "correct": false
+    },
+    {
+      "index": 398,
+      "report_id": "csa-240445",
+      "predicted": [
+        "A",
+        "B"
+      ],
+      "reference": [
+        "A"
+      ],
+      "correct": false
+    },
+    {
+      "index": 399,
+      "report_id": "csa-240445",
+      "predicted": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "reference": [
+        "A"
+      ],
+      "correct": false
+    },
+    {
+      "index": 400,
+      "report_id": "csa-240445",
+      "predicted": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E"
+      ],
+      "reference": [
+        "A"
+      ],
+      "correct": false
+    },
+    {
+      "index": 401,
+      "report_id": "csa-240445",
+      "predicted": [
+        "A",
+        "D"
+      ],
+      "reference": [
+        "D"
+      ],
+      "correct": false
+    },
+    {
+      "index": 402,
+      "report_id": "csa-240445",
+      "predicted": [
+        "A",
+        "B",
+        "C"
+      ],
+      "reference": [
+        "B"
+      ],
+      "correct": false
+    },
+    {
+      "index": 403,
+      "report_id": "csa-240445",
+      "predicted": [
+        "A",
+        "B",
+        "C",
+        "E"
+      ],
+      "reference": [
+        "B"
+      ],
+      "correct": false
+    },
+    {
+      "index": 404,
+      "report_id": "csa-240445",
+      "predicted": [
+        "A",
+        "E"
+      ],
+      "reference": [
+        "A"
+      ],
+      "correct": false
+    },
+    {
+      "index": 405,
+      "report_id": "ow2022",
+      "predicted": [
+        "A",
+        "E"
+      ],
+      "reference": [
+        "A"
+      ],
+      "correct": false
+    },
+    {
+      "index": 406,
+      "report_id": "ow2022",
+      "predicted": [
+        "A",
+        "B"
+      ],
+      "reference": [
+        "A",
+        "B",
+        "D"
+      ],
+      "correct": false
+    },
+    {
+      "index": 407,
+      "report_id": "ow2022",
+      "predicted": [
+        "A",
+        "D"
+      ],
+      "reference": [
+        "A",
+        "D"
+      ],
+      "correct": true
+    },
+    {
+      "index": 408,
+      "report_id": "ow2022",
+      "predicted": [
+        "A"
+      ],
+      "reference": [
+        "A",
+        "B",
+        "D"
+      ],
+      "correct": false
+    },
+    {
+      "index": 409,
+      "report_id": "sidoh-wizard",
+      "predicted": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E"
+      ],
+      "reference": [
+        "A",
+        "C"
+      ],
+      "correct": false
+    },
+    {
+      "index": 410,
+      "report_id": "csit-23111",
+      "predicted": [
+        "A",
+        "B",
+        "C",
+        "E"
+      ],
+      "reference": [
+        "A"
+      ],
+      "correct": false
+    },
+    {
+      "index": 411,
+      "report_id": "csit-23111",
+      "predicted": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E"
+      ],
+      "reference": [
+        "B"
+      ],
+      "correct": false
+    },
+    {
+      "index": 412,
+      "report_id": "csit-23111",
+      "predicted": [
+        "A",
+        "C",
+        "D",
+        "E"
+      ],
+      "reference": [
+        "A"
+      ],
+      "correct": false
+    },
+    {
+      "index": 413,
+      "report_id": "csit-23111",
+      "predicted": [
+        "A",
+        "B",
+        "C",
+        "E"
+      ],
+      "reference": [
+        "A"
+      ],
+      "correct": false
+    },
+    {
+      "index": 414,
+      "report_id": "csit-23111",
+      "predicted": [
+        "A",
+        "B",
+        "E"
+      ],
+      "reference": [
+        "A",
+        "B",
+        "C"
+      ],
+      "correct": false
+    },
+    {
+      "index": 415,
+      "report_id": "gtr2024",
+      "predicted": [
+        "A",
+        "B",
+        "D"
+      ],
+      "reference": [
+        "A",
+        "B",
+        "D"
+      ],
+      "correct": true
+    },
+    {
+      "index": 416,
+      "report_id": "doppelpaymer",
+      "predicted": [
+        "A",
+        "C"
+      ],
+      "reference": [
+        "B",
+        "D"
+      ],
+      "correct": false
+    },
+    {
+      "index": 417,
+      "report_id": "partyticket",
+      "predicted": [
+        "B",
+        "C"
+      ],
+      "reference": [
+        "B",
+        "F"
+      ],
+      "correct": false
+    },
+    {
+      "index": 418,
+      "report_id": "doppelpaymer",
+      "predicted": [
+        "A",
+        "C"
+      ],
+      "reference": [
+        "B",
+        "E"
+      ],
+      "correct": false
+    },
+    {
+      "index": 419,
+      "report_id": "doppelpaymer",
+      "predicted": [
+        "A",
+        "C"
+      ],
+      "reference": [
+        "B",
+        "E"
+      ],
+      "correct": false
+    },
+    {
+      "index": 420,
+      "report_id": "mar-10448362",
+      "predicted": [
+        "A",
+        "C"
+      ],
+      "reference": [
+        "C",
+        "E"
+      ],
+      "correct": false
+    },
+    {
+      "index": 421,
+      "report_id": "mar-10448362",
+      "predicted": [
+        "D",
+        "F"
+      ],
+      "reference": [
+        "A",
+        "D"
+      ],
+      "correct": false
+    },
+    {
+      "index": 422,
+      "report_id": "mar-10448362",
+      "predicted": [
+        "B",
+        "C"
+      ],
+      "reference": [
+        "B",
+        "C"
+      ],
+      "correct": true
+    },
+    {
+      "index": 423,
+      "report_id": "mar-10448362",
+      "predicted": [
+        "A",
+        "D"
+      ],
+      "reference": [
+        "A",
+        "B"
+      ],
+      "correct": false
+    },
+    {
+      "index": 424,
+      "report_id": "mar-10448362",
+      "predicted": [
+        "A",
+        "C",
+        "E"
+      ],
+      "reference": [
+        "A",
+        "C",
+        "E"
+      ],
+      "correct": true
+    },
+    {
+      "index": 425,
+      "report_id": "mar-10448362",
+      "predicted": [
+        "A",
+        "D"
+      ],
+      "reference": [
+        "A",
+        "B"
+      ],
+      "correct": false
+    },
+    {
+      "index": 426,
+      "report_id": "mar-10448362",
+      "predicted": [
+        "B",
+        "D"
+      ],
+      "reference": [
+        "B",
+        "D"
+      ],
+      "correct": true
+    },
+    {
+      "index": 427,
+      "report_id": "mar-10448362",
+      "predicted": [
+        "B",
+        "D"
+      ],
+      "reference": [
+        "B",
+        "E"
+      ],
+      "correct": false
+    },
+    {
+      "index": 428,
+      "report_id": "231213",
+      "predicted": [
+        "B",
+        "D"
+      ],
+      "reference": [
+        "B",
+        "D"
+      ],
+      "correct": true
+    },
+    {
+      "index": 429,
+      "report_id": "231213",
+      "predicted": [
+        "A",
+        "E"
+      ],
+      "reference": [
+        "A",
+        "D"
+      ],
+      "correct": false
+    },
+    {
+      "index": 430,
+      "report_id": "231213",
+      "predicted": [
+        "A",
+        "C",
+        "D"
+      ],
+      "reference": [
+        "A",
+        "B",
+        "E"
+      ],
+      "correct": false
+    },
+    {
+      "index": 431,
+      "report_id": "240828",
+      "predicted": [
+        "A",
+        "B"
+      ],
+      "reference": [
+        "A",
+        "B"
+      ],
+      "correct": true
+    },
+    {
+      "index": 432,
+      "report_id": "mar-10443863",
+      "predicted": [
+        "A",
+        "B"
+      ],
+      "reference": [
+        "B",
+        "D"
+      ],
+      "correct": false
+    },
+    {
+      "index": 433,
+      "report_id": "mar-10443863",
+      "predicted": [
+        "B",
+        "C"
+      ],
+      "reference": [
+        "B",
+        "C"
+      ],
+      "correct": true
+    },
+    {
+      "index": 434,
+      "report_id": "mar-10443863",
+      "predicted": [
+        "A",
+        "F"
+      ],
+      "reference": [
+        "A",
+        "D"
+      ],
+      "correct": false
+    },
+    {
+      "index": 435,
+      "report_id": "mar-10443863",
+      "predicted": [
+        "A",
+        "B"
+      ],
+      "reference": [
+        "A",
+        "D"
+      ],
+      "correct": false
+    },
+    {
+      "index": 436,
+      "report_id": "doppelpaymer",
+      "predicted": [
+        "B",
+        "F"
+      ],
+      "reference": [
+        "B",
+        "E"
+      ],
+      "correct": false
+    },
+    {
+      "index": 437,
+      "report_id": "doppelpaymer",
+      "predicted": [
+        "B",
+        "C"
+      ],
+      "reference": [
+        "B",
+        "C"
+      ],
+      "correct": true
+    },
+    {
+      "index": 438,
+      "report_id": "doppelpaymer",
+      "predicted": [
+        "B",
+        "D"
+      ],
+      "reference": [
+        "A",
+        "B"
+      ],
+      "correct": false
+    },
+    {
+      "index": 439,
+      "report_id": "doppelpaymer",
+      "predicted": [
+        "C",
+        "E"
+      ],
+      "reference": [
+        "C",
+        "E"
+      ],
+      "correct": true
+    },
+    {
+      "index": 440,
+      "report_id": "doppelpaymer",
+      "predicted": [
+        "B",
+        "D"
+      ],
+      "reference": [
+        "A",
+        "D"
+      ],
+      "correct": false
+    },
+    {
+      "index": 441,
+      "report_id": "doppelpaymer",
+      "predicted": [
+        "A",
+        "D"
+      ],
+      "reference": [
+        "A",
+        "D"
+      ],
+      "correct": true
+    },
+    {
+      "index": 442,
+      "report_id": "doppelpaymer",
+      "predicted": [
+        "A",
+        "F"
+      ],
+      "reference": [
+        "A",
+        "F"
+      ],
+      "correct": true
+    },
+    {
+      "index": 443,
+      "report_id": "adroxgh0st",
+      "predicted": [
+        "C",
+        "D"
+      ],
+      "reference": [
+        "C",
+        "D"
+      ],
+      "correct": true
+    },
+    {
+      "index": 444,
+      "report_id": "adroxgh0st",
+      "predicted": [
+        "B",
+        "C"
+      ],
+      "reference": [
+        "B",
+        "F"
+      ],
+      "correct": false
+    },
+    {
+      "index": 445,
+      "report_id": "adroxgh0st",
+      "predicted": [
+        "A",
+        "F"
+      ],
+      "reference": [
+        "A",
+        "F"
+      ],
+      "correct": true
+    },
+    {
+      "index": 446,
+      "report_id": "ivanti-vuln",
+      "predicted": [
+        "A",
+        "B",
+        "E"
+      ],
+      "reference": [
+        "A",
+        "B",
+        "E"
+      ],
+      "correct": true
+    },
+    {
+      "index": 447,
+      "report_id": "ivanti-vuln",
+      "predicted": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "reference": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "correct": true
+    },
+    {
+      "index": 448,
+      "report_id": "ivanti-vuln",
+      "predicted": [
+        "A",
+        "B"
+      ],
+      "reference": [
+        "A",
+        "B"
+      ],
+      "correct": true
+    },
+    {
+      "index": 449,
+      "report_id": "ivanti-vuln",
+      "predicted": [
+        "B",
+        "C",
+        "E"
+      ],
+      "reference": [
+        "B",
+        "C",
+        "E"
+      ],
+      "correct": true
+    },
+    {
+      "index": 450,
+      "report_id": "ivanti-vuln",
+      "predicted": [
+        "A",
+        "B",
+        "C"
+      ],
+      "reference": [
+        "A"
+      ],
+      "correct": false
+    },
+    {
+      "index": 451,
+      "report_id": "ivanti-vuln",
+      "predicted": [
+        "A",
+        "B"
+      ],
+      "reference": [
+        "A",
+        "B"
+      ],
+      "correct": true
+    },
+    {
+      "index": 452,
+      "report_id": "csit-23333",
+      "predicted": [
+        "B",
+        "C"
+      ],
+      "reference": [
+        "B",
+        "C"
+      ],
+      "correct": true
+    },
+    {
+      "index": 453,
+      "report_id": "csit-23333",
+      "predicted": [
+        "C"
+      ],
+      "reference": [
+        "C"
+      ],
+      "correct": true
+    },
+    {
+      "index": 454,
+      "report_id": "csit-23333",
+      "predicted": [
+        "C",
+        "D"
+      ],
+      "reference": [
+        "D"
+      ],
+      "correct": false
+    },
+    {
+      "index": 455,
+      "report_id": "csa-240065",
+      "predicted": [
+        "B"
+      ],
+      "reference": [
+        "A"
+      ],
+      "correct": false
+    },
+    {
+      "index": 456,
+      "report_id": "csa-240065",
+      "predicted": [
+        "D"
+      ],
+      "reference": [
+        "A"
+      ],
+      "correct": false
+    },
+    {
+      "index": 457,
+      "report_id": "csa-240065",
+      "predicted": [
+        "A",
+        "B"
+      ],
+      "reference": [
+        "A"
+      ],
+      "correct": false
+    },
+    {
+      "index": 458,
+      "report_id": "csa-240065",
+      "predicted": [
+        "A"
+      ],
+      "reference": [
+        "A"
+      ],
+      "correct": true
+    },
+    {
+      "index": 459,
+      "report_id": "csa-240445",
+      "predicted": [
+        "A",
+        "B"
+      ],
+      "reference": [
+        "A"
+      ],
+      "correct": false
+    },
+    {
+      "index": 460,
+      "report_id": "csa-240445",
+      "predicted": [
+        "B"
+      ],
+      "reference": [
+        "B"
+      ],
+      "correct": true
+    },
+    {
+      "index": 461,
+      "report_id": "csa-240445",
+      "predicted": [
+        "D"
+      ],
+      "reference": [
+        "C"
+      ],
+      "correct": false
+    },
+    {
+      "index": 462,
+      "report_id": "csa-240445",
+      "predicted": [
+        "B"
+      ],
+      "reference": [
+        "A"
+      ],
+      "correct": false
+    },
+    {
+      "index": 463,
+      "report_id": "csit-23111",
+      "predicted": [
+        "A"
+      ],
+      "reference": [
+        "A"
+      ],
+      "correct": true
+    },
+    {
+      "index": 464,
+      "report_id": "csit-23111",
+      "predicted": [
+        "A"
+      ],
+      "reference": [
+        "A"
+      ],
+      "correct": true
+    },
+    {
+      "index": 465,
+      "report_id": "csit-23234",
+      "predicted": [
+        "D"
+      ],
+      "reference": [
+        "A"
+      ],
+      "correct": false
+    },
+    {
+      "index": 466,
+      "report_id": "csit-23234",
+      "predicted": [
+        "C"
+      ],
+      "reference": [
+        "A"
+      ],
+      "correct": false
+    },
+    {
+      "index": 467,
+      "report_id": "csit-23234",
+      "predicted": [
+        "A"
+      ],
+      "reference": [
+        "A"
+      ],
+      "correct": true
+    },
+    {
+      "index": 468,
+      "report_id": "csit-23333",
+      "predicted": [
+        "A"
+      ],
+      "reference": [
+        "A"
+      ],
+      "correct": true
+    },
+    {
+      "index": 469,
+      "report_id": "csit-23333",
+      "predicted": [
+        "A"
+      ],
+      "reference": [
+        "A"
+      ],
+      "correct": true
+    },
+    {
+      "index": 470,
+      "report_id": "csit-23333",
+      "predicted": [
+        "B"
+      ],
+      "reference": [
+        "B"
+      ],
+      "correct": true
+    },
+    {
+      "index": 471,
+      "report_id": "csa-240065",
+      "predicted": [
+        "A"
+      ],
+      "reference": [
+        "A"
+      ],
+      "correct": true
+    },
+    {
+      "index": 472,
+      "report_id": "csa-240065",
+      "predicted": [
+        "A",
+        "C"
+      ],
+      "reference": [
+        "A"
+      ],
+      "correct": false
+    },
+    {
+      "index": 473,
+      "report_id": "csa-240065",
+      "predicted": [
+        "C"
+      ],
+      "reference": [
+        "C"
+      ],
+      "correct": true
+    },
+    {
+      "index": 474,
+      "report_id": "csa-240065",
+      "predicted": [
+        "A"
+      ],
+      "reference": [
+        "A"
+      ],
+      "correct": true
+    },
+    {
+      "index": 475,
+      "report_id": "csa-240065",
+      "predicted": [
+        "A"
+      ],
+      "reference": [
+        "A"
+      ],
+      "correct": true
+    },
+    {
+      "index": 476,
+      "report_id": "csa-240065",
+      "predicted": [
+        "A"
+      ],
+      "reference": [
+        "A"
+      ],
+      "correct": true
+    },
+    {
+      "index": 477,
+      "report_id": "csa-240065",
+      "predicted": [
+        "C"
+      ],
+      "reference": [
+        "B"
+      ],
+      "correct": false
+    },
+    {
+      "index": 478,
+      "report_id": "csa-240065",
+      "predicted": [
+        "A"
+      ],
+      "reference": [
+        "A"
+      ],
+      "correct": true
+    },
+    {
+      "index": 479,
+      "report_id": "csa-240065",
+      "predicted": [
+        "A"
+      ],
+      "reference": [
+        "A"
+      ],
+      "correct": true
+    },
+    {
+      "index": 480,
+      "report_id": "csa-240445",
+      "predicted": [
+        "A",
+        "C"
+      ],
+      "reference": [
+        "A"
+      ],
+      "correct": false
+    },
+    {
+      "index": 481,
+      "report_id": "csa-240445",
+      "predicted": [
+        "B"
+      ],
+      "reference": [
+        "B"
+      ],
+      "correct": true
+    },
+    {
+      "index": 482,
+      "report_id": "csa-240445",
+      "predicted": [
+        "A"
+      ],
+      "reference": [
+        "A"
+      ],
+      "correct": true
+    },
+    {
+      "index": 483,
+      "report_id": "csa-240445",
+      "predicted": [
+        "B",
+        "C"
+      ],
+      "reference": [
+        "A"
+      ],
+      "correct": false
+    },
+    {
+      "index": 484,
+      "report_id": "csa-240445",
+      "predicted": [
+        "B"
+      ],
+      "reference": [
+        "B"
+      ],
+      "correct": true
+    },
+    {
+      "index": 485,
+      "report_id": "csit-23234",
+      "predicted": [
+        "A"
+      ],
+      "reference": [
+        "A"
+      ],
+      "correct": true
+    },
+    {
+      "index": 486,
+      "report_id": "csit-23234",
+      "predicted": [
+        "B"
+      ],
+      "reference": [
+        "B"
+      ],
+      "correct": true
+    },
+    {
+      "index": 487,
+      "report_id": "csit-23333",
+      "predicted": [
+        "A"
+      ],
+      "reference": [
+        "A"
+      ],
+      "correct": true
+    },
+    {
+      "index": 488,
+      "report_id": "csit-23333",
+      "predicted": [
+        "B"
+      ],
+      "reference": [
+        "B"
+      ],
+      "correct": true
+    },
+    {
+      "index": 489,
+      "report_id": "csit-23333",
+      "predicted": [
+        "A",
+        "B"
+      ],
+      "reference": [
+        "A"
+      ],
+      "correct": false
+    },
+    {
+      "index": 490,
+      "report_id": "csit-23333",
+      "predicted": [
+        "C"
+      ],
+      "reference": [
+        "A"
+      ],
+      "correct": false
+    },
+    {
+      "index": 491,
+      "report_id": "csit-23333",
+      "predicted": [
+        "A"
+      ],
+      "reference": [
+        "A"
+      ],
+      "correct": true
+    },
+    {
+      "index": 492,
+      "report_id": "csit-23333",
+      "predicted": [
+        "A"
+      ],
+      "reference": [
+        "A"
+      ],
+      "correct": true
+    },
+    {
+      "index": 493,
+      "report_id": "gtr2022",
+      "predicted": [
+        "A",
+        "B"
+      ],
+      "reference": [
+        "A"
+      ],
+      "correct": false
+    },
+    {
+      "index": 494,
+      "report_id": "gtr2022",
+      "predicted": [
+        "A",
+        "B"
+      ],
+      "reference": [
+        "A",
+        "B"
+      ],
+      "correct": true
+    },
+    {
+      "index": 495,
+      "report_id": "gtr2022",
+      "predicted": [
+        "A"
+      ],
+      "reference": [
+        "A"
+      ],
+      "correct": true
+    },
+    {
+      "index": 496,
+      "report_id": "gtr2022",
+      "predicted": [
+        "A"
+      ],
+      "reference": [
+        "A"
+      ],
+      "correct": true
+    },
+    {
+      "index": 497,
+      "report_id": "gtr2022",
+      "predicted": [
+        "A"
+      ],
+      "reference": [
+        "A"
+      ],
+      "correct": true
+    },
+    {
+      "index": 498,
+      "report_id": "gtr2022",
+      "predicted": [
+        "A"
+      ],
+      "reference": [
+        "A"
+      ],
+      "correct": true
+    },
+    {
+      "index": 499,
+      "report_id": "gtr2022",
+      "predicted": [
+        "A"
+      ],
+      "reference": [
+        "A"
+      ],
+      "correct": true
+    },
+    {
+      "index": 500,
+      "report_id": "gtr2022",
+      "predicted": [
+        "A"
+      ],
+      "reference": [
+        "A"
+      ],
+      "correct": true
+    },
+    {
+      "index": 501,
+      "report_id": "gtr2022",
+      "predicted": [
+        "A"
+      ],
+      "reference": [
+        "A"
+      ],
+      "correct": true
+    },
+    {
+      "index": 502,
+      "report_id": "gtr2022",
+      "predicted": [
+        "A"
+      ],
+      "reference": [
+        "A"
+      ],
+      "correct": true
+    },
+    {
+      "index": 503,
+      "report_id": "gtr2022",
+      "predicted": [
+        "A"
+      ],
+      "reference": [
+        "A"
+      ],
+      "correct": true
+    },
+    {
+      "index": 504,
+      "report_id": "gtr2022",
+      "predicted": [
+        "A",
+        "B",
+        "C"
+      ],
+      "reference": [
+        "A"
+      ],
+      "correct": false
+    },
+    {
+      "index": 505,
+      "report_id": "gtr2022",
+      "predicted": [
+        "A"
+      ],
+      "reference": [
+        "A"
+      ],
+      "correct": true
+    },
+    {
+      "index": 506,
+      "report_id": "gtr2022",
+      "predicted": [
+        "D"
+      ],
+      "reference": [
+        "A"
+      ],
+      "correct": false
+    },
+    {
+      "index": 507,
+      "report_id": "gtr2024",
+      "predicted": [
+        "A"
+      ],
+      "reference": [
+        "A"
+      ],
+      "correct": true
+    },
+    {
+      "index": 508,
+      "report_id": "gtr2024",
+      "predicted": [
+        "A"
+      ],
+      "reference": [
+        "A"
+      ],
+      "correct": true
+    },
+    {
+      "index": 509,
+      "report_id": "gtr2024",
+      "predicted": [
+        "A",
+        "B"
+      ],
+      "reference": [
+        "A"
+      ],
+      "correct": false
+    },
+    {
+      "index": 510,
+      "report_id": "gtr2024",
+      "predicted": [
+        "A"
+      ],
+      "reference": [
+        "A"
+      ],
+      "correct": true
+    },
+    {
+      "index": 511,
+      "report_id": "gtr2024",
+      "predicted": [
+        "A"
+      ],
+      "reference": [
+        "A"
+      ],
+      "correct": true
+    },
+    {
+      "index": 512,
+      "report_id": "gtr2024",
+      "predicted": [
+        "A"
+      ],
+      "reference": [
+        "A"
+      ],
+      "correct": true
+    },
+    {
+      "index": 513,
+      "report_id": "gtr2024",
+      "predicted": [
+        "A"
+      ],
+      "reference": [
+        "A"
+      ],
+      "correct": true
+    },
+    {
+      "index": 514,
+      "report_id": "231116",
+      "predicted": [
+        "A"
+      ],
+      "reference": [
+        "A"
+      ],
+      "correct": true
+    },
+    {
+      "index": 515,
+      "report_id": "231116",
+      "predicted": [
+        "A"
+      ],
+      "reference": [
+        "A"
+      ],
+      "correct": true
+    },
+    {
+      "index": 516,
+      "report_id": "231116",
+      "predicted": [
+        "A"
+      ],
+      "reference": [
+        "A"
+      ],
+      "correct": true
+    },
+    {
+      "index": 517,
+      "report_id": "231116",
+      "predicted": [
+        "A"
+      ],
+      "reference": [
+        "A"
+      ],
+      "correct": true
+    },
+    {
+      "index": 518,
+      "report_id": "231116",
+      "predicted": [
+        "A"
+      ],
+      "reference": [
+        "A"
+      ],
+      "correct": true
+    },
+    {
+      "index": 519,
+      "report_id": "231116",
+      "predicted": [
+        "A",
+        "D"
+      ],
+      "reference": [
+        "A"
+      ],
+      "correct": false
+    },
+    {
+      "index": 520,
+      "report_id": "231116",
+      "predicted": [
+        "A"
+      ],
+      "reference": [
+        "A"
+      ],
+      "correct": true
+    },
+    {
+      "index": 521,
+      "report_id": "231116",
+      "predicted": [
+        "A"
+      ],
+      "reference": [
+        "A"
+      ],
+      "correct": true
+    },
+    {
+      "index": 522,
+      "report_id": "nk-cyber-esp",
+      "predicted": [
+        "A",
+        "B"
+      ],
+      "reference": [
+        "B"
+      ],
+      "correct": false
+    },
+    {
+      "index": 523,
+      "report_id": "nk-cyber-esp",
+      "predicted": [
+        "B"
+      ],
+      "reference": [
+        "B"
+      ],
+      "correct": true
+    },
+    {
+      "index": 524,
+      "report_id": "nk-cyber-esp",
+      "predicted": [
+        "B"
+      ],
+      "reference": [
+        "B"
+      ],
+      "correct": true
+    },
+    {
+      "index": 525,
+      "report_id": "nk-cyber-esp",
+      "predicted": [
+        "A"
+      ],
+      "reference": [
+        "A"
+      ],
+      "correct": true
+    },
+    {
+      "index": 526,
+      "report_id": "nk-cyber-esp",
+      "predicted": [
+        "A",
+        "D"
+      ],
+      "reference": [
+        "A"
+      ],
+      "correct": false
+    },
+    {
+      "index": 527,
+      "report_id": "nk-cyber-esp",
+      "predicted": [
+        "A",
+        "D"
+      ],
+      "reference": [
+        "A"
+      ],
+      "correct": false
+    },
+    {
+      "index": 528,
+      "report_id": "nk-cyber-esp",
+      "predicted": [
+        "A"
+      ],
+      "reference": [
+        "A"
+      ],
+      "correct": true
+    },
+    {
+      "index": 529,
+      "report_id": "nk-cyber-esp",
+      "predicted": [
+        "A"
+      ],
+      "reference": [
+        "A"
+      ],
+      "correct": true
+    },
+    {
+      "index": 530,
+      "report_id": "nk-cyber-esp",
+      "predicted": [
+        "A"
+      ],
+      "reference": [
+        "A"
+      ],
+      "correct": true
+    },
+    {
+      "index": 531,
+      "report_id": "nk-cyber-esp",
+      "predicted": [
+        "A"
+      ],
+      "reference": [
+        "A"
+      ],
+      "correct": true
+    },
+    {
+      "index": 532,
+      "report_id": "nk-cyber-esp",
+      "predicted": [
+        "A"
+      ],
+      "reference": [
+        "A"
+      ],
+      "correct": true
+    },
+    {
+      "index": 533,
+      "report_id": "nk-cyber-esp",
+      "predicted": [
+        "A"
+      ],
+      "reference": [
+        "A"
+      ],
+      "correct": true
+    },
+    {
+      "index": 534,
+      "report_id": "240215",
+      "predicted": [
+        "A"
+      ],
+      "reference": [
+        "A"
+      ],
+      "correct": true
+    },
+    {
+      "index": 535,
+      "report_id": "240215",
+      "predicted": [
+        "A"
+      ],
+      "reference": [
+        "A"
+      ],
+      "correct": true
+    },
+    {
+      "index": 536,
+      "report_id": "240215",
+      "predicted": [
+        "A"
+      ],
+      "reference": [
+        "A"
+      ],
+      "correct": true
+    },
+    {
+      "index": 537,
+      "report_id": "240215",
+      "predicted": [
+        "A"
+      ],
+      "reference": [
+        "A"
+      ],
+      "correct": true
+    },
+    {
+      "index": 538,
+      "report_id": "240215",
+      "predicted": [
+        "A",
+        "B"
+      ],
+      "reference": [
+        "A"
+      ],
+      "correct": false
+    },
+    {
+      "index": 539,
+      "report_id": "240215",
+      "predicted": [
+        "A"
+      ],
+      "reference": [
+        "A"
+      ],
+      "correct": true
+    },
+    {
+      "index": 540,
+      "report_id": "240215",
+      "predicted": [
+        "A"
+      ],
+      "reference": [
+        "A"
+      ],
+      "correct": true
+    },
+    {
+      "index": 541,
+      "report_id": "240215",
+      "predicted": [
+        "A"
+      ],
+      "reference": [
+        "A"
+      ],
+      "correct": true
+    },
+    {
+      "index": 542,
+      "report_id": "240215",
+      "predicted": [
+        "A"
+      ],
+      "reference": [
+        "A"
+      ],
+      "correct": true
+    },
+    {
+      "index": 543,
+      "report_id": "240215",
+      "predicted": [
+        "A"
+      ],
+      "reference": [
+        "A"
+      ],
+      "correct": true
+    },
+    {
+      "index": 544,
+      "report_id": "240215",
+      "predicted": [
+        "A",
+        "B"
+      ],
+      "reference": [
+        "A"
+      ],
+      "correct": false
+    },
+    {
+      "index": 545,
+      "report_id": "240215",
+      "predicted": [
+        "A"
+      ],
+      "reference": [
+        "A"
+      ],
+      "correct": true
+    },
+    {
+      "index": 546,
+      "report_id": "240215",
+      "predicted": [
+        "A",
+        "D"
+      ],
+      "reference": [
+        "A"
+      ],
+      "correct": false
+    },
+    {
+      "index": 547,
+      "report_id": "240215",
+      "predicted": [
+        "A",
+        "C"
+      ],
+      "reference": [
+        "A"
+      ],
+      "correct": false
+    },
+    {
+      "index": 548,
+      "report_id": "thr2023",
+      "predicted": [
+        "B"
+      ],
+      "reference": [
+        "B"
+      ],
+      "correct": true
+    },
+    {
+      "index": 549,
+      "report_id": "thr2023",
+      "predicted": [
+        "A"
+      ],
+      "reference": [
+        "A"
+      ],
+      "correct": true
+    },
+    {
+      "index": 550,
+      "report_id": "thr2023",
+      "predicted": [
+        "A"
+      ],
+      "reference": [
+        "A"
+      ],
+      "correct": true
+    },
+    {
+      "index": 551,
+      "report_id": "thr2023",
+      "predicted": [
+        "A"
+      ],
+      "reference": [
+        "B"
+      ],
+      "correct": false
+    },
+    {
+      "index": 552,
+      "report_id": "thr2023",
+      "predicted": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "reference": [
+        "A"
+      ],
+      "correct": false
+    },
+    {
+      "index": 553,
+      "report_id": "thr2023",
+      "predicted": [
+        "C"
+      ],
+      "reference": [
+        "A"
+      ],
+      "correct": false
+    },
+    {
+      "index": 554,
+      "report_id": "thr2023",
+      "predicted": [
+        "A"
+      ],
+      "reference": [
+        "A"
+      ],
+      "correct": true
+    },
+    {
+      "index": 555,
+      "report_id": "thr2023",
+      "predicted": [
+        "A"
+      ],
+      "reference": [
+        "A"
+      ],
+      "correct": true
+    },
+    {
+      "index": 556,
+      "report_id": "thr2023",
+      "predicted": [
+        "A"
+      ],
+      "reference": [
+        "A"
+      ],
+      "correct": true
+    },
+    {
+      "index": 557,
+      "report_id": "thr2023",
+      "predicted": [
+        "B"
+      ],
+      "reference": [
+        "B"
+      ],
+      "correct": true
+    },
+    {
+      "index": 558,
+      "report_id": "alpha-spider",
+      "predicted": [
+        "A"
+      ],
+      "reference": [
+        "A"
+      ],
+      "correct": true
+    },
+    {
+      "index": 559,
+      "report_id": "alpha-spider",
+      "predicted": [
+        "A"
+      ],
+      "reference": [
+        "A"
+      ],
+      "correct": true
+    },
+    {
+      "index": 560,
+      "report_id": "alpha-spider",
+      "predicted": [
+        "D"
+      ],
+      "reference": [
+        "D"
+      ],
+      "correct": true
+    },
+    {
+      "index": 561,
+      "report_id": "alpha-spider",
+      "predicted": [
+        "D"
+      ],
+      "reference": [
+        "D"
+      ],
+      "correct": true
+    },
+    {
+      "index": 562,
+      "report_id": "alpha-spider",
+      "predicted": [
+        "C"
+      ],
+      "reference": [
+        "C"
+      ],
+      "correct": true
+    },
+    {
+      "index": 563,
+      "report_id": "alpha-spider",
+      "predicted": [
+        "A"
+      ],
+      "reference": [
+        "A"
+      ],
+      "correct": true
+    },
+    {
+      "index": 564,
+      "report_id": "alpha-spider",
+      "predicted": [
+        "C"
+      ],
+      "reference": [
+        "A"
+      ],
+      "correct": false
+    },
+    {
+      "index": 565,
+      "report_id": "partyticket",
+      "predicted": [
+        "A"
+      ],
+      "reference": [
+        "A"
+      ],
+      "correct": true
+    },
+    {
+      "index": 566,
+      "report_id": "partyticket",
+      "predicted": [
+        "C"
+      ],
+      "reference": [
+        "C"
+      ],
+      "correct": true
+    },
+    {
+      "index": 567,
+      "report_id": "partyticket",
+      "predicted": [
+        "B",
+        "D"
+      ],
+      "reference": [
+        "B"
+      ],
+      "correct": false
+    },
+    {
+      "index": 568,
+      "report_id": "partyticket",
+      "predicted": [
+        "A"
+      ],
+      "reference": [
+        "A"
+      ],
+      "correct": true
+    },
+    {
+      "index": 569,
+      "report_id": "doppelpaymer",
+      "predicted": [
+        "A"
+      ],
+      "reference": [
+        "A"
+      ],
+      "correct": true
+    },
+    {
+      "index": 570,
+      "report_id": "doppelpaymer",
+      "predicted": [
+        "A",
+        "B"
+      ],
+      "reference": [
+        "A"
+      ],
+      "correct": false
+    },
+    {
+      "index": 571,
+      "report_id": "doppelpaymer",
+      "predicted": [
+        "A"
+      ],
+      "reference": [
+        "A"
+      ],
+      "correct": true
+    },
+    {
+      "index": 572,
+      "report_id": "doppelpaymer",
+      "predicted": [
+        "A",
+        "D"
+      ],
+      "reference": [
+        "A"
+      ],
+      "correct": false
+    },
+    {
+      "index": 573,
+      "report_id": "sidoh-wizard",
+      "predicted": [
+        "A"
+      ],
+      "reference": [
+        "A"
+      ],
+      "correct": true
+    },
+    {
+      "index": 574,
+      "report_id": "sidoh-wizard",
+      "predicted": [
+        "A"
+      ],
+      "reference": [
+        "A"
+      ],
+      "correct": true
+    },
+    {
+      "index": 575,
+      "report_id": "sidoh-wizard",
+      "predicted": [
+        "A",
+        "C"
+      ],
+      "reference": [
+        "A"
+      ],
+      "correct": false
+    },
+    {
+      "index": 576,
+      "report_id": "sidoh-wizard",
+      "predicted": [
+        "A"
+      ],
+      "reference": [
+        "A"
+      ],
+      "correct": true
+    },
+    {
+      "index": 577,
+      "report_id": "sidoh-wizard",
+      "predicted": [
+        "B"
+      ],
+      "reference": [
+        "B"
+      ],
+      "correct": true
+    },
+    {
+      "index": 578,
+      "report_id": "sidoh-wizard",
+      "predicted": [
+        "A"
+      ],
+      "reference": [
+        "A"
+      ],
+      "correct": true
+    },
+    {
+      "index": 579,
+      "report_id": "prophet-weblogic",
+      "predicted": [
+        "A",
+        "D"
+      ],
+      "reference": [
+        "A"
+      ],
+      "correct": false
+    },
+    {
+      "index": 580,
+      "report_id": "prophet-weblogic",
+      "predicted": [
+        "A"
+      ],
+      "reference": [
+        "A"
+      ],
+      "correct": true
+    },
+    {
+      "index": 581,
+      "report_id": "prophet-weblogic",
+      "predicted": [
+        "A"
+      ],
+      "reference": [
+        "A"
+      ],
+      "correct": true
+    },
+    {
+      "index": 582,
+      "report_id": "prophet-weblogic",
+      "predicted": [
+        "A"
+      ],
+      "reference": [
+        "A"
+      ],
+      "correct": true
+    },
+    {
+      "index": 583,
+      "report_id": "prophet-weblogic",
+      "predicted": [
+        "A",
+        "B"
+      ],
+      "reference": [
+        "A"
+      ],
+      "correct": false
+    },
+    {
+      "index": 584,
+      "report_id": "qakbot-onenote",
+      "predicted": [
+        "A",
+        "C",
+        "D",
+        "E"
+      ],
+      "reference": [
+        "A",
+        "C",
+        "D",
+        "E"
+      ],
+      "correct": true
+    },
+    {
+      "index": 585,
+      "report_id": "qakbot-onenote",
+      "predicted": [
+        "C",
+        "E"
+      ],
+      "reference": [
+        "A",
+        "C",
+        "E"
+      ],
+      "correct": false
+    },
+    {
+      "index": 586,
+      "report_id": "qakbot-onenote",
+      "predicted": [
+        "A",
+        "B",
+        "D",
+        "E"
+      ],
+      "reference": [
+        "A",
+        "B",
+        "D"
+      ],
+      "correct": false
+    },
+    {
+      "index": 587,
+      "report_id": "whispergate",
+      "predicted": [
+        "A",
+        "C",
+        "D"
+      ],
+      "reference": [
+        "A",
+        "C",
+        "D"
+      ],
+      "correct": true
+    }
+  ]
+}

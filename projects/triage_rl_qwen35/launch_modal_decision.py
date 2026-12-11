@@ -90,9 +90,11 @@ def external(
     reports_revision: str = "",
     batch_size: int = 8,
     max_items: int = 0,
+    items_file: str = "",
 ) -> dict:
     """Scores ``model`` on one CyberSOCEval task. Evaluation only; the report holds no benchmark text."""
-    out_path = f"/mnt/halo/reports/triage/v2/external_{tag}_{task}.json"
+    # Held-out questions already on the volume are scored under their file's name, as the attack_holdout task.
+    out_path = f"/mnt/halo/reports/triage/v2/external_{tag}_{Path(items_file).stem if items_file else task}.json"
     cmd = [
         "python3",
         "projects/triage_rl_qwen35/eval_external.py",
@@ -108,7 +110,9 @@ def external(
         cmd.append(f"--reports-revision={reports_revision}")
     if max_items:
         cmd.append(f"--max-items={max_items}")
-    if task == "attack_holdout":
+    if items_file:
+        cmd.append(f"--items-file={items_file}")
+    elif task == "attack_holdout":
         # Built in the container's own disk: a training run may be reading the copies on the volume.
         data_dir = "/tmp/defense_build"  # noqa: S108
         for builder, source in (("build_triage_data.py", []), ("build_defense_data.py", [f"--triage-dir={data_dir}"])):
