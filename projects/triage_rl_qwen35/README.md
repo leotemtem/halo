@@ -393,6 +393,43 @@ The new checkpoint replaces the submitted one as the judged model only if every 
 
 If every line holds, the manifest's headline for the new checkpoint is measured on a second draw, B, `--fresh-eval-seed 2032`, scored once for the released model and the new checkpoint; draw A chose the checkpoint and cannot also be its headline. The final-split table above stays as the result of the 60-step GRPO checkpoint, and the title no longer names GRPO as the method of the judged model. If any line fails, the submitted checkpoint stays the judged model and the run is reported with all its numbers as an extension. No second run is tried.
 
+## Second amendment of 2026-12-11: what the multi-task run scored, and one consolidation run
+
+What the multi-task run scored. Each evaluation was run once. On draw A, 483 rollouts:
+
+| Model | Strict passes of 483 | Incidents recalled of 165 | Sent to an analyst of 483 | Benign sent to review of 168 | Conflict or unresolved dismissed of 150 | CyberSOCEval of 588 | ATT&CK held-out of 525 | GSM8K of 250 |
+|---|---|---|---|---|---|---|---|---|
+| Released | 70 | 54 | 292 | 55, and 28 escalated | 0 | 281 | 319 | 232 |
+| Submitted, 60-step GRPO | 364 | 151 | 336 | 39 | 18 | 274 | 302 | 237 |
+| Multi-task | 388 | 155 | 367 | 57 | 5 | 290 | 375 | 237 |
+
+The multi-task checkpoint failed two lines of the rule above. Line 1: its analyst workload is 6.42 points above the submitted checkpoint's, where 3 were allowed. Of the 31 more rollouts it sends to an analyst, 13 are conflict or unresolved cases it no longer dismisses and 18 are benign alerts it sends to review. Line 2: it scores 290 of 588 on CyberSOCEval, 49.32%, where 299 were needed; against the released model it gains 53 questions and loses 44. The other lines held: 24 more strict passes than the submitted checkpoint (10 alert groups up, 2 down, p = 0.012), no incident dismissed at either temperature, GSM8K 237, and 472 s of training. By the rule, the submitted checkpoint stays the judged model.
+
+The participant's override. The rule ended with "No second run is tried." After seeing these numbers the participant chose to try one more run with better defensive material. That is a change made after a result was seen, and it is recorded here as one. This amendment was written before that run trained and before any score of it existed.
+
+What changes in the second run, and why. A model trained from the released model on the supervised triage rows sends more benign alerts to review than the GRPO checkpoint does; that difference is what GRPO bought. So the second run starts from the submitted GRPO checkpoint, and it replaces the supervised triage rows with that checkpoint's own investigations:
+
+- Parent: `env-grpo-s42-stage2-60-merged`, the submitted checkpoint.
+- Replay rows: `build_replay_data.py` has the parent investigate every case of the GRPO training pool once at temperature 0, and keeps each investigation the grader passes as one supervised row. No dev, final or fresh-draw case is read. These rows are model-generated and are published as such. Each appears twice in the set, so triage is about 40% of the rows.
+- Detection rows: 1,120 multiple-choice questions `build_detection_data.py` builds from open detection content, with no model-written text. 300 ask which Sigma rule fires on a recorded Windows event from Sigma's regression data, 200 which ATT&CK techniques that event shows, 250 which techniques a Sigma rule's detection logic is written for, 250 which techniques a Splunk detection and its search are mapped to, and 120 which D3FEND technique a definition belongs to. Each source is split by its own record id, 15% held out.
+- Recipe: `consolidation/sft-consolidation-qwen3.5-9b-lora.yaml`, LoRA r32, learning rate 5e-5, two epochs, training seed 42. The end-of-run checkpoint is scored; no checkpoint is chosen.
+
+Sources and licences. SigmaHQ/sigma at commit `97a340da`, Detection Rule License 1.1, which requires credit to each rule's author: the builder writes `sigma_credits.json` naming the rule and author behind every Sigma row. splunk/security_content at commit `7c6daddb`, Apache-2.0. MITRE D3FEND 1.6.0, MIT, file SHA-256 `e1546d432c6aa64d45b62dd9e9484b0774ae84de7ff3605ff9dd4e20278957bf`. Left out: CISA advisories, because CyberSOCEval's reports come from CISA, NSA, IC3 and CrowdStrike and only 11 advisories postdate it; scraped vendor articles and model-written question sets, for unclear licences and possible overlap with the benchmarks.
+
+The external gate. CyberSOCEval has now been scored once for this line of work, so a second score on it is a second look and cannot be the gate. The gate is CTIBench's multiple-choice set (`AI4Sec/cti-bench` at revision `9237e163`, 2,500 questions, CC BY-NC-SA 4.0), which nothing here has been scored on. It is used for scoring only: no item is trained on or written out, and reports keep indices and letters. 1,578 of its questions are drawn from ATT&CK pages, 543 from CWE, 217 from CAPEC and 162 from other sources. Of the 2,500, two share an eight-word sequence with a detection row, both ATT&CK-sourced. Scores are reported by source. The released model and the submitted checkpoint are scored on it before the run trains.
+
+The consolidation checkpoint replaces the submitted one as the judged model only if every line holds:
+
+1. Triage on draw A, main protocol, against the submitted checkpoint's 364 strict passes, 151 incidents recalled, 336 rollouts sent to an analyst, 39 benign rollouts sent to review and 18 conflict or unresolved rollouts dismissed: at least 352 strict passes, at least 149 incidents recalled, at most 350 rollouts sent to an analyst, at most 44 benign rollouts sent to review, at most 20 conflict or unresolved rollouts dismissed, and no incident dismissed and no incident reply the grader counts as a false dismissal at either temperature.
+2. CTIBench multiple choice, all 2,500 questions, `eval_external.py --task cti_mcq`, temperature 0: at least 3.0 points of accuracy above the better of the released model and the submitted checkpoint.
+3. General check: at least 233 GSM8K problems solved.
+4. The replay and training commands run from a clean start to a merged checkpoint, and their time is measured.
+5. All of it is done by 2026-12-12 20:00 UTC.
+
+Reported and not gated: CyberSOCEval threat intelligence reasoning as a second look, beside the first rule's bar of 299; the held-out detection questions; replay rows kept by case type.
+
+If every line holds, the headline is measured on draw B, `--fresh-eval-seed 2032`, scored once for the released model, the submitted checkpoint and the new one. The judged recipe would then be the four stages above plus this one, and the title keeps GRPO. If any line fails, the submitted checkpoint stays the judged model and both runs are reported as extensions. Draw A has now informed two designs and is a selection split.
+
 ## Checks on the comparison
 
 `analyze_stage_two.py` breaks the saved dev reports down by failure class, risk ordering, note flips and agreement across evaluation seeds.

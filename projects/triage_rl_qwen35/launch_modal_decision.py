@@ -9,7 +9,9 @@ from __future__ import annotations
 import json
 import subprocess
 import sys
+import tarfile
 import time
+import urllib.request
 from pathlib import Path
 
 import modal
@@ -202,6 +204,133 @@ def train_multitask(seed: int = 42, tag: str = "multitask-s42") -> dict:
     _merge_adapter(_saved_adapter_dir(adapter_out), merged_out)
     volume.commit()
     build_report = json.loads(Path(data_dir, "defense_build_report.json").read_text(encoding="utf-8"))
+    return {
+        "merged_dir": merged_out,
+        "data_seconds": round(built - started, 1),
+        "train_seconds": round(trained - built, 1),
+        "merge_seconds": round(time.monotonic() - trained, 1),
+        "data": build_report,
+    }
+
+
+GRPO_MERGED = "/mnt/halo/checkpoints/env-grpo-s42-stage2-60-merged"
+DATA_DIR = "/mnt/halo/data/triage_rl_qwen35"
+
+
+@app.function(
+    image=code_image,
+    gpu=GPU_TYPE,
+    volumes={"/mnt/halo": volume},
+    secrets=[modal.Secret.from_name("huggingface-secret")],
+    timeout=2 * 3600,
+)
+def build_replay(model: str = GRPO_MERGED, tag: str = "grpo60") -> dict:
+    """Writes the replay rows: ``model``'s own graded investigations of the GRPO training pool."""
+    _prep_and_build_private_data()
+    out_dir = f"{DATA_DIR}/replay_{tag}"
+    subprocess.run(
+        [
+            "python3",
+            "projects/triage_rl_qwen35/build_replay_data.py",
+            f"--model={model}",
+            f"--cases={DATA_DIR}/env_rl_train.jsonl",
+            f"--chat-template={CHAT_TEMPLATE}",
+            f"--batch-size={EVAL_BATCH_SIZE}",
+            f"--out-dir={out_dir}",
+        ],
+        cwd="/workspace",
+        check=True,
+    )
+    volume.commit()
+    return json.loads(Path(out_dir, "replay_build_report.json").read_text(encoding="utf-8"))
+
+
+def _fetch_detection_sources(root: Path) -> dict[str, Path]:
+    """Sigma, Splunk security content, D3FEND and ATT&CK at the versions the builders pin."""
+    sys.path.insert(0, "/workspace/projects/triage_rl_qwen35")
+    import build_defense_data  # noqa: PLC0415
+    import build_detection_data  # noqa: PLC0415
+
+    root.mkdir(parents=True, exist_ok=True)
+    paths = {}
+    repos = {
+        "sigma": ("SigmaHQ/sigma", build_detection_data.SIGMA_COMMIT),
+        "splunk": ("splunk/security_content", build_detection_data.SPLUNK_COMMIT),
+    }
+    for name, (repo, commit) in repos.items():
+        archive = root / f"{name}.tar.gz"
+        urllib.request.urlretrieve(f"https://codeload.github.com/{repo}/tar.gz/{commit}", archive)  # noqa: S310
+        with tarfile.open(archive) as handle:
+            handle.extractall(root / name, filter="data")
+        paths[name] = next((root / name).iterdir())
+    paths["d3fend"] = root / "d3fend.json"
+    version = build_detection_data.D3FEND_VERSION
+    urllib.request.urlretrieve(  # noqa: S310
+        f"https://d3fend.mitre.org/ontologies/d3fend/{version}/d3fend.json", paths["d3fend"]
+    )
+    paths["attack"] = root / "enterprise-attack.json"
+    urllib.request.urlretrieve(build_defense_data.ATTACK_URL, paths["attack"])  # noqa: S310
+    return paths
+
+
+@app.function(
+    image=code_image,
+    gpu=GPU_TYPE,
+    volumes={"/mnt/halo": volume},
+    secrets=[modal.Secret.from_name("huggingface-secret")],
+    timeout=4 * 3600,
+)
+def train_consolidation(
+    seed: int = 42,
+    tag: str = "consolidation-s42",
+    parent: str = GRPO_MERGED,
+    replay_tag: str = "grpo60",
+    triage_copies: int = 2,
+    build_only: bool = False,
+) -> dict:
+    """The one consolidation run: builds the set from the frozen replay rows, trains from ``parent``, merges."""
+    started = time.monotonic()
+    _prep_and_build_private_data()
+    sources = _fetch_detection_sources(Path("/tmp/detection_sources"))  # noqa: S108
+    subprocess.run(
+        [
+            "python3",
+            "projects/triage_rl_qwen35/build_detection_data.py",
+            f"--triage-rows={DATA_DIR}/replay_{replay_tag}/replay_train.jsonl",
+            f"--triage-copies={triage_copies}",
+            f"--triage-dir={DATA_DIR}",
+            f"--attack={sources['attack']}",
+            f"--sigma={sources['sigma']}",
+            f"--splunk={sources['splunk']}",
+            f"--d3fend={sources['d3fend']}",
+            f"--out-dir={DATA_DIR}",
+        ],
+        cwd="/workspace",
+        check=True,
+    )
+    volume.commit()
+    build_report = json.loads(Path(DATA_DIR, "detection_build_report.json").read_text(encoding="utf-8"))
+    if build_only:
+        return build_report
+    built = time.monotonic()
+    adapter_out = f"/mnt/halo/checkpoints/{tag}-lora"
+    merged_out = f"/mnt/halo/checkpoints/{tag}-merged"
+    subprocess.run(
+        [
+            "python3",
+            "scripts/training/sft.py",
+            "projects/triage_rl_qwen35/consolidation/sft-consolidation-qwen3.5-9b-lora.yaml",
+            f"--model_name_or_path={parent}",
+            f"--output_dir={adapter_out}",
+            f"--seed={seed}",
+            "--report_to=none",
+        ],
+        cwd="/workspace",
+        check=True,
+    )
+    trained = time.monotonic()
+    _merge_adapter(_saved_adapter_dir(adapter_out), merged_out)
+    volume.commit()
     return {
         "merged_dir": merged_out,
         "data_seconds": round(built - started, 1),

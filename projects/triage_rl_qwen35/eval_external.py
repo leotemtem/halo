@@ -1,4 +1,4 @@
-"""Scores a model on CyberSOCEval, an external benchmark of defender tasks, by its exact-answer-set metric.
+"""Scores a model on external benchmarks of defender tasks (CyberSOCEval, CTIBench) by exact answer set.
 
 Evaluation only: the questions and reports are downloaded at a pinned revision and are never trained on or written
 out; the report keeps item indices, predicted letters and reference letters. Experimental, outside the judged path:
@@ -8,10 +8,12 @@ out; the report keeps item indices, predicted letters and reference letters. Exp
 from __future__ import annotations
 
 import argparse
+import csv
 import json
 import re
 import sys
 import time
+from collections import Counter
 from pathlib import Path
 from typing import Any
 
@@ -26,6 +28,10 @@ REPORTS = ("kyleavery/cybersoceval-reports",)
 TASKS = ("threat_intel_reasoning", "malware_analysis")
 # The held-out questions of build_defense_data.py, read from a file: same prompt, same metric.
 HOLDOUT_TASK = "attack_holdout"
+# CTIBench's multiple-choice set (CC BY-NC-SA 4.0), scored and never trained on or written out.
+CTI_MCQ_TASK = "cti_mcq"
+CTI_BENCH = "AI4Sec/cti-bench"
+CTI_BENCH_REVISION = "9237e1636ee3e168fbe5ebdcc1c571de0525e568"
 SYSTEM_PROMPT = (
     "You are a security operations analyst. Read the report, then answer the multiple-choice question about it. "
     "One or more options are correct. Reply with only a JSON object naming every correct option letter, for "
@@ -88,10 +94,33 @@ def load_holdout_items(path: Path) -> list[dict[str, Any]]:
     return items
 
 
+def load_cti_mcq_items() -> list[dict[str, Any]]:
+    """CTIBench's multiple-choice questions in this scorer's prompt, each labelled with the site it was drawn from."""
+    from huggingface_hub import hf_hub_download  # noqa: PLC0415
+
+    path = hf_hub_download(CTI_BENCH, "cti-mcq.tsv", repo_type="dataset", revision=CTI_BENCH_REVISION)
+    with Path(path).open(encoding="utf-8", newline="") as handle:
+        rows = list(csv.DictReader(handle, delimiter="\t", quoting=csv.QUOTE_NONE))
+    items = []
+    for index, row in enumerate(rows):
+        options = "\n".join(f"{letter}. {row[f'Option {letter}']}" for letter in "ABCD")
+        url = row["URL"]
+        items.append(
+            {
+                "index": index,
+                "report_id": url.split("/")[2] if url.startswith("http") else "other",
+                "user": f"Question: {row['Question']}\nOptions:\n{options}",
+                "report": row["Question"],
+                "answers": [row["GT"].strip().upper()],
+            }
+        )
+    return items
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--model", required=True)
-    parser.add_argument("--task", choices=[*TASKS, HOLDOUT_TASK], required=True)
+    parser.add_argument("--task", choices=[*TASKS, HOLDOUT_TASK, CTI_MCQ_TASK], required=True)
     parser.add_argument("--items-file", type=Path, default=None, help="defense_holdout.jsonl, for attack_holdout.")
     parser.add_argument("--chat-template", default=None)
     parser.add_argument("--batch-size", type=int, default=8)
@@ -105,6 +134,8 @@ def main() -> int:
     revisions = {QUESTIONS[0]: args.questions_revision, REPORTS[0]: args.reports_revision}
     if args.task == HOLDOUT_TASK:
         items = load_holdout_items(args.items_file)[: args.max_items]
+    elif args.task == CTI_MCQ_TASK:
+        items = load_cti_mcq_items()[: args.max_items]
     else:
         items = load_items(args.task, revisions)[: args.max_items]
     model, tokenizer = generative._load_model_and_tokenizer(args.model, "bfloat16", args.chat_template)  # noqa: SLF001
@@ -145,14 +176,22 @@ def main() -> int:
             }
         )
     report = {
-        "benchmark": "generated ATT&CK held-out questions" if args.task == HOLDOUT_TASK else "CyberSOCEval",
+        "benchmark": {HOLDOUT_TASK: "generated held-out questions", CTI_MCQ_TASK: "CTIBench"}.get(
+            args.task, "CyberSOCEval"
+        ),
         "task": args.task,
-        "sources": {"questions": QUESTIONS[0], "reports": REPORTS[0], "revisions": revisions},
+        "sources": {CTI_BENCH: CTI_BENCH_REVISION}
+        if args.task == CTI_MCQ_TASK
+        else {"questions": QUESTIONS[0], "reports": REPORTS[0], "revisions": revisions},
         "model": args.model,
         "items": len(items),
         "correct": sum(row["correct"] for row in per_item),
         "accuracy": round(100 * sum(row["correct"] for row in per_item) / len(items), 2),
         "unparsed": sum(row["predicted"] is None for row in per_item),
+        "by_source": {
+            source: [sum(r["correct"] for r in per_item if r["report_id"] == source), count]
+            for source, count in sorted(Counter(r["report_id"] for r in per_item).items())
+        },
         "reports_cut": cut_reports,
         "max_report_chars": args.max_report_chars,
         "decoding": {
