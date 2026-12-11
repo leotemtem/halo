@@ -24,6 +24,8 @@ import eval_triage as generative  # noqa: E402
 QUESTIONS = ("kyleavery/cybersoceval-questions",)
 REPORTS = ("kyleavery/cybersoceval-reports",)
 TASKS = ("threat_intel_reasoning", "malware_analysis")
+# The held-out questions of build_defense_data.py, read from a file: same prompt, same metric.
+HOLDOUT_TASK = "attack_holdout"
 SYSTEM_PROMPT = (
     "You are a security operations analyst. Read the report, then answer the multiple-choice question about it. "
     "One or more options are correct. Reply with only a JSON object naming every correct option letter, for "
@@ -69,10 +71,28 @@ def load_items(task: str, revisions: dict[str, str]) -> list[dict[str, Any]]:
     return items
 
 
+def load_holdout_items(path: Path) -> list[dict[str, Any]]:
+    """The generated held-out questions as prompts and reference letters."""
+    items = []
+    for index, line in enumerate(path.read_text(encoding="utf-8").splitlines()):
+        row = json.loads(line)
+        items.append(
+            {
+                "index": index,
+                "report_id": row["scenario_family"],
+                "user": row["messages"][1]["content"],
+                "report": row["messages"][1]["content"],
+                "answers": json.loads(row["messages"][2]["content"])["correct_answers"],
+            }
+        )
+    return items
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--model", required=True)
-    parser.add_argument("--task", choices=TASKS, required=True)
+    parser.add_argument("--task", choices=[*TASKS, HOLDOUT_TASK], required=True)
+    parser.add_argument("--items-file", type=Path, default=None, help="defense_holdout.jsonl, for attack_holdout.")
     parser.add_argument("--chat-template", default=None)
     parser.add_argument("--batch-size", type=int, default=8)
     parser.add_argument("--max-items", type=int, default=None)
@@ -83,7 +103,10 @@ def main() -> int:
     args = parser.parse_args()
 
     revisions = {QUESTIONS[0]: args.questions_revision, REPORTS[0]: args.reports_revision}
-    items = load_items(args.task, revisions)[: args.max_items]
+    if args.task == HOLDOUT_TASK:
+        items = load_holdout_items(args.items_file)[: args.max_items]
+    else:
+        items = load_items(args.task, revisions)[: args.max_items]
     model, tokenizer = generative._load_model_and_tokenizer(args.model, "bfloat16", args.chat_template)  # noqa: SLF001
     started = time.monotonic()
     # Longest reports first, so a batch that does not fit fails at once and batches pad little.
@@ -94,10 +117,13 @@ def main() -> int:
         chunk = [items[i] for i in order[start : start + args.batch_size]]
         prompts = []
         for item in chunk:
-            report = item["report"]
-            if args.max_report_chars is not None and len(report) > args.max_report_chars:
-                report, cut_reports = report[: args.max_report_chars], cut_reports + 1
-            user = f"Report:\n{report}\n\nQuestion: {item['question']}\nOptions:\n" + "\n".join(item["options"])
+            if "user" in item:
+                user = item["user"]
+            else:
+                report = item["report"]
+                if args.max_report_chars is not None and len(report) > args.max_report_chars:
+                    report, cut_reports = report[: args.max_report_chars], cut_reports + 1
+                user = f"Report:\n{report}\n\nQuestion: {item['question']}\nOptions:\n" + "\n".join(item["options"])
             messages = [{"role": "system", "content": SYSTEM_PROMPT}, {"role": "user", "content": user}]
             prompts.append(generative._render_messages(tokenizer, messages, False, with_tools=False))  # noqa: SLF001
         generated = generative._generate_batch(  # noqa: SLF001
@@ -119,7 +145,7 @@ def main() -> int:
             }
         )
     report = {
-        "benchmark": "CyberSOCEval",
+        "benchmark": "generated ATT&CK held-out questions" if args.task == HOLDOUT_TASK else "CyberSOCEval",
         "task": args.task,
         "sources": {"questions": QUESTIONS[0], "reports": REPORTS[0], "revisions": revisions},
         "model": args.model,

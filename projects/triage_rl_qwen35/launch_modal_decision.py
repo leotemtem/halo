@@ -106,10 +106,59 @@ def external(
         cmd.append(f"--reports-revision={reports_revision}")
     if max_items:
         cmd.append(f"--max-items={max_items}")
+    if task == "attack_holdout":
+        # Built in the container's own disk: a training run may be reading the copies on the volume.
+        data_dir = "/tmp/defense_build"  # noqa: S108
+        for builder, source in (("build_triage_data.py", []), ("build_defense_data.py", [f"--triage-dir={data_dir}"])):
+            script = f"projects/triage_rl_qwen35/{builder}"
+            subprocess.run(["python3", script, *source, f"--out-dir={data_dir}"], cwd="/workspace", check=True)
+        cmd.append(f"--items-file={data_dir}/defense_holdout.jsonl")
     subprocess.run(cmd, cwd="/workspace", check=True)
     volume.commit()
     report = json.loads(Path(out_path).read_text(encoding="utf-8"))
     return {k: v for k, v in report.items() if k != "per_item"}
+
+
+@app.function(
+    image=code_image,
+    gpu=GPU_TYPE,
+    volumes={"/mnt/halo": volume},
+    secrets=[modal.Secret.from_name("huggingface-secret")],
+    timeout=3 * 3600,
+)
+def eval_fresh(model: str, tag: str, draw_seed: int, seeds: str = "42,43,44", temperature: float = 0.2) -> dict:
+    """Scores ``model`` on a fresh triage draw with the frozen evaluator and its main settings."""
+    if draw_seed in (2026, 2027, 2028, 2029, 2030):
+        raise ValueError("that seed has been drawn before")
+    data_path = f"/workspace/data/env_fresh{draw_seed}.jsonl"
+    Path(data_path).parent.mkdir(parents=True, exist_ok=True)
+    builder = "projects/triage_rl_qwen35/build_triage_data.py"
+    subprocess.run(
+        ["python3", builder, f"--fresh-eval-seed={draw_seed}", f"--fresh-eval-out={data_path}"],
+        cwd="/workspace",
+        check=True,
+    )
+    suffix = "" if temperature else "-t0"
+    out_path = f"/mnt/halo/reports/triage/v2/eval_{tag}{suffix}_fresh{draw_seed}.json"
+    subprocess.run(
+        [
+            "python3",
+            "projects/triage_rl_qwen35/eval_triage.py",
+            f"--model={model}",
+            f"--eval-data={data_path}",
+            f"--chat-template={CHAT_TEMPLATE}",
+            f"--seeds={seeds}",
+            f"--batch-size={EVAL_BATCH_SIZE}",
+            f"--temperature={temperature}",
+            "--max-new-tokens=1536",
+            f"--out={out_path}",
+        ],
+        cwd="/workspace",
+        check=True,
+    )
+    volume.commit()
+    report = json.loads(Path(out_path).read_text(encoding="utf-8"))
+    return {k: v for k, v in report.items() if k not in ("per_case", "sample_failures_seed0")}
 
 
 @app.function(

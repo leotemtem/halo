@@ -378,7 +378,7 @@ What is scored, once each, after the run, on the generative protocol of this pag
 
 | Evaluation | Trained on? | Settings |
 |---|---|---|
-| Fresh triage draw A, `build_triage_data.py --fresh-eval-seed 2031` | No. New cases from the final split's mechanisms | Main protocol, evaluation seeds 42, 43, 44; and temperature 0 at seed 42 |
+| Fresh triage draw A, `build_triage_data.py --fresh-eval-seed 2031`: 161 cases, file SHA-256 `8f8a0a42a9fc63c809c3703ba0c20403065afaba1a839e0f922160912bf54725` | No. New cases from the final split's mechanisms | Main protocol, evaluation seeds 42, 43, 44; and temperature 0 at seed 42 |
 | CyberSOCEval, threat intelligence reasoning, 588 questions | No. Evaluation only, at pinned revisions; no item is trained on or republished | `eval_external.py`, temperature 0, exact answer set |
 | ATT&CK held-out questions, 525 | Same generator, held-out techniques | As above |
 | General check | No | `eval_general.py` |
