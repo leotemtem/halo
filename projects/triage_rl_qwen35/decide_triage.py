@@ -52,6 +52,8 @@ class DecisionState:
     cited: tuple[str, ...] = ()
     failed: bool = False
     forced_tokens: int = 0
+    # Where the model's top tokens left the grammar: the stage, the text so far and the tokens it preferred.
+    forced_at: list[dict[str, Any]] = field(default_factory=list)
     # Probability mass the model's own top tokens put on legal continuations at each open choice, by stage.
     legal_mass: dict[str, float] = field(default_factory=dict)
     # Renormalised over the legal continuations: P(decide now) at the turn's start, and P(disposition).
@@ -145,6 +147,8 @@ class DecisionProcessor:
         if not legal:
             # The model's ranking left every legal reply: force the likeliest first token of what remains.
             state.forced_tokens += 1
+            preferred = [self.tokenizer.decode([token_id]) for token_id in top_ids[:4]]
+            state.forced_at.append({"stage": state.stage, "buffer": state.buffer[-40:], "preferred": preferred})
             for option in state.options():
                 if not option.startswith(state.buffer):
                     continue
@@ -326,6 +330,7 @@ def run_decision_mode(
                     for ids in episode["reference"]["sufficient_evidence_sets"]
                 ),
                 "forced_tokens": sum(state.forced_tokens for state in row["turns"]),
+                "forced_at": [event for state in row["turns"] for event in state.forced_at],
                 "decide_probabilities": [state.decide_probability for state in row["turns"]],
                 "legal_mass_min": min(
                     (mass for state in row["turns"] for mass in state.legal_mass.values()), default=None
