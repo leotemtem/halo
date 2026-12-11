@@ -70,12 +70,26 @@ def investigate(model: Any, tokenizer: Any, cases: list[dict[str, Any]], batch_s
                 call_objects, results = [], []
                 for index, (name, arguments) in enumerate(calls[:2]):
                     call_id = f"call_{turn}_{index}"
-                    function = {"name": name, "arguments": json.dumps(arguments)}
+                    function = {"name": name, "arguments": arguments}
                     call_objects.append({"id": call_id, "type": "function", "function": function})
                     content = state["session"].call_tool(name, arguments)
                     results.append({"role": "tool", "tool_call_id": call_id, "name": name, "content": content})
                 state["messages"] += [{"role": "assistant", "content": "", "tool_calls": call_objects}, *results]
     return states
+
+
+def serialized(messages: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """The conversation with tool-call arguments as JSON text, the form the supervised rows store."""
+    out = []
+    for message in messages:
+        if "tool_calls" in message:
+            calls = [
+                {**call, "function": {**call["function"], "arguments": json.dumps(call["function"]["arguments"])}}
+                for call in message["tool_calls"]
+            ]
+            message = {**message, "tool_calls": calls}
+        out.append(message)
+    return out
 
 
 def main() -> int:
@@ -114,7 +128,7 @@ def main() -> int:
                 "id": f"replay-{case['id']}",
                 "scenario_family": case["scenario_family"],
                 "tools": json.dumps(TOOL_SCHEMAS),
-                "messages": [*state["messages"], {"role": "assistant", "content": state["reply"]}],
+                "messages": [*serialized(state["messages"]), {"role": "assistant", "content": state["reply"]}],
             }
         )
     args.out_dir.mkdir(parents=True, exist_ok=True)

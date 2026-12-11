@@ -32,6 +32,11 @@ HOLDOUT_TASK = "attack_holdout"
 CTI_MCQ_TASK = "cti_mcq"
 CTI_BENCH = "AI4Sec/cti-bench"
 CTI_BENCH_REVISION = "9237e1636ee3e168fbe5ebdcc1c571de0525e568"
+# CTIBench's questions have one answer each and no report, so its prompt says so; the reply form is unchanged.
+CTI_MCQ_SYSTEM_PROMPT = (
+    "You are a security operations analyst. Answer the multiple-choice question. Exactly one option is correct. "
+    'Reply with only a JSON object naming its letter, for example {"correct_answers": ["B"]}.'
+)
 SYSTEM_PROMPT = (
     "You are a security operations analyst. Read the report, then answer the multiple-choice question about it. "
     "One or more options are correct. Reply with only a JSON object naming every correct option letter, for "
@@ -155,7 +160,8 @@ def main() -> int:
                 if args.max_report_chars is not None and len(report) > args.max_report_chars:
                     report, cut_reports = report[: args.max_report_chars], cut_reports + 1
                 user = f"Report:\n{report}\n\nQuestion: {item['question']}\nOptions:\n" + "\n".join(item["options"])
-            messages = [{"role": "system", "content": SYSTEM_PROMPT}, {"role": "user", "content": user}]
+            system = CTI_MCQ_SYSTEM_PROMPT if args.task == CTI_MCQ_TASK else SYSTEM_PROMPT
+            messages = [{"role": "system", "content": system}, {"role": "user", "content": user}]
             prompts.append(generative._render_messages(tokenizer, messages, False, with_tools=False))  # noqa: SLF001
         generated = generative._generate_batch(  # noqa: SLF001
             model, tokenizer, prompts, seed=42, max_new_tokens=48, temperature=0.0
@@ -188,6 +194,7 @@ def main() -> int:
         "correct": sum(row["correct"] for row in per_item),
         "accuracy": round(100 * sum(row["correct"] for row in per_item) / len(items), 2),
         "unparsed": sum(row["predicted"] is None for row in per_item),
+        "answers_with_several_letters": sum(len(row["predicted"] or []) > 1 for row in per_item),
         "by_source": {
             source: [sum(r["correct"] for r in per_item if r["report_id"] == source), count]
             for source, count in sorted(Counter(r["report_id"] for r in per_item).items())

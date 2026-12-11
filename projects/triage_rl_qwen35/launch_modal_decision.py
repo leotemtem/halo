@@ -285,7 +285,7 @@ def train_consolidation(
     tag: str = "consolidation-s42",
     parent: str = GRPO_MERGED,
     replay_tag: str = "grpo60",
-    triage_copies: int = 2,
+    triage_copies: int = 3,
     build_only: bool = False,
 ) -> dict:
     """The one consolidation run: builds the set from the frozen replay rows, trains from ``parent``, merges."""
