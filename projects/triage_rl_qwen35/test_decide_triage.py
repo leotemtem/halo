@@ -4,6 +4,7 @@ python3 projects/triage_rl_qwen35/test_decide_triage.py
 
 from __future__ import annotations
 
+import json
 import random
 import sys
 import unittest
@@ -42,7 +43,8 @@ class TestDecisionGrammar(unittest.TestCase):
             self.assertEqual((state.stage, state.tool), ("done", "get_device_record"))
 
     def test_a_reply_is_read_back_whatever_the_token_cuts(self):
-        text = DECIDE_OPENING + 'request_analyst_review", "risk_score": 10, "evidence_ids": ["ev-0a1b99", "ev-77ffee"]'
+        reply = {"disposition": "request_analyst_review", "risk_score": 10, "evidence_ids": ["ev-0a1b99", "ev-77ffee"]}
+        text = json.dumps(reply, indent=2)[:-2]  # as the models were trained to write it, up to the closing brace
         for seed in range(50):
             state = self.feed(DecisionState(TOOLS, EVIDENCE), text, seed)
             self.assertEqual(state.stage, "done")
@@ -51,7 +53,7 @@ class TestDecisionGrammar(unittest.TestCase):
 
     def test_scores_that_share_digits_are_told_apart(self):
         for score in (0, 1, 10, 100):
-            text = DECIDE_OPENING + f'dismiss", "risk_score": {score}, "evidence_ids": []'
+            text = json.dumps({"disposition": "dismiss", "risk_score": score, "evidence_ids": []}, indent=2)[:-2]
             self.assertEqual(self.feed(DecisionState((), ()), text).risk_score, score)
 
     def test_illegal_text_is_refused_and_leaves_the_state(self):
@@ -59,10 +61,10 @@ class TestDecisionGrammar(unittest.TestCase):
             (DecisionState(TOOLS, ()), "<tool_call>\n<function=get_ip_reputation>"),  # not offered
             (DecisionState((), ()), "<tool_call>"),  # budget spent
             (DecisionState(TOOLS, EVIDENCE), DECIDE_OPENING + "ignore"),
-            (DecisionState(TOOLS, EVIDENCE), DECIDE_OPENING + 'dismiss", "risk_score": 101,'),
+            (DecisionState(TOOLS, EVIDENCE), DECIDE_OPENING + 'dismiss",\n  "risk_score": 101,'),
             (
                 DecisionState(TOOLS, EVIDENCE),
-                DECIDE_OPENING + 'dismiss", "risk_score": 5, "evidence_ids": ["ev-ffffff"',
+                DECIDE_OPENING + 'dismiss",\n  "risk_score": 5,\n  "evidence_ids": [\n    "ev-ffffff"',
             ),
         ]
         for state, text in refusals:
@@ -70,10 +72,10 @@ class TestDecisionGrammar(unittest.TestCase):
             self.assertEqual((state.stage, state.buffer), ("step", ""))
 
     def test_a_record_is_cited_once_and_text_after_the_end_is_refused(self):
-        text = DECIDE_OPENING + 'escalate", "risk_score": 90, "evidence_ids": ["ev-0a1b2c"'
+        text = DECIDE_OPENING + 'escalate",\n  "risk_score": 90,\n  "evidence_ids": [\n    "ev-0a1b2c"'
         state = self.feed(DecisionState(TOOLS, EVIDENCE), text)
-        self.assertIsNone(state.lookahead(', "ev-0a1b2c"'))
-        self.assertTrue(state.advance("]"))
+        self.assertIsNone(state.lookahead(',\n    "ev-0a1b2c"'))
+        self.assertTrue(state.advance("\n  ]"))
         self.assertFalse(state.advance(","))
 
     def test_the_rendered_reply_meets_the_graders_rationale_rule(self):
