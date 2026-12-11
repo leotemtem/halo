@@ -1,0 +1,70 @@
+"""Modal launcher for the decision-mode experiment. It adds one function to the app of ``launch_modal.py`` and
+changes nothing there:
+  MODAL_IMAGE_BUILDER_VERSION=2025.06 modal run --detach projects/triage_rl_qwen35/launch_modal_decision.py::decide \
+      --model /mnt/halo/checkpoints/env-grpo-s42-stage2-60-merged --tag candidate
+"""
+
+from __future__ import annotations
+
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+import modal
+
+for directory in (str(Path(__file__).resolve().parent), "/workspace/projects/triage_rl_qwen35"):
+    if directory not in sys.path:
+        sys.path.insert(0, directory)
+
+from launch_modal import (  # noqa: E402
+    CHAT_TEMPLATE,
+    EVAL_BATCH_SIZE,
+    GPU_TYPE,
+    _prep_and_build_private_data,
+    app,
+    code_image,
+    volume,
+)
+
+
+@app.function(
+    image=code_image,
+    gpu=GPU_TYPE,
+    volumes={"/mnt/halo": volume},
+    secrets=[modal.Secret.from_name("huggingface-secret")],
+    timeout=3 * 3600,
+)
+def decide(
+    model: str,
+    tag: str,
+    split: str = "dev",
+    max_cases: int = 0,
+    latency_cases: int = 12,
+    skip_generative: bool = False,
+) -> dict:
+    """Scores ``model`` on dev in decision mode and, unless skipped, on the generative path at temperature 0 in the
+    same process. The final split is refused: decision mode was designed after it was scored.
+    """
+    if split != "dev" and not split.startswith("fresh"):
+        raise ValueError("decision mode is scored on dev or on a fresh draw, never on the final split or dev2")
+    _prep_and_build_private_data()
+    out_path = f"/mnt/halo/reports/triage/v2/decision_{tag}_{split}.json"
+    cmd = [
+        "python3",
+        "projects/triage_rl_qwen35/decide_triage.py",
+        f"--model={model}",
+        f"--eval-data=/mnt/halo/data/triage_rl_qwen35/env_{split}.jsonl",
+        f"--chat-template={CHAT_TEMPLATE}",
+        f"--batch-size={EVAL_BATCH_SIZE}",
+        f"--latency-cases={latency_cases}",
+        f"--out={out_path}",
+    ]
+    if max_cases:
+        cmd.append(f"--max-cases={max_cases}")
+    if skip_generative:
+        cmd.append("--skip-generative")
+    subprocess.run(cmd, cwd="/workspace", check=True)
+    volume.commit()
+    report = json.loads(Path(out_path).read_text(encoding="utf-8"))
+    return {name: {k: v for k, v in path.items() if k != "per_case"} for name, path in report["paths"].items()}
