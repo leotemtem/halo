@@ -1,6 +1,8 @@
 # From sign-in alert triage to a defensive analyst: post-training Qwen3.5-9B with Halo
 
-Draft of the writeup for the Halo Competition, track `ft-hf`, best-use track `modal`. Team lead: @leotemtem
+Writeup for the White Circle Halo Competition, track `ft-hf`, best-use track `modal`.
+
+Team lead: @leotemtem
 
 ## What we did and why
 
@@ -111,7 +113,7 @@ One scoring mistake is worth telling. Our first CTIBench baselines allowed 512 n
 
 ## How to reproduce
 
-Everything is in `projects/triage_rl_qwen35/` of the fork, and its README lists every model, run, job ID and number.
+Everything is in `projects/triage_rl_qwen35/` of the fork, `github.com/leotemtem/halo` on branch `work`, and its README lists every model, run, job ID and number.
 
 - **Train the analyst stage:** `bash projects/triage_rl_qwen35/run_analyst_stage.sh 42`. It downloads the GRPO checkpoint at a pinned revision and the 3,319 rows, checks the rows against a pinned hash, trains and merges. One B200, 11 minutes. A retrain does not give the same weights byte for byte.
 - **Train Stage 2:** `bash projects/triage_rl_qwen35/run_stage_two.sh 42`, with a vLLM rollout server started first as the script's header says. Two H200s, 30 minutes.
