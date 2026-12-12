@@ -144,7 +144,7 @@ finetune:
   generated_with: ["Modal: LeoTem/qwen3.5-9b-alert-triage-grpo"]    # models that generated the data, each as "<service>: <model>"
   eval_command: "mkdir -p /tmp/triage_eval && python3 projects/triage_rl_qwen35/build_triage_data.py --fresh-eval-seed 2032 --fresh-eval-out /tmp/triage_eval/env_fresh2032.jsonl && python3 projects/triage_rl_qwen35/eval_triage.py --model Qwen/Qwen3.5-9B --eval-data /tmp/triage_eval/env_fresh2032.jsonl --chat-template jinja-templates/qwen3/qwen3.5-native.jinja --seeds 42,43,44 --batch-size 16 --max-new-tokens 1536"
   eval_data: "LeoTem/halo-alert-triage-eval"         # HuggingFace eval dataset ID (publish before final_review)
-  post: ""              # FOR YOUR FINAL SUBMISSION: address of your post on X (https://x.com/<you>/status/<number>)
+  post: "https://x.com/tzzzzzLeo/status/2131885286431113684"              # FOR YOUR FINAL SUBMISSION: address of your post on X (https://x.com/<you>/status/<number>)
                         # about what you fine-tuned with Halo, with a link to your writeup
 
 # ------------------------------------------------------------------------------------------------------------
@@ -171,7 +171,7 @@ partner:
 #   - Before the cutoff, for the judged submission: publish your writeup (below), post on X for a
 #     post-training track (finetune.post), push your final code to your public fork, and make your HuggingFace
 #     model and datasets public. Push nothing after the cutoff, to GitHub or to HuggingFace.
-final_review: false
+final_review: true
 # TRAJECTORIES. Some tracks judge how you worked with coding agents and models. If you used agents and don't
 # submit your trajectories, you're not in those tracks. A submission without trajectories is still judged.
 # Trajectories are the session logs your agents saved while you worked, from your own harness too. Send only
