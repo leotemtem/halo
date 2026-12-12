@@ -539,6 +539,12 @@ Reported and not gated:
 - CTIBench multiple choice by source, released, GRPO, analyst: ATT&CK 1,066, 1,045, 1,047 of 1,578; CWE 393, 396, 373 of 543; CAPEC 180, 182, 177 of 217; other 142, 138, 140 of 162. The loss against the released model is on CWE and ATT&CK catalogue questions.
 - At 2,048 new tokens the released model still ran to the limit on 262 `cti-vsp` replies, and 239 held no vector. Charging those 10.0 is what puts its all-rows figure at 3.6552; its parsed-only figure is the fairer view of what it knows.
 
+### Draw B: the headline, fixed before it is scored
+
+The participant locked the analyst checkpoint on 2026-12-12; no further run trains. Draw B is `build_triage_data.py --fresh-eval-seed 2032`: 163 cases the generator has not produced before, SHA-256 `8e5d6358353c9e81d2ffcd87a62e4ae2a913191c517f46b745d62d05ef85bb1a`. Nothing has been scored on it. It is scored once for three models: the released model, the 60-step GRPO checkpoint and the analyst checkpoint, with the frozen evaluator at its main settings (seeds 42, 43 and 44 at temperature 0.2, so 489 rollouts each) and once more at temperature 0 with seed 42.
+
+The headline numbers are strict pass, incidents recalled, alerts queued, benign reviews, conflict and unresolved cases dismissed, and incidents dismissed. They are reported whatever they show, and no choice of model, prompt or setting is made after them. Draw A's numbers stay in this file as selection results.
+
 ## Checks on the comparison
 
 `analyze_stage_two.py` breaks the saved dev reports down by failure class, risk ordering, note flips and agreement across evaluation seeds.
