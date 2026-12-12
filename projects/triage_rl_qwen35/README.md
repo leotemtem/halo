@@ -567,30 +567,34 @@ Scored once on 2026-12-12, 489 rollouts a model at the main settings (195 incide
 
 At temperature 0 with seed 42, of 163: strict 19, 116 and 117; incidents recalled of 65: 14, 55 and 58; conflict and unresolved cases dismissed: 0, 6 and 2.
 
-On triage the analyst checkpoint is level with the GRPO checkpoint on strict passes: 4 more of 489, with 8 cases better and 7 worse. It recalls 8 more incidents, dismisses 9 fewer conflict or unresolved cases, and queues 10 more alerts. Draw A had shown 16 more strict passes and a smaller queue; draw A was the split the run was selected on, and draw B does not repeat those two leads. The case for the analyst checkpoint is therefore the defensive tasks above, with triage held and its recall and dismissals improved.
+On triage the analyst checkpoint is level with the GRPO checkpoint on strict passes: 4 more of 489; counting each of the 163 cases by its strict passes over the three evaluation seeds, 8 cases have more and 7 have fewer. It recalls 8 more incidents, dismisses 9 fewer conflict or unresolved cases, and queues 10 more alerts. Draw A had shown 16 more strict passes and a smaller queue; draw A was the split the run was selected on, and draw B does not repeat those two leads. The case for the analyst checkpoint is therefore the defensive tasks above, with triage held and its recall and dismissals improved. The analyst checkpoint was not scored on dev, on the final split, with full evidence in the prompt or in decision mode.
 
 ### Hosted models on draw B, zero-shot
 
-Added on 2026-12-12 at the participant's request, after the analyst checkpoint was locked and draw B scored. Nothing was chosen on these numbers. `eval_triage_api.py` runs the same system prompt, tools, three-call budget, turn limit and grader against models served by OpenRouter. Generation differs from the frozen evaluator: the provider's own chat template, tool-call format and sampling. Each hosted model was scored once at evaluation seed 42 and temperature 0.2, so each row below is the 163 cases at that seed, 65 of them incidents. Reports: `reports/extensions/api_drawb_*.json`.
+Added on 2026-12-12 at the participant's request, after the analyst checkpoint was locked and draw B scored. Nothing was chosen on these numbers. It is a supplement: one seed of several serving configurations set beside a local 9B model with thinking off, and no controlled comparison of training methods. The participant first named the final split for it; draw B was used because the analyst checkpoint has no final-split score and that split is not scored again. `eval_triage_api.py` runs the same system prompt, tools, three-call budget, turn limit and grader against models served by OpenRouter. Generation differs from the frozen evaluator: the provider's own chat template, tool-call format and sampling. The reports record the model ID and the settings requested; they do not record which backend or model revision OpenRouter resolved. The runner sends no reasoning text from earlier tool turns back to the model, as the frozen evaluator does not. Each hosted model was scored once at evaluation seed 42 and temperature 0.2, so each row below is the 163 cases at that seed, 65 of them incidents. Reports: `reports/extensions/api_drawb_*.json`.
 
-The grader passes a reply only when it is the JSON object alone. The second pair of columns counts the last JSON object anywhere in the reply, the evaluator's other reading, because several hosted models write an explanation first.
+The grader passes a reply only when it is the JSON object alone. The second pair of columns counts the last JSON object anywhere in the reply, the evaluator's other reading, because several hosted models write an explanation first; the evidence checks are the same in both. The last three columns come from the strict reading. Queued is the alerts a model nominated for an analyst before the 50% cap, and a reply that did not parse nominates nothing, so a short queue beside a high unparsed count is missing decisions and not dismissals.
 
-| Model, zero-shot unless trained here | Reasoning | Strict passes of 163 | Recall at the 50% budget | Strict, last JSON | Recall, last JSON | Queued | Conflict or unresolved dismissed |
-|---|---|---|---|---|---|---|---|
-| Analyst checkpoint (trained here, 9B) | off | 118 | 87.69% | 118 | 87.69% | 121 | 2 |
-| GRPO checkpoint (trained here, 9B) | off | 117 | 84.62% | 117 | 84.62% | 118 | 4 |
-| `amazon/ergo-1.0` | provider default, cannot be turned off | 142 | 86.15% | 142 | 86.15% | 111 | 0 |
-| `openai/gpt-6.2-sol` | low | 132 | 84.62% | 132 | 84.62% | 126 | 0 |
-| `anthropic/claude-sonnet-5.5` | low | 130 | 73.85% | 144 | 84.62% | 107 | 0 |
-| `qwen/qwen4-35b-a3b` | off | 10 | 13.85% | 121 | 75.38% | 13 | 0 |
-| `qwen/qwen3.5-9b`, hosted | off | 9 | 10.77% | 26 | 24.62% | 58 | 0 |
-| `Qwen/Qwen3.5-9B`, released, in process | off | 19 | 26.15% | 24 | 24.62% | 96 | 0 |
+| Model, zero-shot unless trained here | Reasoning | Strict passes of 163 | Recall at the 50% budget | Passes with last-JSON parsing | Recall, last JSON | Queued | Conflict or unresolved dismissed | Replies that did not parse |
+|---|---|---|---|---|---|---|---|---|
+| Analyst checkpoint (trained here, 9B) | off | 118 | 87.69% | 118 | 87.69% | 121 | 2 | 0 |
+| GRPO checkpoint (trained here, 9B) | off | 117 | 84.62% | 117 | 84.62% | 118 | 4 | 0 |
+| `amazon/ergo-1.0` | provider default, cannot be turned off | 142 | 86.15% | 142 | 86.15% | 111 | 0 | 3 |
+| `openai/gpt-6.2-sol` | low | 132 | 84.62% | 132 | 84.62% | 126 | 0 | 0 |
+| `anthropic/claude-sonnet-5.5` | low | 130 | 73.85% | 144 | 84.62% | 107 | 0 | 14 |
+| `qwen/qwen4-35b-a3b` | off | 10 | 13.85% | 121 | 75.38% | 13 | 0 | 149 |
+| `qwen/qwen3.5-9b`, hosted | off | 9 | 10.77% | 26 | 24.62% | 58 | 0 | 102 |
+| `Qwen/Qwen3.5-9B`, released, in process | off | 19 | 26.15% | 24 | 24.62% | 96 | 0 | 64 |
 
-What it shows. The three large hosted models with reasoning pass more cases strictly than the analyst checkpoint: 142, 132 and 130 against 118. None of them dismissed a conflict or unresolved case, where the analyst checkpoint dismissed 2. On incident recall at the review budget the analyst checkpoint is the highest in the table by one or two incidents of 65, which is within what one seed can move. `qwen4-35b-a3b` with reasoning off reaches 121 strict passes once its explanation is ignored and 10 when the format is enforced. No model in the table dismissed an incident.
+What it shows. The three large hosted models with reasoning pass more cases strictly than the analyst checkpoint: 142, 132 and 130 against 118. None of them dismissed a conflict or unresolved case, where the analyst checkpoint dismissed 2. Incidents verified at the review budget under the strict reading, of 65: 57 for the analyst checkpoint, 56 for Ergo, 55 for Sol and 48 for Sonnet, whose count is 55 under last-JSON parsing. Those differences are within what one seed can move.
 
-So post-training brought a 9B model with thinking off from 19 strict passes to 118, level with a much larger current Qwen read leniently, and below the large reasoning models on strict passes. It did not make it the best triager available.
+`qwen4-35b-a3b` with reasoning off has 10 strict passes when the format is enforced and 121 with last-JSON parsing, against 118 for the analyst checkpoint; under that reading it verifies 49 incidents to the analyst checkpoint's 57. The two Qwen3.5-9B rows are the same released weights served two ways. They differ under the strict reading, 9 passes against 19, and agree under last-JSON parsing, 26 and 24 passes with the same recall, so the gap is reply format under the provider's template. The in-process row is the one the post-training comparison uses.
 
-Limits of this comparison: one seed and one draw; hosted sampling is not reproducible; reasoning settings differ by provider, and the reasoning models were allowed 4,096 new tokens where the others had 1,536. A first attempt at Sol, Sonnet and Gemini 4 Neon hit the account's rate limit and lost most of its cases; those reports were discarded, Sol and Sonnet were rerun with two workers and no request errors, and Neon was not rerun for cost. The seven runs cost 8.6 USD of OpenRouter credit, including the discarded ones.
+No model returned a parsed dismissal of an incident. The grader still counts an incident whose reply does not parse as a false dismissal: 7 for Sonnet, 35 for hosted Qwen3.5-9B, 56 for Qwen4 and 16 for the released model in process, and none for the other rows. Replies cut at the token limit: 2 for Ergo, 34 for hosted Qwen3.5-9B and none for the other hosted models.
+
+So post-training brought a 9B model with thinking off from 19 strict passes to 118, below the large reasoning models on strict passes. It did not make it the best triager available.
+
+Limits of this comparison: one seed and one draw; hosted sampling is not reproducible; reasoning settings differ by provider, and the reasoning models were allowed 4,096 new tokens where the others had 1,536. A first attempt at Sol, Sonnet and Gemini 4 Neon hit the account's rate limit and lost most of its cases; those three reports were discarded, Sol and Sonnet were rerun with two workers and no request errors, and Neon was not rerun for cost. The five reports here record 4.75 USD between them; the key's usage after them was 8.64 USD, the rest being the three discarded attempts and test calls.
 
 ### Reproducing the analyst stage
 
