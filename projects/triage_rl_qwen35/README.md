@@ -569,6 +569,29 @@ At temperature 0 with seed 42, of 163: strict 19, 116 and 117; incidents recalle
 
 On triage the analyst checkpoint is level with the GRPO checkpoint on strict passes: 4 more of 489, with 8 cases better and 7 worse. It recalls 8 more incidents, dismisses 9 fewer conflict or unresolved cases, and queues 10 more alerts. Draw A had shown 16 more strict passes and a smaller queue; draw A was the split the run was selected on, and draw B does not repeat those two leads. The case for the analyst checkpoint is therefore the defensive tasks above, with triage held and its recall and dismissals improved.
 
+### Hosted models on draw B, zero-shot
+
+Added on 2026-12-12 at the participant's request, after the analyst checkpoint was locked and draw B scored. Nothing was chosen on these numbers. `eval_triage_api.py` runs the same system prompt, tools, three-call budget, turn limit and grader against models served by OpenRouter. Generation differs from the frozen evaluator: the provider's own chat template, tool-call format and sampling. Each hosted model was scored once at evaluation seed 42 and temperature 0.2, so each row below is the 163 cases at that seed, 65 of them incidents. Reports: `reports/extensions/api_drawb_*.json`.
+
+The grader passes a reply only when it is the JSON object alone. The second pair of columns counts the last JSON object anywhere in the reply, the evaluator's other reading, because several hosted models write an explanation first.
+
+| Model, zero-shot unless trained here | Reasoning | Strict passes of 163 | Recall at the 50% budget | Strict, last JSON | Recall, last JSON | Queued | Conflict or unresolved dismissed |
+|---|---|---|---|---|---|---|---|
+| Analyst checkpoint (trained here, 9B) | off | 118 | 87.69% | 118 | 87.69% | 121 | 2 |
+| GRPO checkpoint (trained here, 9B) | off | 117 | 84.62% | 117 | 84.62% | 118 | 4 |
+| `amazon/ergo-1.0` | provider default, cannot be turned off | 142 | 86.15% | 142 | 86.15% | 111 | 0 |
+| `openai/gpt-6.2-sol` | low | 132 | 84.62% | 132 | 84.62% | 126 | 0 |
+| `anthropic/claude-sonnet-5.5` | low | 130 | 73.85% | 144 | 84.62% | 107 | 0 |
+| `qwen/qwen4-35b-a3b` | off | 10 | 13.85% | 121 | 75.38% | 13 | 0 |
+| `qwen/qwen3.5-9b`, hosted | off | 9 | 10.77% | 26 | 24.62% | 58 | 0 |
+| `Qwen/Qwen3.5-9B`, released, in process | off | 19 | 26.15% | 24 | 24.62% | 96 | 0 |
+
+What it shows. The three large hosted models with reasoning pass more cases strictly than the analyst checkpoint: 142, 132 and 130 against 118. None of them dismissed a conflict or unresolved case, where the analyst checkpoint dismissed 2. On incident recall at the review budget the analyst checkpoint is the highest in the table by one or two incidents of 65, which is within what one seed can move. `qwen4-35b-a3b` with reasoning off reaches 121 strict passes once its explanation is ignored and 10 when the format is enforced. No model in the table dismissed an incident.
+
+So post-training brought a 9B model with thinking off from 19 strict passes to 118, level with a much larger current Qwen read leniently, and below the large reasoning models on strict passes. It did not make it the best triager available.
+
+Limits of this comparison: one seed and one draw; hosted sampling is not reproducible; reasoning settings differ by provider, and the reasoning models were allowed 4,096 new tokens where the others had 1,536. A first attempt at Sol, Sonnet and Gemini 4 Neon hit the account's rate limit and lost most of its cases; those reports were discarded, Sol and Sonnet were rerun with two workers and no request errors, and Neon was not rerun for cost. The seven runs cost 8.6 USD of OpenRouter credit, including the discarded ones.
+
 ### Reproducing the analyst stage
 
 `bash projects/triage_rl_qwen35/run_analyst_stage.sh 42` downloads the candidate at the revision pinned in `configs/analyst-stage-pins.json` and the 3,319 rows, checks the rows against their pinned SHA-256, trains and merges. Run on Modal from a clean start on 2026-12-12 (`launch_modal_decision.py::rerun_analyst_stage`), with the checkpoint and rows read from the volume, the job took 11 minutes 42 seconds from container start to exit; training was 506.7 seconds. Its evaluation losses were 0.167 and 0.186 where the scored run's were 0.169 and 0.189, so a retrain lands near the scored weights and not on them.

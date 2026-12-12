@@ -475,3 +475,29 @@ def rerun_analyst_stage(seed: int = 42, tag: str = "analyst-rerun-s42") -> dict:
     shutil.copytree(f"{root}/analyst-merged", merged_out, dirs_exist_ok=True)
     volume.commit()
     return {"merged_dir": merged_out, "script_seconds": seconds}
+
+
+@app.function(
+    image=code_image,
+    volumes={"/mnt/halo": volume},
+    secrets=[modal.Secret.from_name("huggingface-secret")],
+    timeout=3 * 3600,
+)
+def upload_checkpoint(repo: str, tag: str = "analyst-s42") -> dict:
+    """Uploads a merged checkpoint and its adapter to a private HuggingFace model repository, and lists its files."""
+    from huggingface_hub import HfApi  # noqa: PLC0415
+
+    api = HfApi()
+    api.create_repo(repo, private=True, exist_ok=True)
+    if not api.repo_info(repo).private:
+        raise SystemExit(f"{repo} is public; this function uploads to private repositories only")
+    api.upload_folder(repo_id=repo, folder_path=f"/mnt/halo/checkpoints/{tag}-merged", ignore_patterns=["README.md"])
+    adapter = _saved_adapter_dir(f"/mnt/halo/checkpoints/{tag}-lora")
+    api.upload_folder(
+        repo_id=repo, folder_path=adapter, path_in_repo="adapter", allow_patterns=["adapter_*", "*.json", "*.jinja"]
+    )
+    info = api.repo_info(repo, files_metadata=True)
+    return {
+        "revision": info.sha,
+        "files": {s.rfilename: s.lfs.sha256 if s.lfs else s.blob_id for s in info.siblings},
+    }

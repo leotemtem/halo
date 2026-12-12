@@ -627,5 +627,34 @@
       "general_final-candidate.json": "d4815f8c9b41ebde960858bdeca3ac0caaee18680624d8c487cafa0bcd369e82",
       "general_final-stage1b.json": "1558340839cc49e04726b256b096c52ade94387c279aa9ecf476baf259bdef9b"
     }
+  },
+  "analyst-s42": {
+    "base": "/mnt/halo/checkpoints/env-grpo-s42-stage2-60-merged",
+    "parent": "LeoTem/qwen3.5-9b-alert-triage-grpo at revision c630796b5739363273b24b2c2f0fb6fc7e2103cb",
+    "seed": 42,
+    "recipe": "projects/triage_rl_qwen35/analyst/sft-analyst-qwen3.5-9b-lora.yaml",
+    "trained_by": "launch_modal_decision.py::train_analyst on 2026-12-11, code commit 15ad1341",
+    "adapter_dir": "/mnt/halo/checkpoints/analyst-s42-lora/checkpoint-242",
+    "merged_dir": "/mnt/halo/checkpoints/analyst-s42-merged",
+    "train_rows_sha256": "4b74dea7e2bd335f7bc114849d4782860ba2b1610847fd179fa935bcbc5fb2b2",
+    "train_rows_digest": "857ae5228ad58fef15a176e9172445263bbcc4fc2486f31bc71aa04c47e47f24",
+    "published": {
+      "repo": "LeoTem/qwen3.5-9b-soc-analyst",
+      "revision": "3aa30f8312459e1c3669cca953b00ef6a9934268",
+      "private_on": "2026-12-12",
+      "files_sha256": {
+        "adapter/adapter_model.safetensors": "4b35ff1dac181d04284dde1f915913741992016e5e7ee6d12501786a1e96d5aa",
+        "adapter/tokenizer.json": "a5cd9732badce41de57e6efce8302930ded1c1188c5f81feb2bd6c24c4a1941f",
+        "model-00001-of-00004.safetensors": "1990184854254edc7f7129b8e22ccc1b58f1b9616a926e4e274993be76c5c5c4",
+        "model-00002-of-00004.safetensors": "3e1dd407e8a0f639e5adb639711ce2b6ad8a0700df68826140ddc5c381117a04",
+        "model-00003-of-00004.safetensors": "1850c68da330bdb6c833fa584ff74e77a54e9525509c2313106fc784a9276bab",
+        "model-00004-of-00004.safetensors": "3a80889ac5fd097ec6e2c84339591339c5903cbf750062c127a339b1c7382ea5",
+        "tokenizer.json": "a5cd9732badce41de57e6efce8302930ded1c1188c5f81feb2bd6c24c4a1941f"
+      },
+      "rows_repo": "LeoTem/halo-alert-triage-train",
+      "rows_revision": "f179a3949e0a732d29dcbd06669c98330aa2346b"
+    },
+    "reports": "projects/triage_rl_qwen35/reports/extensions (eval_fresh-analyst*_fresh2031 and _fresh2032, external_analyst*, general_analyst-s42)",
+    "status": "the judged model since 2026-12-12, by the participant's decision"
   }
 }

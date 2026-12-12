@@ -105,6 +105,8 @@ The pass rule had seven lines. Six held. The quiz line did not: the floor was 1,
 
 On triage the analyst checkpoint is level with the GRPO checkpoint. Draw A had shown it 16 strict passes ahead with a smaller queue; draw B shows 4 ahead, 8 cases better and 7 worse, with a slightly larger queue. It recalls 8 more incidents and dismisses 9 fewer ambiguous cases. The analyst stage added defensive skills and kept triage. It did not improve triage.
 
+**Against hosted models.** After locking the checkpoint we ran the same task, zero-shot, on models served by OpenRouter: one evaluation seed, the same 163 cases, tools, budget and grader. Of 163 cases the analyst checkpoint passes 118 strictly. `amazon/ergo-1.0` passes 142, `openai/gpt-6.2-sol` 132 and `anthropic/claude-sonnet-5.5` 130, all with reasoning on. `qwen/qwen4-35b-a3b` with reasoning off passes 10 when the reply must be the JSON object alone and 121 when its explanation is ignored. On incident recall at the review budget the analyst checkpoint is level with the best of them, 87.69% against 86.15% for Ergo. So post-training took a 9B model with thinking off from 19 strict passes to 118, about where a much larger current Qwen lands, and still below the large reasoning models. The table and its limits are in the project README under "Hosted models on draw B, zero-shot".
+
 One scoring mistake is worth telling. Our first CTIBench baselines allowed 512 new tokens, and the released model, which explains at length, was cut off on all 1,000 CVSS answers. That would have set a bar any terse model clears. We raised the limit to 2,048 and rescored both baselines before the analyst checkpoint had a score.
 
 ## How to reproduce
@@ -124,6 +126,7 @@ Model: `LeoTem/qwen3.5-9b-soc-analyst`. Its parent: `LeoTem/qwen3.5-9b-alert-tri
 
 - **Modal.** Stage 1 and Stage 1b training, the supervised arm at three seeds, the analyst stage with the two attempts before it, and every evaluation, on one B200 a job in Halo's `blackwell-1.3.0` image. One evaluation check ran on an H200. From Dec 1 to Dec 8 Modal billed 72.83 USD of B200 time, about 9.7 GPU-hours, and 1.87 USD of H200 time, covered by credits. Jobs from Dec 9 to Dec 12 are not in those amounts: the final protocol, three nine-minute training runs, one timed rerun and about 70 scoring jobs. We used Modal because one command gives a clean GPU in the Halo image with a shared volume for checkpoints and reports, which made it practical to score every checkpoint the same way. The calling code is `projects/triage_rl_qwen35/launch_modal.py` and `launch_modal_decision.py`.
 - **HuggingFace Jobs.** Stage 2 GRPO: two H200s a run, one trainer in `hopper-1.3.0` and one vLLM server in `vllm-0.32.0-1.3.0`, in one network group. Five runs: three training seeds, one rerun and the 180-step run.
+- **OpenRouter.** The zero-shot comparison against hosted models: seven runs of 163 cases, 8.6 USD, including three runs lost to the account's rate limit. The calling code is `projects/triage_rl_qwen35/eval_triage_api.py`.
 - **HuggingFace Hub.** The model, parent, Stage 1b and dataset repositories.
 
 ## Third-party materials

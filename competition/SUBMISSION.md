@@ -73,6 +73,7 @@ The sealed final split was scored once, on 2026-12-10, for the GRPO checkpoint: 
 
 - The analyst checkpoint is slightly worse at catalogue facts than the model it started from, and that failed a line of our own rule.
 - On triage it matches the GRPO checkpoint; it does not beat it. Draw A, used to select the run, had shown a lead that the clean draw B does not repeat.
+- Large hosted models with reasoning do the triage task better zero-shot: on the same 163 cases at one seed, `amazon/ergo-1.0` passes 142 strictly, `openai/gpt-6.2-sol` 132 and `anthropic/claude-sonnet-5.5` 130, against 118 for the analyst checkpoint. Recall at the review budget is level.
 - It still dismisses some conflict or unresolved cases that the reference sends to a person: 6 of 138 on draw B.
 - The triage data is synthetic and covers one alert type. The model reads and recommends; it takes no action.
 - One training seed. Thinking is off throughout.
