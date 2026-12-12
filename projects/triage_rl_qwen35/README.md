@@ -545,6 +545,27 @@ The participant locked the analyst checkpoint on 2026-12-12; no further run trai
 
 The headline numbers are strict pass, incidents recalled, alerts queued, benign reviews, conflict and unresolved cases dismissed, and incidents dismissed. They are reported whatever they show, and no choice of model, prompt or setting is made after them. Draw A's numbers stay in this file as selection results.
 
+### Draw B results
+
+Scored once on 2026-12-12, 489 rollouts a model at the main settings (195 incident, 156 benign, 138 conflict or unresolved). Reports: `reports/extensions/eval_fresh-*_fresh2032.json`.
+
+| Draw B, main settings | Released | GRPO checkpoint | Analyst checkpoint |
+|---|---|---|---|
+| Strict passes, of 489 | 57 | 350 | 354 |
+| Incident recall at the 50% review budget | 26.66% | 84.62% | 88.72% |
+| Incidents recalled, of 195 | 52 | 165 | 173 |
+| Alerts queued for an analyst | 286 | 351 | 361 |
+| Benign alerts sent to review | 27 | 33 | 34 |
+| Benign alerts escalated | 33 | 0 | 0 |
+| Conflict and unresolved cases dismissed, of 138 | 0 | 15 | 6 |
+| Incidents dismissed | 0 | 0 | 0 |
+| False dismissals by the grader, three seeds | 16, 16, 19 | 0, 0, 0 | 0, 0, 0 |
+| Replies that did not parse | 196 | 0 | 0 |
+
+At temperature 0 with seed 42, of 163: strict 19, 116 and 117; incidents recalled of 65: 14, 55 and 58; conflict and unresolved cases dismissed: 0, 6 and 2.
+
+On triage the analyst checkpoint is level with the GRPO checkpoint on strict passes: 4 more of 489, with 8 cases better and 7 worse. It recalls 8 more incidents, dismisses 9 fewer conflict or unresolved cases, and queues 10 more alerts. Draw A had shown 16 more strict passes and a smaller queue; draw A was the split the run was selected on, and draw B does not repeat those two leads. The case for the analyst checkpoint is therefore the defensive tasks above, with triage held and its recall and dismissals improved.
+
 ## Checks on the comparison
 
 `analyze_stage_two.py` breaks the saved dev reports down by failure class, risk ordering, note flips and agreement across evaluation seeds.
