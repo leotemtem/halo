@@ -501,3 +501,73 @@ def upload_checkpoint(repo: str, tag: str = "analyst-s42") -> dict:
         "revision": info.sha,
         "files": {s.rfilename: s.lfs.sha256 if s.lfs else s.blob_id for s in info.siblings},
     }
+
+
+@app.function(image=code_image, gpu=GPU_TYPE, volumes={"/mnt/halo": volume}, timeout=3 * 3600)
+def verify_public_run(seed: int = 42, tag: str = "analyst-public") -> dict:
+    """Runs the manifest's run command and its evaluation inputs with no HuggingFace token and an empty cache.
+
+    The published analyst checkpoint is then scored on draw A at one seed, to compare with the saved rows.
+    """
+    from huggingface_hub import hf_hub_download, snapshot_download  # noqa: PLC0415  # in the image only
+
+    for name in ("HF_TOKEN", "HUGGING_FACE_HUB_TOKEN", "HUGGINGFACE_HUB_TOKEN"):
+        if os.environ.get(name):
+            raise RuntimeError(f"{name} is set: this check has to run without a token")
+    os.environ["HF_HOME"] = f"/tmp/{tag}-hf"  # noqa: S108
+    root = f"/tmp/{tag}"  # noqa: S108
+    started = time.monotonic()
+    subprocess.run(
+        ["bash", "projects/triage_rl_qwen35/run_analyst_stage.sh", str(seed)],
+        cwd="/workspace",
+        env={**os.environ, "TRIAGE_ANALYST_ROOT": root},
+        check=True,
+    )
+    result = {"run_command_seconds": round(time.monotonic() - started, 1)}
+    result["merged_files"] = sorted(path.name for path in Path(f"{root}/analyst-merged").iterdir())
+
+    started = time.monotonic()
+    published = snapshot_download(
+        "LeoTem/qwen3.5-9b-soc-analyst",
+        revision="3aa30f8312459e1c3669cca953b00ef6a9934268",
+        ignore_patterns=["adapter/*", "*.md"],
+    )
+    result["checkpoint_download_seconds"] = round(time.monotonic() - started, 1)
+    draw_b = hf_hub_download("LeoTem/halo-alert-triage-eval", "env_fresh2032.jsonl", repo_type="dataset")
+    builder = "projects/triage_rl_qwen35/build_triage_data.py"
+    for draw_seed in (2031, 2032):
+        subprocess.run(
+            [
+                "python3",
+                builder,
+                f"--fresh-eval-seed={draw_seed}",
+                f"--fresh-eval-out={root}/env_fresh{draw_seed}.jsonl",
+            ],
+            cwd="/workspace",
+            check=True,
+        )
+    result["draw_b_built_matches_published"] = (
+        Path(draw_b).read_bytes() == Path(f"{root}/env_fresh2032.jsonl").read_bytes()
+    )
+    out_path = f"/mnt/halo/reports/triage/v2/eval_fresh-{tag}_seed42_fresh2031.json"
+    started = time.monotonic()
+    subprocess.run(
+        [
+            "python3",
+            "projects/triage_rl_qwen35/eval_triage.py",
+            f"--model={published}",
+            f"--eval-data={root}/env_fresh2031.jsonl",
+            f"--chat-template={CHAT_TEMPLATE}",
+            "--seeds=42",
+            f"--batch-size={EVAL_BATCH_SIZE}",
+            "--max-new-tokens=1536",
+            f"--out={out_path}",
+        ],
+        cwd="/workspace",
+        check=True,
+    )
+    result["load_and_evaluation_seconds"] = round(time.monotonic() - started, 1)
+    Path(f"/mnt/halo/reports/triage/v2/{tag}_timing.json").write_text(json.dumps(result, indent=2), encoding="utf-8")
+    volume.commit()
+    print(json.dumps(result), flush=True)  # noqa: T201
+    return result

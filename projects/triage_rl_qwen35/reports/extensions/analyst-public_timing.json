@@ -1,0 +1,22 @@
+{
+  "run_command_seconds": 657.8,
+  "merged_files": [
+    ".gitattributes",
+    "README.md",
+    "chat_template.jinja",
+    "config.json",
+    "generation_config.json",
+    "model-00001-of-00004.safetensors",
+    "model-00002-of-00004.safetensors",
+    "model-00003-of-00004.safetensors",
+    "model-00004-of-00004.safetensors",
+    "model.safetensors.index.json",
+    "original_adapter_config",
+    "processor_config.json",
+    "tokenizer.json",
+    "tokenizer_config.json"
+  ],
+  "checkpoint_download_seconds": 20.2,
+  "draw_b_built_matches_published": true,
+  "load_and_evaluation_seconds": 163.0
+}
