@@ -2,7 +2,7 @@
 
 ## The pivot
 
-The Halo `ft-hf` project on private branch `work` moved from general defensive-security post-training to **multi-turn defensive alert triage** in commit `71c547db`. The active project lives in `projects/triage_rl_qwen35/`. Use `Qwen/Qwen3.5-9B` and Halo. The model receives one alert, investigates with read-only telemetry tools, and returns `escalate`, `dismiss`, or `request_analyst_review` with citations to records it retrieved. The first experiment is synthetic cloud sign-in triage. DDoS incident reconstruction is a separate follow-up with its own traffic telemetry, labels, and evaluation.
+The Halo `ft-hf` project on private branch `work` moved from general defensive-security post-training to **multi-turn defensive alert triage** in commit `aa682eae`. The active project lives in `projects/triage_rl_qwen35/`. Use `Qwen/Qwen3.5-9B` and Halo. The model receives one alert, investigates with read-only telemetry tools, and returns `escalate`, `dismiss`, or `request_analyst_review` with citations to records it retrieved. The first experiment is synthetic cloud sign-in triage. DDoS incident reconstruction is a separate follow-up with its own traffic telemetry, labels, and evaluation.
 
 Remediate the sign-in dataset, connect and verify the training and evaluation path, and compare the released model, supervised fine-tuning (SFT), and SFT followed by multi-turn GRPO. The question is whether reinforcement learning improves evidence-backed incident recall under a fixed analyst workload. Read `AGENTS.md` and `CLAUDE.md` before work. Preserve the existing uncommitted evaluator changes that sample failing traces.
 
