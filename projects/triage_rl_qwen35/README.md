@@ -528,6 +528,8 @@ The build wrote 3,319 rows (digest `857ae522…`, in `reports/extensions/analyst
 
 The run fails line 5 by 19 questions and holds every other line. Under the rule as written, the GRPO checkpoint stays the judged model unless the participant decides otherwise.
 
+**The participant's decision, 2026-12-12.** Shown this table, the failed line and the dismissals sitting at their cap, the participant chose to make the analyst checkpoint the judged model. That overrides line 5 of the rule; the line failed and is recorded here as failed. Draw B is the once-scored headline for the three models, draw A remains a selection split, and the sealed final split keeps the GRPO checkpoint's table and is not scored again.
+
 Reported and not gated:
 
 - `cti-vsp` deviation over parsed replies only: 1.6625 released (761 parsed), 1.8227 GRPO (875), 1.5175 analyst (996). Over the 680 rows all three parsed: 1.6759, 1.7847, 1.4684. Exact score matches: 136, 200, 397.
