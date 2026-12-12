@@ -7,6 +7,7 @@ changes nothing there:
 from __future__ import annotations
 
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -447,3 +448,30 @@ def train_analyst(
         "merge_seconds": round(time.monotonic() - trained, 1),
         "data": build_report,
     }
+
+
+@app.function(
+    image=code_image,
+    gpu=GPU_TYPE,
+    volumes={"/mnt/halo": volume},
+    secrets=[modal.Secret.from_name("huggingface-secret")],
+    timeout=3 * 3600,
+)
+def rerun_analyst_stage(seed: int = 42, tag: str = "analyst-rerun-s42") -> dict:
+    """Times run_analyst_stage.sh from a clean start, on the volume's copies of the checkpoint and the rows."""
+    root = f"/tmp/{tag}"  # noqa: S108
+    env = {
+        **os.environ,
+        "TRIAGE_ANALYST_ROOT": root,
+        "TRIAGE_ANALYST_PARENT": GRPO_MERGED,
+        "TRIAGE_ANALYST_ROWS": f"{DATA_DIR}/multitask3_train.jsonl",
+    }
+    started = time.monotonic()
+    subprocess.run(
+        ["bash", "projects/triage_rl_qwen35/run_analyst_stage.sh", str(seed)], cwd="/workspace", env=env, check=True
+    )
+    seconds = round(time.monotonic() - started, 1)
+    merged_out = f"/mnt/halo/checkpoints/{tag}-merged"
+    shutil.copytree(f"{root}/analyst-merged", merged_out, dirs_exist_ok=True)
+    volume.commit()
+    return {"merged_dir": merged_out, "script_seconds": seconds}

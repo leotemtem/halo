@@ -1,0 +1,13 @@
+{
+  "parent": {
+    "repo": "LeoTem/qwen3.5-9b-alert-triage-grpo",
+    "revision": "c630796b5739363273b24b2c2f0fb6fc7e2103cb"
+  },
+  "rows": {
+    "repo": "LeoTem/halo-alert-triage-train",
+    "file": "analyst/multitask3_train.jsonl",
+    "sha256": "4b74dea7e2bd335f7bc114849d4782860ba2b1610847fd179fa935bcbc5fb2b2",
+    "count": 3319,
+    "rows_digest": "857ae5228ad58fef15a176e9172445263bbcc4fc2486f31bc71aa04c47e47f24"
+  }
+}

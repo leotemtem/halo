@@ -12,47 +12,70 @@
 
 ## What changed and why
 
-We post-train `Qwen/Qwen3.5-9B` with Halo to triage synthetic cloud sign-in alerts. The model investigates an alert with five read-only telemetry tools under a three-call budget: `get_signin_history`, `get_device_record`, `get_approved_changes`, `get_ip_reputation` and `get_mfa_events`. It returns a disposition, which is `escalate`, `dismiss` or `request_analyst_review`, with a risk score and the evidence IDs it relies on. A deterministic grader passes a reply only when the disposition is right and the citations cover the deciding evidence.
+We post-train `Qwen/Qwen3.5-9B` with Halo into a first-pass security analyst. It started as a model for one job, triaging synthetic cloud sign-in alerts, and the last stage widens it to other defensive work.
 
-Training has three stages: LoRA SFT on verified investigations, a supervised continuation on recovery investigations called Stage 1b, and Stage 2, sixty steps of multi-turn GRPO on Halo's environment trainer against a vLLM rollout server. Stage 2 is compared with Stage 1b and with a supervised continuation on the same sixty alerts, under rules fixed before it ran. The checkpoint is `LeoTem/qwen3.5-9b-alert-triage-grpo`.
+For an alert the model has five read-only telemetry tools and a three-call budget: `get_signin_history`, `get_device_record`, `get_approved_changes`, `get_ip_reputation` and `get_mfa_events`. It returns `escalate`, `dismiss` or `request_analyst_review`, with a risk score and the evidence IDs it relies on. A deterministic grader passes a reply only when the disposition is right and the citations cover the deciding evidence.
+
+Training has four stages, all LoRA adapters trained with Halo:
+
+1. **Stage 1 and Stage 1b.** SFT on verified investigations, then on recovery investigations.
+2. **Stage 2.** Sixty steps of multi-turn GRPO on Halo's environment trainer against a vLLM rollout server. Its checkpoint, `LeoTem/qwen3.5-9b-alert-triage-grpo`, was the submitted model until 2026-12-12.
+3. **Analyst stage.** One more SFT on 3,319 rows: the GRPO checkpoint's own graded investigations replayed so triage is kept, detection questions from Sigma, Splunk and D3FEND, CVE-to-CWE and CVSS v3.1 rows from the NVD 2025 feed, and ATT&CK technique extraction. Its checkpoint, `LeoTem/qwen3.5-9b-soc-analyst`, is the judged model.
 
 ## Result
 
-Measured once on the sealed final split of 158 held-out cases, after the code freeze, at three evaluation seeds (474 rollouts, 171 of them incidents):
+Triage, on a fresh draw of 163 cases (draw B) scored once after the checkpoint was locked, at three evaluation seeds:
 
-| Model | Incidents recalled at a 50% review budget, of 171 | Strict passes of 474 | Sent to an analyst, of 474 | Conflict or unresolved cases dismissed, of 150 |
-|---|---|---|---|---|
-| `Qwen/Qwen3.5-9B`, released | 41 (23.98%) | 50 | 255 | 0 |
-| Stage 1b, supervised | 163 (95.32%) | 358 | 345 | 5 |
-| Submitted checkpoint, Stage 1b plus GRPO | 163 (95.32%) | 363 | 336 | 6 |
-| Supervised continuation on the same alerts | 164 (95.91%) | 348 | 335 | 6 |
+| Draw B, 489 rollouts | Released | GRPO checkpoint | Analyst checkpoint |
+|---|---|---|---|
+| Incident recall at a 50% review budget | 26.66% | 84.62% | 88.72% |
+| Strict passes | 57 | 350 | 354 |
+| Alerts sent to an analyst | 286 | 351 | 361 |
+| Conflict or unresolved cases dismissed, of 138 | 0 | 15 | 6 |
+| Incidents dismissed, of 195 | 0 | 0 | 0 |
 
-The headline number in the manifest is recall at the review budget, 23.98% for the released model and 95.32% for the checkpoint. Stage 1b carries all of that recall gain: it recalls the same 163. GRPO's dev gain over Stage 1b, +16 strict passes of 291, did not replicate on final: +5 of 474, with a 95% group bootstrap interval of -3 to 13 and an exact paired p of 0.34 over 40 alert groups. On strict passes GRPO leads a supervised continuation with the same exposure by 15 (p = 0.025). No model answered `dismiss` on an incident; the released model's low recall comes from replies that were cut off or did not parse (44.51% of its replies, 65 of its 171 incident rollouts). All numbers, the other runs of the protocol and the dev results are in `projects/triage_rl_qwen35/README.md`.
+Other defensive tasks, on external benchmarks that are scored and never trained on:
+
+| Benchmark | Released | GRPO checkpoint | Analyst checkpoint |
+|---|---|---|---|
+| CTIBench CVE to CWE, correct of 1,000 | 627 | 623 | 689 |
+| CTIBench CVSS v3.1, exact score of 1,000 | 136 | 200 | 397 |
+| CTIBench CVSS, deviation on the 680 rows all three answered | 1.68 | 1.78 | 1.47 |
+| CTIBench technique extraction, F1 on 60 texts | 0.40 | 0.48 | 0.50 |
+| CyberSOCEval threat-intelligence reasoning, of 588 | 281 | 274 | 288 |
+| CTIBench multiple-choice quiz, of 2,500 | 1,781 | 1,761 | 1,737 |
+| GSM8K general check, of 250 | 232 | 237 | 235 |
+
+The headline number in the manifest is recall at the review budget on draw B, 26.66% for the released model and 88.72% for the analyst checkpoint. On triage the analyst checkpoint is level with the GRPO checkpoint: 4 more strict passes of 489, 8 more incidents recalled, 9 fewer ambiguous cases dismissed and 10 more alerts queued. What the last stage adds is the vulnerability, technique and threat-intelligence work in the second table.
+
+The quiz row is a loss, and it broke a rule we wrote before training: the run was to replace the GRPO checkpoint only if the quiz stayed at or above 1,756. It scored 1,737. The participant saw the full table and chose the analyst checkpoint anyway. Two earlier extension runs failed their own rules and were not adopted. All of this, with every number, is in `projects/triage_rl_qwen35/README.md`.
+
+The sealed final split was scored once, on 2026-12-10, for the GRPO checkpoint: recall 23.98% for the released model and 95.32% for the checkpoint. It is never scored again, so the analyst checkpoint has no number on it.
 
 ## How to reproduce
 
-- **Training** is `run.command` in the manifest: `bash projects/triage_rl_qwen35/run_stage_two.sh 42`. It trains Stage 2 only, from the published Stage 1b checkpoint `LeoTem/qwen3.5-9b-alert-triage-stage1b`, which it downloads and checks against pinned hashes. It needs two GPUs: one for the trainer and one for a vLLM rollout server, started first as the script's header says. On two H200s it took 30 minutes.
-- **Stage 1 and Stage 1b** are not part of that command. We asked the organizers whether a retrain may start from the published Stage 1b checkpoint and had no answer by the freeze, so the commands that build both from `Qwen/Qwen3.5-9B` are in `projects/triage_rl_qwen35/README.md` under "Reproducing it".
-- **A retrain will not give the submitted adapter byte for byte**, because the server samples the rollouts. On dev's 291 rollouts the submitted checkpoint passes 257 strictly, one rerun of the command 253, two other training seeds 254 and 250, and Stage 1b 241.
-- **Scoring** is `finetune.eval_command`, which builds the data and then scores the model named by `--model` on the final split at the evaluation seeds in `--seeds`. It runs on one GPU with no server. What is scored on the final split, and how it is reported, was fixed on 2026-12-10 and is in the project README under "Frozen on 2026-12-10".
-- **Hardware.** Stage 2 GRPO trained on two H200s on HuggingFace Jobs; Stage 1, Stage 1b and the supervised arm trained on one B200 on Modal. Every reported score was measured on one B200 on Modal, except one check of one evaluation seed on an H200, which is labelled where it appears. One evaluation seed draws different samples on the two GPU types, so counts move by a few rollouts between them.
-
-The names of every model, run, platform and job are in the table "What is what" at the top of `projects/triage_rl_qwen35/README.md`.
+- **Training** is `run.command` in the manifest: `bash projects/triage_rl_qwen35/run_analyst_stage.sh 42`. It trains the analyst stage only. It downloads the GRPO checkpoint at a pinned revision and the 3,319 training rows, checks the rows against a pinned hash, trains two epochs and merges. One GPU; 11 minutes on a B200 from a clean start.
+- **The earlier stages** each have a command. `bash projects/triage_rl_qwen35/run_stage_two.sh 42` trains the GRPO checkpoint from the published Stage 1b checkpoint, with two GPUs and a vLLM rollout server. The commands for Stage 1 and Stage 1b are in the project README under "Reproducing it".
+- **The training rows** are built by `build_replay_data.py`, `build_detection_data.py` and `build_analyst_data.py`. The 323 replay rows are written by our own GRPO checkpoint and kept only when the grader passes them; no model writes any other row.
+- **A retrain will not give the same weights byte for byte.** A timed rerun of the command reached evaluation losses of 0.167 and 0.186 where the scored run reached 0.169 and 0.189.
+- **Scoring** is `finetune.eval_command`, which writes draw B and scores the model named by `--model` with the frozen evaluator. The external benchmarks are scored by `eval_external.py`; the manifest's notes give the line.
+- **Hardware.** The analyst stage trained on one B200 on Modal, and every score of its checkpoint was measured there. Stage 2 GRPO trained on two H200s on HuggingFace Jobs.
 
 ## What it builds on
 
 - Base model: `Qwen/Qwen3.5-9B`
-- Training framework: `whitecircle/halo` (`competition` branch)
-- Two kernel files from Halo commit `b88c7fa6`, copied unchanged into `projects/triage_rl_qwen35/hopper_kernels`, because that fix is later than the base commit and the model needs it to train on an H100 or H200.
-- `openai/gsm8k`: 250 test problems for a general-capability check. No training data comes from it.
-- Methodology inspired by Minerva for deterministic verification, by I2C-GRPO for fixed-history pre-scoring, and by OpenSec for analyst workload accounting.
+- Training framework: `whitecircle/halo` (`competition` branch), and two kernel files from Halo commit `b88c7fa6`, copied unchanged into `projects/triage_rl_qwen35/hopper_kernels`.
+- Training sources for the analyst stage: the NIST NVD 2025 CVE feed, the MITRE CWE catalogue 4.18, MITRE ATT&CK v20.1, SigmaHQ rules (Detection Rule License 1.1, authors credited in `reports/extensions/sigma_credits.json`), Splunk security content (Apache-2.0) and MITRE D3FEND 1.6.0.
+- Scored only: CTIBench (`AI4Sec/cti-bench`), CyberSOCEval and 250 GSM8K test problems. Every CVE and software page CTIBench scores is excluded from training.
+- Methodology inspired by Minerva, I2C-GRPO and OpenSec.
 
 ## Limits
 
-- The data is synthetic and covers one alert type. The model reads telemetry and recommends; it takes no action.
-- On the final split the GRPO stage is not shown to add to Stage 1b, and every fine-tuned model dismisses the same two conflict cases that the reference sends to an analyst, the checkpoint in 6 of 6 rollouts.
-- With all the evidence placed in the prompt and no tools, the released model passes more dev rollouts than the trained one; on final the trained one leads. The result is tool-using triage under a call budget with thinking off.
-- One training seed is the submitted checkpoint. Two more confirm the direction on the same dev set with a smaller lift, and a 180-step run was tried under a rule set beforehand and not adopted.
+- The analyst checkpoint is slightly worse at catalogue facts than the model it started from, and that failed a line of our own rule.
+- On triage it matches the GRPO checkpoint; it does not beat it. Draw A, used to select the run, had shown a lead that the clean draw B does not repeat.
+- It still dismisses some conflict or unresolved cases that the reference sends to a person: 6 of 138 on draw B.
+- The triage data is synthetic and covers one alert type. The model reads and recommends; it takes no action.
+- One training seed. Thinking is off throughout.
 
 ## Acknowledgment
 

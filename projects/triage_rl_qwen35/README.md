@@ -4,6 +4,8 @@ Does reinforcement learning raise evidence-backed incident recall at a fixed ana
 
 The short answer, on the final split of 158 held-out cases scored once after the freeze: not over its supervised parent. The released model recalls 41 of 171 incident rollouts at the 50% review budget (23.98%). Stage 1b, the supervised parent of the reinforcement-learning stage, and the submitted checkpoint each recall 163 (95.32%), at every evaluation seed. On strict passes the released model has 50 of 474, Stage 1b 358 and the submitted checkpoint 363. GRPO's gain over Stage 1b on dev, +16 strict passes of 291, did not replicate on final: the difference is +5 of 474, with a 95% group bootstrap interval of -3 to 13 and an exact paired p of 0.34. On strict passes GRPO does lead a supervised continuation on the same alerts, by 15 (p = 0.025). The numbers are under [Final split results](#final-split-results).
 
+**Which model is judged, as of 2026-12-12.** The submitted model is the analyst checkpoint: the candidate below with one more supervised stage on vulnerability, detection and ATT&CK tasks, trained by `bash projects/triage_rl_qwen35/run_analyst_stage.sh 42`. Where this page says "the submitted checkpoint" or "the candidate" it means the 60-step GRPO checkpoint, which was the submitted model when those sections were written and is the analyst checkpoint's parent. The analyst stage, the rule it was held to, the line it failed and its scores are under "Third amendment of 2026-12-11" and "Draw B results".
+
 An earlier version of the data had 80 cases (commit `71c547d`). No number on this page comes from it.
 
 ## What is what
@@ -16,6 +18,7 @@ The names this page uses, what each one is and where it ran. The HuggingFace rep
 | Stage 1 | LoRA SFT on 399 verified investigations, 3 epochs, training seed 42 (`configs/sft-qwen3.5-9b-triage-lora.yaml`), merged into full weights. | Modal, one B200, image `blackwell-1.3.0` | Not published on its own. Stage 1b contains it. |
 | Stage 1b | A second LoRA SFT on top of merged Stage 1: 609 reference and recovery investigations, 2 epochs, training seed 42 (`configs/sft-recovery-qwen3.5-9b-triage-lora.yaml`), merged. The parent of every Stage 2 run and the model Stage 2 has to beat. | Modal, one B200, image `blackwell-1.3.0` | `LeoTem/qwen3.5-9b-alert-triage-stage1b`, folder `checkpoint/`. Every file is pinned by SHA-256 in `configs/stage-two-pins.json`. |
 | Candidate | Stage 2: 60 steps of multi-turn GRPO from Stage 1b, training seed 42, the save at step 60 (`configs/env-grpo-qwen3.5-9b-triage.yaml`), merged into Stage 1b. This is the submitted model. | HF Jobs, two H200s: one trainer in `hopper-1.3.0`, one vLLM server in `vllm-0.32.0-1.3.0`. Trainer job `6b14bcdbdccc34da94563659`, started by `launch_hf_jobs_env_grpo.py` at project revision `00abd3a8`. `run_stage_two.sh` was written afterwards and gives the trainer the same arguments. | `LeoTem/qwen3.5-9b-alert-triage-grpo`. The adapter alone is in `adapter/`. |
+| Analyst checkpoint | One LoRA SFT on top of the candidate: 3,319 rows of triage replay, detection questions, CVE-to-CWE and CVSS rows and ATT&CK technique extraction, 2 epochs, training seed 42 (`analyst/sft-analyst-qwen3.5-9b-lora.yaml`), merged. The judged model since 2026-12-12. | Modal, one B200, image `blackwell-1.3.0`, by `launch_modal_decision.py::train_analyst` | `LeoTem/qwen3.5-9b-soc-analyst`, once the participant publishes it. On the Modal volume as `analyst-s42-merged`. |
 | Supervised arm | The comparison for Stage 2: 60 supervised steps from Stage 1b on the same 60 alerts (`configs/sft-continuation-qwen3.5-9b-triage-lora.yaml`). | Modal, one B200 | Not published. Its dev and final scores are below. |
 | Seeds 43 and 44 | Stage 2 and the supervised arm trained again at two more seeds. They check the direction of the result and are never candidates. | As the candidate and the supervised arm | Not published. |
 | Rerun | `run_stage_two.sh 42` run once more on 2026-12-08, to time the command the manifest names and to see whether it lands near the candidate. Not a candidate. | HF Jobs, two H200s. Trainer job `6b17fd126c859043115066db`. | Not published. |
@@ -565,6 +568,12 @@ Scored once on 2026-12-12, 489 rollouts a model at the main settings (195 incide
 At temperature 0 with seed 42, of 163: strict 19, 116 and 117; incidents recalled of 65: 14, 55 and 58; conflict and unresolved cases dismissed: 0, 6 and 2.
 
 On triage the analyst checkpoint is level with the GRPO checkpoint on strict passes: 4 more of 489, with 8 cases better and 7 worse. It recalls 8 more incidents, dismisses 9 fewer conflict or unresolved cases, and queues 10 more alerts. Draw A had shown 16 more strict passes and a smaller queue; draw A was the split the run was selected on, and draw B does not repeat those two leads. The case for the analyst checkpoint is therefore the defensive tasks above, with triage held and its recall and dismissals improved.
+
+### Reproducing the analyst stage
+
+`bash projects/triage_rl_qwen35/run_analyst_stage.sh 42` downloads the candidate at the revision pinned in `configs/analyst-stage-pins.json` and the 3,319 rows, checks the rows against their pinned SHA-256, trains and merges. Run on Modal from a clean start on 2026-12-12 (`launch_modal_decision.py::rerun_analyst_stage`), with the checkpoint and rows read from the volume, the job took 11 minutes 42 seconds from container start to exit; training was 506.7 seconds. Its evaluation losses were 0.167 and 0.186 where the scored run's were 0.169 and 0.189, so a retrain lands near the scored weights and not on them.
+
+The rows are rebuilt from their sources in three steps, each a function of `launch_modal_decision.py`: `build_replay` (the candidate investigates its 451 training cases; 323 pass), `train_consolidation --build-only` (the detection rows) and `train_analyst --build-only` (the analyst rows and the mixture).
 
 ## Checks on the comparison
 
