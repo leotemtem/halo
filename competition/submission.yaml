@@ -181,7 +181,7 @@ final_review: false
 #   3. Upload the archive to a Hugging Face repository, public by your final submission, and list its
 #      https://huggingface.co/ address here. An archive under 10 MB can be committed instead: list its path,
 #      for example trajectories.tar.gz.
-trajectories: []
+trajectories: ["https://huggingface.co/datasets/LeoTem/halo-alert-triage-trajectories"]
 builds_on:
   - "whitecircle/halo commit b88c7fa60f1c9958a4e78bf80882fd81fc4659d3: its two kernel files fla_launch.py and gated_delta_backward.py are copied unchanged into projects/triage_rl_qwen35/hopper_kernels, because that fix is later than base_commit and Qwen3.5-9B needs it to train on an H100 or H200"
   - "NIST NVD, the 2025 CVE JSON feed as fetched on 2026-12-11 (US government work, public domain): CVE descriptions with NVD's own CWE and CVSS v3.1 labels are 1,400 training rows; SHA-256 of the feed is in projects/triage_rl_qwen35/build_analyst_data.py"
